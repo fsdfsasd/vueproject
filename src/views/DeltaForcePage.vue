@@ -36,6 +36,39 @@
 
     <!-- 右侧主内容区 -->
     <main class="main-content">
+      <!-- 欢迎页面 -->
+      <section v-if="!selectedOperator && !selectedWeapon && activeSection === 'operators'" class="welcome-section">
+        <div class="welcome-content">
+          <div class="welcome-header">
+            <h1 class="welcome-title">欢迎来到三角洲行动</h1>
+            <p class="welcome-subtitle">选择你的干员和武器，开始战术任务</p>
+          </div>
+          
+          <div class="game-stats">
+            <div class="stat-card">
+              <div class="stat-number">6</div>
+              <div class="stat-label">可用干员</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">4</div>
+              <div class="stat-label">战术武器</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-number">∞</div>
+              <div class="stat-label">战术组合</div>
+            </div>
+          </div>
+          
+          <div class="quick-start">
+            <h3>快速开始</h3>
+            <p>从左侧菜单选择"干员选择"开始配置你的小队</p>
+            <button class="start-btn" @click="setActiveSection('operators')">
+              立即开始
+            </button>
+          </div>
+        </div>
+      </section>
+
       <!-- 干员选择区域 -->
       <section v-if="activeSection === 'operators'" class="content-section">
         <div class="section-header">
@@ -119,6 +152,45 @@
             <div class="config-item">
               <span class="config-label">战术建议:</span>
               <span class="config-value">{{ getTacticsAdvice() }}</span>
+            </div>
+          </div>
+          
+          <div class="mission-details">
+            <h3>任务详情</h3>
+            <div class="mission-grid">
+              <div class="mission-card">
+                <div class="mission-icon">🎯</div>
+                <h4>主要目标</h4>
+                <p>消灭敌方首领，获取情报数据</p>
+              </div>
+              <div class="mission-card">
+                <div class="mission-icon">⏱️</div>
+                <h4>时间限制</h4>
+                <p>15分钟内完成所有任务</p>
+              </div>
+              <div class="mission-card">
+                <div class="mission-icon">👥</div>
+                <h4>队伍配置</h4>
+                <p>4人小队协同作战</p>
+              </div>
+              <div class="mission-card">
+                <div class="mission-icon">📊</div>
+                <h4>难度等级</h4>
+                <p>{{ getDifficultyLevel() }}</p>
+              </div>
+            </div>
+          </div>
+          
+          <div class="team-composition">
+            <h3>推荐队伍</h3>
+            <div class="team-grid">
+              <div class="team-member" v-for="member in getRecommendedTeam()" :key="member.role">
+                <div class="member-icon">{{ member.icon }}</div>
+                <div class="member-info">
+                  <span class="member-role">{{ member.role }}</span>
+                  <span class="member-weapon">{{ member.weapon }}</span>
+                </div>
+              </div>
             </div>
           </div>
           
@@ -295,6 +367,26 @@ const getTacticsAdvice = () => {
   return '配置合理，准备执行作战任务'
 }
 
+const getDifficultyLevel = () => {
+  if (!selectedOperator || !selectedWeapon) return '简单'
+  
+  const operator = operators.find(op => op.name === selectedOperator)
+  const totalStats = operator.attack + operator.defense + operator.mobility
+  
+  if (totalStats >= 250) return '困难'
+  if (totalStats >= 200) return '中等'
+  return '简单'
+}
+
+const getRecommendedTeam = () => {
+  return [
+    { role: '突击手', icon: '⚔️', weapon: 'M4A1突击步枪' },
+    { role: '狙击手', icon: '🎯', weapon: 'AWP狙击步枪' },
+    { role: '支援兵', icon: '🛡️', weapon: 'M870霰弹枪' },
+    { role: '医疗兵', icon: '🏥', weapon: 'MP5冲锋枪' }
+  ]
+}
+
 const launchMission = () => {
   if (selectedOperator.value && selectedWeapon.value) {
     feedbackData.value = {
@@ -414,6 +506,106 @@ const closeFeedback = () => {
   flex: 1;
   padding: 2rem;
   overflow-y: auto;
+  background: linear-gradient(135deg, #0a0a0a 0%, #1a1a1a 100%);
+}
+
+.welcome-section {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.welcome-content {
+  text-align: center;
+  max-width: 800px;
+}
+
+.welcome-header {
+  margin-bottom: 3rem;
+}
+
+.welcome-title {
+  font-size: 3rem;
+  color: #00ff41;
+  margin-bottom: 1rem;
+  text-shadow: 0 0 20px #00ff41;
+  letter-spacing: 2px;
+}
+
+.welcome-subtitle {
+  font-size: 1.2rem;
+  color: #666;
+  margin-bottom: 2rem;
+}
+
+.game-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 2rem;
+  margin-bottom: 3rem;
+}
+
+.stat-card {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 2rem;
+  transition: all 0.3s ease;
+}
+
+.stat-card:hover {
+  border-color: #00ff41;
+  transform: translateY(-5px);
+}
+
+.stat-number {
+  font-size: 2.5rem;
+  color: #00ff41;
+  font-weight: bold;
+  margin-bottom: 0.5rem;
+}
+
+.stat-label {
+  font-size: 1rem;
+  color: #ccc;
+}
+
+.quick-start {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 2rem;
+  max-width: 400px;
+  margin: 0 auto;
+}
+
+.quick-start h3 {
+  color: #00ff41;
+  margin-bottom: 1rem;
+  font-size: 1.5rem;
+}
+
+.quick-start p {
+  color: #666;
+  margin-bottom: 1.5rem;
+}
+
+.start-btn {
+  background: linear-gradient(135deg, #00ff41 0%, #00cc33 100%);
+  color: #000;
+  border: none;
+  padding: 1rem 2rem;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px rgba(0, 255, 65, 0.4);
 }
 
 .content-section {
@@ -439,12 +631,11 @@ const closeFeedback = () => {
 }
 
 .horizontal-grid {
-  display: flex;
-  gap: 2rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: flex-start;
-}
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+      width: 100%;
+    }
 
 .horizontal-card {
   background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
@@ -528,9 +719,9 @@ const closeFeedback = () => {
   flex: 1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 2rem;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .tactics-display {
@@ -538,13 +729,14 @@ const closeFeedback = () => {
   border: 1px solid #333;
   border-radius: 12px;
   padding: 2rem;
-  min-width: 400px;
   text-align: center;
+  margin-bottom: 2rem;
 }
 
 .tactics-display h3 {
   color: #00ff41;
   margin-bottom: 1rem;
+  font-size: 1.5rem;
 }
 
 .config-item {
@@ -562,6 +754,107 @@ const closeFeedback = () => {
 .config-value {
   color: #00ff41;
   font-weight: bold;
+}
+
+.mission-details {
+  margin-bottom: 2rem;
+}
+
+.mission-details h3 {
+  color: #00ff41;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.mission-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.mission-card {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 1px solid #333;
+  border-radius: 12px;
+  padding: 1.5rem;
+  text-align: center;
+  transition: all 0.3s ease;
+}
+
+.mission-card:hover {
+  border-color: #00ff41;
+  transform: translateY(-3px);
+}
+
+.mission-icon {
+  font-size: 2.5rem;
+  margin-bottom: 1rem;
+}
+
+.mission-card h4 {
+  color: #00ff41;
+  margin-bottom: 0.5rem;
+  font-size: 1.1rem;
+}
+
+.mission-card p {
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.team-composition {
+  margin-bottom: 2rem;
+}
+
+.team-composition h3 {
+  color: #00ff41;
+  margin-bottom: 1.5rem;
+  font-size: 1.5rem;
+  text-align: center;
+}
+
+.team-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+
+.team-member {
+  background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 100%);
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  transition: all 0.3s ease;
+}
+
+.team-member:hover {
+  border-color: #00ff41;
+  background: rgba(0, 255, 65, 0.1);
+}
+
+.member-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.member-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.member-role {
+  color: #00ff41;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+
+.member-weapon {
+  color: #666;
+  font-size: 0.8rem;
 }
 
 .launch-btn {
