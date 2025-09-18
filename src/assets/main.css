@@ -1,6 +1,15 @@
 /* 电脑端专用主样式 */
 @import './base.css';
 
+/* 设置body背景图片 */
+body {
+  background-image: url('/src/assets/静态资源/background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
 /* 主应用容器样式 - 电脑端专用 */
 #app {
   min-width: var(--container-min-width);
@@ -9,7 +18,7 @@
   min-height: 100vh;
   margin: 0 auto;
   padding: var(--spacing-lg);
-  background-color: var(--color-bg-secondary);
+  background-color: transparent; /* 完全透明背景 */
   box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;

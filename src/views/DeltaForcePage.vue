@@ -36,6 +36,21 @@
 
     <!-- 右侧主内容区 -->
     <main class="main-content">
+      <!-- 认证区域 -->
+      <div class="auth-area">
+        <!-- 已登录状态显示用户信息 -->
+        <div v-if="currentUser" class="auth-user">
+          <span>👤</span>
+          <span>{{ currentUser.username }}</span>
+          <button class="auth-btn" @click="logout">退出</button>
+        </div>
+        
+        <!-- 未登录状态显示登录注册按钮 -->
+        <div v-else class="auth-buttons">
+          <button class="auth-btn" @click="showLoginModal = true">登录</button>
+          <button class="auth-btn primary" @click="showRegisterModal = true">注册</button>
+        </div>
+      </div>
       <!-- 欢迎页面 -->
       <section v-if="!selectedOperator && !selectedWeapon && activeSection === 'operators'" class="welcome-section">
         <div class="welcome-content">
@@ -200,6 +215,90 @@
         </div>
       </section>
     </main>
+    
+    <!-- 登录模态框 -->
+    <div v-if="showLoginModal" class="modal-overlay" @click.self="showLoginModal = false">
+      <div class="auth-modal">
+        <h2>登录到三角洲行动</h2>
+        <form class="auth-form" @submit.prevent="login">
+          <div class="form-group">
+            <label for="login-username">用户名</label>
+            <input 
+              id="login-username"
+              v-model="loginForm.username"
+              type="text"
+              placeholder="请输入用户名"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="login-password">密码</label>
+            <input 
+              id="login-password"
+              v-model="loginForm.password"
+              type="password"
+              placeholder="请输入密码"
+              required
+            >
+          </div>
+          <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+          <div class="modal-actions">
+            <button type="submit" class="submit-btn">登录</button>
+            <button type="button" class="cancel-btn" @click="showLoginModal = false">取消</button>
+          </div>
+        </form>
+        <button class="modal-link" @click="showLoginModal = false; showRegisterModal = true">
+          还没有账号？立即注册
+        </button>
+      </div>
+    </div>
+    
+    <!-- 注册模态框 -->
+    <div v-if="showRegisterModal" class="modal-overlay" @click.self="showRegisterModal = false">
+      <div class="auth-modal">
+        <h2>注册三角洲行动账号</h2>
+        <form class="auth-form" @submit.prevent="register">
+          <div class="form-group">
+            <label for="register-username">用户名</label>
+            <input 
+              id="register-username"
+              v-model="registerForm.username"
+              type="text"
+              placeholder="请设置用户名"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="register-password">密码</label>
+            <input 
+              id="register-password"
+              v-model="registerForm.password"
+              type="password"
+              placeholder="请设置密码"
+              required
+            >
+          </div>
+          <div class="form-group">
+            <label for="register-confirm">确认密码</label>
+            <input 
+              id="register-confirm"
+              v-model="registerForm.confirmPassword"
+              type="password"
+              placeholder="请再次输入密码"
+              required
+            >
+          </div>
+          <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+          <div class="modal-actions">
+            <button type="submit" class="submit-btn">注册</button>
+            <button type="button" class="cancel-btn" @click="showRegisterModal = false">取消</button>
+          </div>
+        </form>
+        <button class="modal-link" @click="showRegisterModal = false; showLoginModal = true">
+          已有账号？立即登录
+        </button>
+      </div>
+    </div>
 
     <!-- 弹窗反馈 -->
     <div v-if="showFeedback" class="feedback-overlay" @click="closeFeedback">
@@ -216,7 +315,7 @@
 </template>
 
 <script setup>
-import { ref, inject } from 'vue'
+import { ref, inject, onMounted } from 'vue'
 
 // 注入全局通知服务
 const notify = inject('notify', null)
@@ -230,6 +329,21 @@ const feedbackData = ref({
   title: '',
   message: ''
 })
+
+// 认证相关状态
+const currentUser = ref(null)
+const showLoginModal = ref(false)
+const showRegisterModal = ref(false)
+const loginForm = ref({
+  username: '',
+  password: ''
+})
+const registerForm = ref({
+  username: '',
+  password: '',
+  confirmPassword: ''
+})
+const errorMessage = ref('')
 
 const operators = [
   {
@@ -408,6 +522,97 @@ const launchMission = () => {
 const closeFeedback = () => {
   showFeedback.value = false
 }
+
+// 认证相关方法
+const checkAuth = () => {
+  const user = localStorage.getItem('deltaForceUser')
+  if (user) {
+    currentUser.value = JSON.parse(user)
+  }
+}
+
+const login = () => {
+  errorMessage.value = ''
+  
+  if (!loginForm.value.username || !loginForm.value.password) {
+    errorMessage.value = '请输入用户名和密码'
+    return
+  }
+  
+  // 模拟登录验证 - 在实际应用中应该调用API
+  const users = JSON.parse(localStorage.getItem('deltaForceUsers') || '[]')
+  const user = users.find(u => u.username === loginForm.value.username && u.password === loginForm.value.password)
+  
+  if (user) {
+    currentUser.value = user
+    localStorage.setItem('deltaForceUser', JSON.stringify(user))
+    showLoginModal.value = false
+    loginForm.value = { username: '', password: '' }
+    
+    if (notify) {
+      notify({ type: 'success', message: `欢迎回来，${user.username}！` })
+    }
+  } else {
+    errorMessage.value = '用户名或密码错误'
+  }
+}
+
+const register = () => {
+  errorMessage.value = ''
+  
+  if (!registerForm.value.username || !registerForm.value.password) {
+    errorMessage.value = '请输入用户名和密码'
+    return
+  }
+  
+  if (registerForm.value.password !== registerForm.value.confirmPassword) {
+    errorMessage.value = '两次输入的密码不一致'
+    return
+  }
+  
+  // 模拟注册 - 在实际应用中应该调用API
+  const users = JSON.parse(localStorage.getItem('deltaForceUsers') || '[]')
+  const existingUser = users.find(u => u.username === registerForm.value.username)
+  
+  if (existingUser) {
+    errorMessage.value = '用户名已存在'
+    return
+  }
+  
+  const newUser = {
+    username: registerForm.value.username,
+    password: registerForm.value.password,
+    id: Date.now()
+  }
+  
+  users.push(newUser)
+  localStorage.setItem('deltaForceUsers', JSON.stringify(users))
+  
+  // 自动登录新用户
+  currentUser.value = newUser
+  localStorage.setItem('deltaForceUser', JSON.stringify(newUser))
+  
+  showRegisterModal.value = false
+  registerForm.value = { username: '', password: '', confirmPassword: '' }
+  
+  if (notify) {
+    notify({ type: 'success', message: `注册成功，欢迎 ${newUser.username}！` })
+  }
+}
+
+const logout = () => {
+  currentUser.value = null
+  localStorage.removeItem('deltaForceUser')
+  
+  if (notify) {
+    notify({ type: 'info', message: '已安全登出' })
+  }
+}
+
+// 初始化时检查认证状态
+onMounted(() => {
+  checkAuth()
+})
 </script>
 
 <style scoped>
@@ -518,12 +723,203 @@ const closeFeedback = () => {
   font-weight: bold;
 }
 
+/* 认证区域样式 */
+.auth-area {
+  position: absolute;
+  top: var(--spacing-xl);
+  right: var(--spacing-xl);
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-lg);
+  z-index: 100;
+}
+
+.auth-user {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+  background-color: transparent;
+  border: 1px solid var(--color-divider);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 20px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  box-shadow: var(--shadow-sm);
+}
+
+.auth-user span {
+  color: var(--color-primary);
+  font-weight: bold;
+}
+
+.auth-buttons {
+  display: flex;
+  gap: var(--spacing-md);
+}
+
+.auth-btn {
+  background: transparent;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.auth-btn:hover {
+  background-color: var(--color-primary);
+  color: #ffffff;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px var(--color-primary-glow);
+}
+
+.auth-btn.primary {
+  background-color: var(--color-primary);
+  color: #ffffff;
+}
+
+.auth-btn.primary:hover {
+  background-color: var(--color-primary-hover);
+}
+
+/* 模态框样式 */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  backdrop-filter: blur(5px);
+}
+
+.auth-modal {
+  background-color: rgba(42, 42, 42, 0.85);
+  border: 2px solid var(--color-primary);
+  border-radius: 12px;
+  padding: var(--spacing-2xl);
+  max-width: 400px;
+  width: 90%;
+  text-align: center;
+  box-shadow: 0 0 40px var(--color-primary-glow-light);
+  animation: modal-appear 0.3s ease-out;
+}
+
+.auth-modal h2 {
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-xl);
+  font-size: var(--font-size-2xl);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+  margin-bottom: var(--spacing-xl);
+}
+
+.form-group {
+  text-align: left;
+}
+
+.form-group label {
+  display: block;
+  color: var(--color-text-secondary);
+  margin-bottom: var(--spacing-sm);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+}
+
+.form-group input {
+  width: 100%;
+  background-color: var(--color-bg-primary);
+  border: 1px solid var(--color-divider);
+  border-radius: 6px;
+  padding: var(--spacing-md);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-md);
+  transition: all var(--transition-fast);
+}
+
+.form-group input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-glow-light);
+}
+
+.error-message {
+  color: #ff4d4f;
+  font-size: var(--font-size-sm);
+  margin-top: var(--spacing-xs);
+}
+
+.modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.modal-actions button {
+  padding: var(--spacing-md);
+  border-radius: 6px;
+  font-size: var(--font-size-md);
+  font-weight: bold;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.modal-actions .submit-btn {
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: #ffffff;
+  border: none;
+}
+
+.modal-actions .submit-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 15px var(--color-primary-glow);
+}
+
+.modal-actions .cancel-btn {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border: 1px solid var(--color-divider);
+}
+
+.modal-actions .cancel-btn:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.modal-link {
+  color: var(--color-primary);
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: var(--font-size-sm);
+  text-decoration: underline;
+  margin-top: var(--spacing-md);
+}
+
+.modal-link:hover {
+  color: var(--color-primary-hover);
+}
+
 /* 右侧主内容区 - 电脑端专用 */
 .main-content {
   flex: 1;
   padding: var(--spacing-2xl);
   overflow-y: auto;
-  background-color: var(--color-bg-primary);
+  background-color: transparent;
+  position: relative;
 }
 
 /* 欢迎页面 - 电脑端专用 */
@@ -565,7 +961,7 @@ const closeFeedback = () => {
 }
 
 .stat-card {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-2xl);
@@ -592,7 +988,7 @@ const closeFeedback = () => {
 }
 
 .quick-start {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-2xl);
@@ -665,7 +1061,7 @@ const closeFeedback = () => {
 }
 
 .horizontal-card {
-  background-color: var(--color-bg-card);
+  background-color: rgba(42, 42, 42, 0.85);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-xl);
@@ -754,7 +1150,7 @@ const closeFeedback = () => {
 }
 
 .tactics-display {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-2xl);
@@ -816,7 +1212,7 @@ const closeFeedback = () => {
 }
 
 .mission-card {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-xl);
@@ -866,7 +1262,7 @@ const closeFeedback = () => {
 }
 
 .team-member {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 1px solid var(--color-divider);
   border-radius: 8px;
   padding: var(--spacing-lg);
@@ -954,7 +1350,7 @@ const closeFeedback = () => {
 }
 
 .feedback-modal {
-  background-color: var(--color-bg-card);
+  background-color: rgba(32, 32, 32, 0.7);
   border: 2px solid var(--color-primary);
   border-radius: 12px;
   padding: var(--spacing-2xl);
