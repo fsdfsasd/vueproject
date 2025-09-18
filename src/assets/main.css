@@ -3,11 +3,12 @@
 
 /* 设置body背景图片 */
 body {
-  background-image: url('/src/assets/静态资源/background.jpg');
+  background-image: url('/src/assets/静态资源/background.png');
   background-size: cover;
   background-position: center;
   background-attachment: fixed;
   background-repeat: no-repeat;
+  background-color: transparent;
 }
 
 /* 主应用容器样式 - 电脑端专用 */

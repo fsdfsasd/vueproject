@@ -620,7 +620,7 @@ onMounted(() => {
 .delta-force-horizontal {
   display: flex;
   min-height: 100vh;
-  background-color: var(--color-bg-primary);
+  background-color: transparent;
   color: var(--color-text-primary);
   font-family: var(--font-family-base);
   font-size: var(--desktop-font-size);
@@ -629,7 +629,7 @@ onMounted(() => {
 /* 左侧导航栏 - 电脑端专用 */
 .sidebar {
   width: 280px;
-  background-color: var(--color-bg-secondary);
+  background-color: rgba(32, 32, 32, 0.7);
   border-right: 1px solid var(--color-divider);
   padding: var(--spacing-xl);
   display: flex;
