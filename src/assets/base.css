@@ -1,8 +1,7 @@
-/* color palette from <https://github.com/vuejs/theme> */
-/* 电脑端专用CSS变量定义 - 暗色主题优先 */
+/* 三角洲行动 - 现代化暗色主题CSS变量 */
 :root {
-  /* 基础颜色 - 暗色主题为主 */
-  --color-bg-primary: #1a1a1a;
+  /* 基础颜色 - 暗色主题增强 */
+  --color-bg-primary: #0a0a0a;
   --color-bg-secondary: #121212;
   --color-bg-tertiary: #1e1e1e;
   --color-bg-card: #2a2a2a;
@@ -12,22 +11,32 @@
   --color-text-primary: #ffffff;
   --color-text-secondary: #b0b0b0;
   --color-text-muted: #808080;
-  --color-text-highlight: #3498db;
+  --color-text-highlight: #4a9eff;
   
   /* 边框和分隔线 */
   --color-border: #333333;
   --color-border-hover: #444444;
   --color-divider: #252525;
   
-  /* 功能性颜色 */
-  --color-primary: #3498db;
-  --color-primary-hover: #2980b9;
-  --color-success: #2ecc71;
-  --color-warning: #f39c12;
-  --color-error: #e74c3c;
+  /* 功能性颜色 - 现代化调整 */
+  --color-primary: #4a9eff;
+  --color-primary-hover: #3584e4;
+  --color-primary-light: rgba(74, 158, 255, 0.15);
+  --color-primary-glow: rgba(74, 158, 255, 0.3);
+  --color-success: #36d399;
+  --color-warning: #fbbd23;
+  --color-error: #f87272;
+  --color-info: #64748b;
   
-  /* 电脑端专用字体设置 */
-  --font-family-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  /* 游戏特色色彩 */
+  --color-accent-blue: #4a9eff;
+  --color-accent-red: #f87272;
+  --color-accent-green: #36d399;
+  --color-accent-yellow: #fbbd23;
+  --color-accent-purple: #c084fc;
+  
+  /* 电脑端专用字体设置 - 更现代的字体 */
+  --font-family-main: -apple-system, BlinkMacSystemFont, 'Inter', 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   --font-size-base: 16px;
   --font-size-sm: 0.875rem;
   --font-size-md: 1rem;
@@ -35,6 +44,15 @@
   --font-size-xl: 1.25rem;
   --font-size-2xl: 1.5rem;
   --font-size-3xl: 2rem;
+  --font-size-4xl: 2.5rem;
+  --font-size-5xl: 3rem;
+  
+  /* 字体权重 */
+  --font-weight-light: 300;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
   
   /* 电脑端专用间距设置 */
   --spacing-xs: 4px;
@@ -44,6 +62,7 @@
   --spacing-xl: 32px;
   --spacing-2xl: 48px;
   --spacing-3xl: 64px;
+  --spacing-4xl: 96px;
   
   /* 电脑端专用布局设置 */
   --container-min-width: 1024px;
@@ -52,13 +71,35 @@
   --header-height: 64px;
   --footer-height: 72px;
   
-  /* 阴影和过渡效果 */
+  /* 圆角设置 */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  
+  /* 阴影和过渡效果 - 增强立体感 */
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
-  --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.5);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5), 0 4px 6px -2px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5);
+  --shadow-glow: 0 0 15px rgba(74, 158, 255, 0.3);
+  
+  /* 过渡效果 */
   --transition-fast: 0.15s ease-out;
   --transition-normal: 0.3s ease-out;
   --transition-slow: 0.5s ease-out;
+  --transition-transform: transform 0.3s ease-out;
+  --transition-all: all 0.3s ease-out;
+  
+  /* 透明度 */
+  --opacity-disabled: 0.5;
+  --opacity-hover: 0.9;
+  
+  /* 模糊效果 */
+  --blur-sm: 4px;
+  --blur-md: 8px;
+  --blur-lg: 12px;
 }
 
 /* 去除响应式主题切换，固定为暗色主题 */

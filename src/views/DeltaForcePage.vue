@@ -77,7 +77,7 @@
           <div class="quick-start">
             <h3>快速开始</h3>
             <p>从左侧菜单选择"干员选择"开始配置你的小队</p>
-            <button class="start-btn" @click="setActiveSection('operators')">
+            <button class="start-btn" @click="setActiveSection('operators'); handleRippleEffect($event)">
               立即开始
             </button>
           </div>
@@ -209,7 +209,7 @@
             </div>
           </div>
           
-          <button class="launch-btn" @click="launchMission" :disabled="!selectedOperator || !selectedWeapon">
+          <button class="launch-btn" @click="launchMission; handleRippleEffect($event)" :disabled="!selectedOperator || !selectedWeapon">
             🚀 开始任务
           </button>
         </div>
@@ -243,8 +243,8 @@
           </div>
           <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
           <div class="modal-actions">
-            <button type="submit" class="submit-btn">登录</button>
-            <button type="button" class="cancel-btn" @click="showLoginModal = false">取消</button>
+            <button type="submit" class="submit-btn auth-btn primary">登录</button>
+          <button type="button" class="cancel-btn auth-btn" @click="showLoginModal = false">取消</button>
           </div>
         </form>
         <button class="modal-link" @click="showLoginModal = false; showRegisterModal = true">
@@ -290,8 +290,8 @@
           </div>
           <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
           <div class="modal-actions">
-            <button type="submit" class="submit-btn">注册</button>
-            <button type="button" class="cancel-btn" @click="showRegisterModal = false">取消</button>
+            <button type="submit" class="submit-btn auth-btn primary">注册</button>
+          <button type="button" class="cancel-btn auth-btn" @click="showRegisterModal = false">取消</button>
           </div>
         </form>
         <button class="modal-link" @click="showRegisterModal = false; showLoginModal = true">
@@ -308,7 +308,7 @@
           <h3>{{ feedbackData.title }}</h3>
         </div>
         <p class="feedback-message">{{ feedbackData.message }}</p>
-        <button class="feedback-btn" @click="closeFeedback">确认</button>
+        <button class="feedback-btn auth-btn primary" @click="closeFeedback">确认</button>
       </div>
     </div>
   </div>
@@ -329,6 +329,28 @@ const feedbackData = ref({
   title: '',
   message: ''
 })
+
+// 处理按钮波纹效果
+function handleRippleEffect(event) {
+  const button = event.currentTarget
+  // 检查按钮是否有start-btn类
+  if (button.classList.contains('start-btn')) {
+    const circle = document.createElement('div')
+    const diameter = Math.max(button.clientWidth, button.clientHeight)
+    const radius = diameter / 2
+    
+    circle.classList.add('ripple')
+    circle.style.width = circle.style.height = `${diameter}px`
+    circle.style.left = `${event.clientX - button.getBoundingClientRect().left - radius}px`
+    circle.style.top = `${event.clientY - button.getBoundingClientRect().top - radius}px`
+    
+    // 清除之前的波纹
+    const ripple = button.querySelector('.ripple')
+    if (ripple) ripple.remove()
+    
+    button.appendChild(circle)
+  }
+}
 
 // 认证相关状态
 const currentUser = ref(null)
