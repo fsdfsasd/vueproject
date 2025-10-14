@@ -49,6 +49,7 @@
           <div class="record-header">
             <span>日期</span>
             <span>任务</span>
+            <span>地图</span>
             <span>干员</span>
             <span>武器</span>
             <span>结果</span>
@@ -58,6 +59,7 @@
           <div v-for="record in battleRecords" :key="record.id" class="record-item">
             <span>{{ formatDate(record.date) }}</span>
             <span>{{ record.mission }}</span>
+            <span>{{ record.map || '默认地图' }}</span>
             <span>{{ record.operator }}</span>
             <span>{{ record.weapon }}</span>
             <span :class="{ 'success': record.result === '成功', 'failure': record.result === '失败' }">
@@ -327,7 +329,7 @@ onMounted(() => {
 
 .record-header {
   display: grid;
-  grid-template-columns: 150px 1fr 100px 1fr 80px 80px;
+  grid-template-columns: 150px 1fr 120px 100px 1fr 80px 80px;
   padding: var(--spacing-md);
   background: rgba(74, 158, 255, 0.1);
   font-weight: bold;
@@ -339,7 +341,7 @@ onMounted(() => {
 
 .record-item {
   display: grid;
-  grid-template-columns: 150px 1fr 100px 1fr 80px 80px;
+  grid-template-columns: 150px 1fr 120px 100px 1fr 80px 80px;
   padding: var(--spacing-md);
   border-bottom: 1px solid var(--color-divider);
   transition: background-color var(--transition-fast);
@@ -470,8 +472,10 @@ onMounted(() => {
   
   .record-header span:nth-child(3),
   .record-header span:nth-child(4),
+  .record-header span:nth-child(5),
   .record-item span:nth-child(3),
-  .record-item span:nth-child(4) {
+  .record-item span:nth-child(4),
+  .record-item span:nth-child(5) {
     display: none;
   }
 }

@@ -16,9 +16,9 @@
           <span class="nav-icon">🔫</span>
           武器装备
         </button>
-        <button class="nav-item" @click="setActiveSection('tactics')">
-          <span class="nav-icon">📋</span>
-          战术配置
+        <button class="nav-item" @click="setActiveSection('maps')">
+          <span class="nav-icon">🗺️</span>
+          地图选择
         </button>
       </div>
       
@@ -148,72 +148,54 @@
         </div>
       </section>
 
-      <!-- 战术配置区域 -->
-      <section v-if="activeSection === 'tactics'" class="content-section">
+      <!-- 地图选择区域 -->
+      <section v-if="activeSection === 'maps'" class="content-section">
         <div class="section-header">
-          <h2 class="section-title">战术配置</h2>
-          <p class="section-desc">根据你的选择制定作战策略</p>
+          <h2 class="section-title">选择作战地图</h2>
+          <p class="section-desc">不同的地图适合不同的战术策略</p>
         </div>
         
-        <div class="tactics-panel">
-          <div class="tactics-display">
-            <h3>当前配置</h3>
-            <div class="config-item">
-              <span class="config-label">干员配置:</span>
-              <span class="config-value">{{ selectedOperator || '请选择干员' }}</span>
-            </div>
-            <div class="config-item">
-              <span class="config-label">武器配置:</span>
-              <span class="config-value">{{ selectedWeapon || '请选择武器' }}</span>
-            </div>
-            <div class="config-item">
-              <span class="config-label">战术建议:</span>
-              <span class="config-value">{{ getTacticsAdvice() }}</span>
-            </div>
-          </div>
-          
-          <div class="mission-details">
-            <h3>任务详情</h3>
-            <div class="mission-grid">
-              <div class="mission-card">
-                <div class="mission-icon">🎯</div>
-                <h4>主要目标</h4>
-                <p>消灭敌方首领，获取情报数据</p>
-              </div>
-              <div class="mission-card">
-                <div class="mission-icon">⏱️</div>
-                <h4>时间限制</h4>
-                <p>15分钟内完成所有任务</p>
-              </div>
-              <div class="mission-card">
-                <div class="mission-icon">👥</div>
-                <h4>队伍配置</h4>
-                <p>4人小队协同作战</p>
-              </div>
-              <div class="mission-card">
-                <div class="mission-icon">📊</div>
-                <h4>难度等级</h4>
-                <p>{{ getDifficultyLevel() }}</p>
-              </div>
-            </div>
-          </div>
-          
-          <div class="team-composition">
-            <h3>推荐队伍</h3>
-            <div class="team-grid">
-              <div class="team-member" v-for="member in getRecommendedTeam()" :key="member.role">
-                <div class="member-icon">{{ member.icon }}</div>
-                <div class="member-info">
-                  <span class="member-role">{{ member.role }}</span>
-                  <span class="member-weapon">{{ member.weapon }}</span>
+        <div class="horizontal-grid">
+          <button 
+            v-for="map in maps" 
+            :key="map.id"
+            class="horizontal-card map-card"
+            :class="{ active: selectedMap === map.name }"
+            @click="selectMap(map)"
+          >
+            <div class="card-content">
+              <div class="card-icon">{{ map.icon }}</div>
+              <div class="card-info">
+                <h3 class="card-title">{{ map.name }}</h3>
+                <p class="card-desc">{{ map.description }}</p>
+                <div class="card-stats">
+                  <span class="stat">复杂度: {{ map.complexity }}</span>
+                  <span class="stat">推荐人数: {{ map.recommendedPlayers }}</span>
                 </div>
               </div>
             </div>
+          </button>
+        </div>
+        
+        <div v-if="selectedMap" class="map-details">
+          <h3>地图详情</h3>
+          <p>{{ getMapDetails() }}</p>
+          <div class="map-tactics">
+            <h4>战术建议</h4>
+            <p>{{ getMapTacticsAdvice() }}</p>
           </div>
           
-          <button class="launch-btn" @click="launchMission; handleRippleEffect($event)" :disabled="!selectedOperator || !selectedWeapon">
-            🚀 开始任务
-          </button>
+          <div v-if="selectedOperator && selectedWeapon" class="mission-readiness">
+            <h4>任务准备就绪</h4>
+            <p>干员: {{ selectedOperator }} | 武器: {{ selectedWeapon }} | 地图: {{ selectedMap }}</p>
+            <button class="launch-btn" @click="launchMission; handleRippleEffect($event)">
+              🚀 开始任务
+            </button>
+          </div>
+          
+          <div v-else class="mission-not-ready">
+            <p class="warning">请先选择干员、武器和地图才能开始任务</p>
+          </div>
         </div>
       </section>
     </main>
@@ -302,6 +284,14 @@
       </div>
     </div>
 
+    <!-- 视频播放器 -->
+    <div v-if="showVideoPlayer" class="video-overlay" @click="closeVideoPlayer">
+      <div class="video-container" @click.stop>
+        <video ref="missionVideo" :src="currentVideoUrl" autoplay controls @ended="onVideoEnded"></video>
+        <button class="close-video-btn" @click="closeVideoPlayer">✕</button>
+      </div>
+    </div>
+
     <!-- 弹窗反馈 -->
     <div v-if="showFeedback" class="feedback-overlay" @click="closeFeedback">
       <div class="feedback-modal" @click.stop>
@@ -325,12 +315,75 @@ const notify = inject('notify', null)
 const activeSection = ref('operators')
 const selectedOperator = ref('')
 const selectedWeapon = ref('')
+const selectedMap = ref('')
 const showFeedback = ref(false)
+const showVideoPlayer = ref(false)
+const currentVideoUrl = ref('')
+const missionVideo = ref(null)
 const feedbackData = ref({
   icon: '',
   title: '',
   message: ''
 })
+
+// 地图数据
+const maps = [
+  {
+    id: 1,
+    name: '零号大坝',
+    icon: '💧',
+    description: '位于山区的大型水坝设施，具有复杂的内部结构',
+    complexity: '高',
+    recommendedPlayers: '4-6人',
+    terrain: '混合地形',
+    keyFeatures: ['水下通道', '控制塔', '发电站'],
+    tactics: '适合协同作战，需要团队配合'
+  },
+  {
+    id: 2,
+    name: '长工溪谷',
+    icon: '🏞️',
+    description: '狭长的山谷地形，两侧高山环绕，中间有河流穿过',
+    complexity: '中等',
+    recommendedPlayers: '3-5人',
+    terrain: '室外开阔',
+    keyFeatures: ['桥梁', '瞭望点', '丛林掩护'],
+    tactics: '适合狙击手和侦察兵发挥'
+  },
+  {
+    id: 3,
+    name: '航天基地',
+    icon: '🚀',
+    description: '废弃的航天发射基地，包含多个大型建筑物',
+    complexity: '高',
+    recommendedPlayers: '5-7人',
+    terrain: '建筑密集',
+    keyFeatures: ['发射台', '控制中心', '地下设施'],
+    tactics: '室内近距离作战为主'
+  },
+  {
+    id: 4,
+    name: '巴克什',
+    icon: '🏜️',
+    description: '沙漠中的古老城市，迷宫般的街道和建筑',
+    complexity: '极高',
+    recommendedPlayers: '4-6人',
+    terrain: '城市巷战',
+    keyFeatures: ['市集', '清真寺', '地下通道'],
+    tactics: '需要良好的方向感和团队沟通'
+  },
+  {
+    id: 5,
+    name: '潮汐监狱',
+    icon: '🏛️',
+    description: '位于海边的废弃监狱，涨潮时部分区域会被淹没',
+    complexity: '中等',
+    recommendedPlayers: '3-5人',
+    terrain: '半开放半封闭',
+    keyFeatures: ['牢房区', '瞭望塔', '海岸线'],
+    tactics: '注意水位变化对战术的影响'
+  }
+]
 
 // 处理按钮波纹效果
 function handleRippleEffect(event) {
@@ -469,8 +522,65 @@ const setActiveSection = (section) => {
   activeSection.value = section
   // 使用全局通知服务
   if (notify) {
-    notify({ type: 'info', message: `已切换到${section === 'operators' ? '干员选择' : section === 'weapons' ? '武器装备' : '战术配置'}` })
+    notify({ type: 'info', message: `已切换到${section === 'operators' ? '干员选择' : section === 'weapons' ? '武器装备' : '地图选择'}` })
   }
+}
+
+// 选择地图
+const selectMap = (map) => {
+  selectedMap.value = map.name
+  feedbackData.value = {
+    icon: map.icon,
+    title: `已选择 ${map.name}`,
+    message: `${map.description}\n地形复杂度: ${map.complexity}\n推荐人数: ${map.recommendedPlayers}`
+  }
+  showFeedback.value = true
+}
+
+// 获取地图详情
+const getMapDetails = () => {
+  if (!selectedMap.value) return ''
+  const map = maps.find(m => m.name === selectedMap.value)
+  if (map) {
+    return `${map.description} 该地图包含${map.keyFeatures.join('、')}等关键区域。`
+  }
+  return ''
+}
+
+// 获取地图战术建议
+const getMapTacticsAdvice = () => {
+  if (!selectedMap.value) return ''
+  const map = maps.find(m => m.name === selectedMap.value)
+  if (map && selectedOperator.value && selectedWeapon.value) {
+    const operator = operators.find(op => op.name === selectedOperator.value)
+    const weapon = weapons.find(w => w.name === selectedWeapon.value)
+    
+    // 根据地图和所选配置提供建议
+    if (map.name === '零号大坝') {
+      if (operator.name === '工程兵' && weapon.name === 'M4A1突击步枪') {
+        return '工程兵在此地图可以发挥爆破特长，M4A1的平衡性很适合复杂地形作战。'
+      }
+    } else if (map.name === '长工溪谷') {
+      if (operator.name === '侦察兵' && weapon.name === 'AWP狙击步枪') {
+        return '侦察兵和AWP狙击步枪组合在溪谷地形中可以占据制高点，提供远程支援。'
+      }
+    } else if (map.name === '航天基地') {
+      if (operator.name === '重装兵' && weapon.name === 'M870霰弹枪') {
+        return '航天基地的室内环境适合重装兵和霰弹枪组合进行近距离突击。'
+      }
+    } else if (map.name === '巴克什') {
+      if (operator.name === '医疗兵' && weapon.name === 'MP5冲锋枪') {
+        return '在巴克什的迷宫街道中，医疗兵能有效保障团队生存，MP5的高射速适合巷战。'
+      }
+    } else if (map.name === '潮汐监狱') {
+      if (operator.name === '支援兵' && weapon.name === 'MP5冲锋枪') {
+        return '潮汐监狱的复杂环境需要支援兵提供防御，MP5适合应对各种距离的威胁。'
+      }
+    }
+    
+    return `${map.tactics}当前配置与地图适配性良好。`
+  }
+  return map?.tactics || ''
 }
 
 const selectOperator = (operator) => {
@@ -532,21 +642,64 @@ const getRecommendedTeam = () => {
   ]
 }
 
+// 打开视频播放器并播放对应地图的视频
+const openVideoPlayer = (videoPath) => {
+  currentVideoUrl.value = videoPath
+  showVideoPlayer.value = true
+}
+
+// 关闭视频播放器
+const closeVideoPlayer = () => {
+  showVideoPlayer.value = false
+  if (missionVideo.value) {
+    missionVideo.value.pause()
+    missionVideo.value.currentTime = 0
+  }
+}
+
+// 视频播放结束后继续执行任务
+const onVideoEnded = () => {
+  closeVideoPlayer()
+  // 显示任务启动反馈
+  feedbackData.value = {
+    icon: '🚀',
+    title: '任务启动',
+    message: `${selectedOperator.value} + ${selectedWeapon.value} 配置已就绪，在${selectedMap.value}开始执行作战任务！`
+  }
+  showFeedback.value = true
+  
+  // 如果用户已登录，记录任务启动，并模拟任务完成
+  if (currentUser.value) {
+    // 延迟1秒显示任务完成结果
+    setTimeout(() => {
+      saveBattleRecord()
+    }, 1000)
+  }
+}
+
 const launchMission = () => {
-  if (selectedOperator.value && selectedWeapon.value) {
-    feedbackData.value = {
-      icon: '🚀',
-      title: '任务启动',
-      message: `${selectedOperator.value} + ${selectedWeapon.value} 配置已就绪，开始执行作战任务！`
-    }
-    showFeedback.value = true
-    
-    // 如果用户已登录，记录任务启动，并模拟任务完成
-    if (currentUser.value) {
-      // 延迟1秒显示任务完成结果
-      setTimeout(() => {
-        saveBattleRecord()
-      }, 1000)
+  if (selectedOperator.value && selectedWeapon.value && selectedMap.value) {
+    // 检查是否是需要播放视频的地图
+    if (selectedMap.value === '零号大坝') {
+      openVideoPlayer('/src/assets/静态资源/零号大坝.mp4')
+    } else if (selectedMap.value === '长工溪谷') {
+      openVideoPlayer('/src/assets/静态资源/长工溪谷.mp4')
+    } else {
+      // 其他地图直接显示任务启动反馈
+      feedbackData.value = {
+        icon: '🚀',
+        title: '任务启动',
+        message: `${selectedOperator.value} + ${selectedWeapon.value} 配置已就绪，在${selectedMap.value}开始执行作战任务！`
+      }
+      showFeedback.value = true
+      
+      // 如果用户已登录，记录任务启动，并模拟任务完成
+      if (currentUser.value) {
+        // 延迟1秒显示任务完成结果
+        setTimeout(() => {
+          saveBattleRecord()
+        }, 1000)
+      }
     }
   }
 }
@@ -579,6 +732,7 @@ const saveBattleRecord = () => {
     id: Date.now().toString(),
     date: new Date().toISOString(),
     mission: '消灭敌方首领，获取情报数据',
+    map: selectedMap.value,
     operator: selectedOperator.value,
     weapon: selectedWeapon.value,
     result: result,
@@ -1759,6 +1913,55 @@ onMounted(() => {
   cursor: not-allowed;
   box-shadow: none;
   transform: none;
+}
+
+/* 视频播放器样式 */
+.video-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1001;
+  backdrop-filter: blur(5px);
+}
+
+.video-container {
+  position: relative;
+  max-width: 90%;
+  max-height: 80vh;
+}
+
+.video-container video {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+}
+
+.close-video-btn {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: rgba(0, 0, 0, 0.6);
+  color: white;
+  border: none;
+  font-size: 24px;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  z-index: 10;
+}
+
+.close-video-btn:hover {
+  background-color: rgba(255, 0, 0, 0.8);
+  transform: scale(1.1);
 }
 
 /* 弹窗样式 - 电脑端专用 */
