@@ -29,16 +29,129 @@
 
 <script setup>
 import { RouterView } from 'vue-router'
-import { ref, provide } from 'vue'
+import { ref, provide, onMounted, onUnmounted } from 'vue'
 
 // 全局状态管理
 const isLoading = ref(false)
-const notification = ref({
+const notification = ref({  
   show: false,
   message: '',
   type: 'info', // info, success, warning, error
   icon: 'ℹ️'
 })
+
+// 鼠标跟踪效果
+onMounted(() => {
+  // 鼠标移动事件监听
+  document.addEventListener('mousemove', handleMouseMove)
+  
+  // 创建粒子效果
+  createParticleLayer()
+  
+  // 初始化WebGL效果（如果支持）
+  initWebGLEffects()
+})
+
+onUnmounted(() => {
+  // 移除事件监听
+  document.removeEventListener('mousemove', handleMouseMove)
+  
+  // 清理粒子效果
+  clearParticles()
+})
+
+// 处理鼠标移动事件
+function handleMouseMove(event) {
+  // 计算鼠标位置相对于窗口的百分比
+  const x = event.clientX / window.innerWidth * 100
+  const y = event.clientY / window.innerHeight * 100
+  
+  // 设置CSS变量，用于背景效果
+  document.documentElement.style.setProperty('--mouse-x', `${x}%`)
+  document.documentElement.style.setProperty('--mouse-y', `${y}%`)
+  
+  // 更新粒子效果的鼠标位置
+  updateParticlesPosition(event.clientX, event.clientY)
+}
+
+// 创建粒子效果层
+function createParticleLayer() {
+  // 检查是否已存在粒子层
+  if (document.querySelector('.particle-layer')) return
+  
+  const particleLayer = document.createElement('div')
+  particleLayer.className = 'particle-layer'
+  document.body.appendChild(particleLayer)
+  
+  // 创建粒子
+  const particleCount = Math.floor(window.innerWidth / 50)
+  for (let i = 0; i < particleCount; i++) {
+    const particle = document.createElement('div')
+    
+    // 随机粒子样式
+    const size = Math.random() * 3 + 1
+    const opacity = Math.random() * 0.5 + 0.1
+    const color = `rgba(74, 158, 255, ${opacity})`
+    
+    particle.style.position = 'absolute'
+    particle.style.width = `${size}px`
+    particle.style.height = `${size}px`
+    particle.style.background = color
+    particle.style.borderRadius = '50%'
+    particle.style.left = `${Math.random() * 100}%`
+    particle.style.top = `${Math.random() * 100}%`
+    particle.style.animation = `float ${Math.random() * 10 + 10}s linear infinite`
+    particle.style.animationDelay = `${Math.random() * 10}s`
+    particle.style.pointerEvents = 'none'
+    
+    particleLayer.appendChild(particle)
+  }
+}
+
+// 更新粒子位置
+function updateParticlesPosition(mouseX, mouseY) {
+  const particles = document.querySelectorAll('.particle-layer > div')
+  particles.forEach(particle => {
+    const rect = particle.getBoundingClientRect()
+    const dx = mouseX - (rect.left + rect.width / 2)
+    const dy = mouseY - (rect.top + rect.height / 2)
+    const distance = Math.sqrt(dx * dx + dy * dy)
+    
+    // 只有在一定距离内的粒子才会受到影响
+    if (distance < 200) {
+      const force = (200 - distance) / 200 * 20
+      const angle = Math.atan2(dy, dx)
+      const offsetX = Math.cos(angle) * force
+      const offsetY = Math.sin(angle) * force
+      
+      particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
+      particle.style.opacity = `${0.1 + (200 - distance) / 200 * 0.4}`
+    } else {
+      particle.style.transform = 'translate(0, 0)'
+      particle.style.opacity = particle.dataset.originalOpacity || '0.2'
+    }
+  })
+}
+
+// 清理粒子
+function clearParticles() {
+  const particleLayer = document.querySelector('.particle-layer')
+  if (particleLayer) {
+    document.body.removeChild(particleLayer)
+  }
+}
+
+// 初始化WebGL效果（简单模拟）
+function initWebGLEffects() {
+  // 检查浏览器是否支持WebGL
+  const canvas = document.createElement('canvas')
+  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
+  
+  if (!gl) return
+  
+  // 如果支持WebGL，可以在这里添加更复杂的视觉效果
+  // 此处仅作为示例占位
+}
 
 // 通知方法
 function showNotification(message, type = 'info', duration = 3000) {
@@ -72,6 +185,25 @@ provide('setLoading', (status) => { isLoading.value = status })
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+}
+
+/* 粒子浮动动画 */
+@keyframes float {
+  0% {
+    transform: translateY(0) translateX(0);
+  }
+  25% {
+    transform: translateY(-10px) translateX(5px);
+  }
+  50% {
+    transform: translateY(0) translateX(10px);
+  }
+  75% {
+    transform: translateY(10px) translateX(5px);
+  }
+  100% {
+    transform: translateY(0) translateX(0);
+  }
 }
 
 html {

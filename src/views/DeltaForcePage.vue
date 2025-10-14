@@ -40,7 +40,9 @@
       <div class="auth-area">
         <!-- 已登录状态显示用户信息 -->
         <div v-if="currentUser" class="auth-user">
-          <span>👤</span>
+          <router-link to="/profile" class="user-avatar">
+            <span>{{ currentUser.avatar || '👤' }}</span>
+          </router-link>
           <span>{{ currentUser.username }}</span>
           <button class="auth-btn" @click="logout">退出</button>
         </div>
@@ -538,7 +540,74 @@ const launchMission = () => {
       message: `${selectedOperator.value} + ${selectedWeapon.value} 配置已就绪，开始执行作战任务！`
     }
     showFeedback.value = true
+    
+    // 如果用户已登录，记录任务启动，并模拟任务完成
+    if (currentUser.value) {
+      // 延迟1秒显示任务完成结果
+      setTimeout(() => {
+        saveBattleRecord()
+      }, 1000)
+    }
   }
+}
+
+// 保存战绩记录
+const saveBattleRecord = () => {
+  if (!currentUser.value || !selectedOperator.value || !selectedWeapon.value) return
+  
+  // 模拟任务结果（80%成功率）
+  const isSuccess = Math.random() < 0.8
+  const result = isSuccess ? '成功' : '失败'
+  
+  // 根据难度计算得分
+  const difficulty = getDifficultyLevel()
+  let score = 0
+  switch (difficulty) {
+    case '简单':
+      score = isSuccess ? 100 : 20
+      break
+    case '中等':
+      score = isSuccess ? 200 : 50
+      break
+    case '困难':
+      score = isSuccess ? 300 : 80
+      break
+  }
+  
+  // 创建战绩记录
+  const record = {
+    id: Date.now().toString(),
+    date: new Date().toISOString(),
+    mission: '消灭敌方首领，获取情报数据',
+    operator: selectedOperator.value,
+    weapon: selectedWeapon.value,
+    result: result,
+    difficulty: difficulty,
+    score: score
+  }
+  
+  // 获取现有战绩记录
+  const recordsKey = `battleRecords_${currentUser.value.id}`
+  const existingRecords = JSON.parse(localStorage.getItem(recordsKey) || '[]')
+  
+  // 添加新记录（限制最多保存50条记录）
+  existingRecords.unshift(record)
+  if (existingRecords.length > 50) {
+    existingRecords.pop()
+  }
+  
+  // 保存到localStorage
+  localStorage.setItem(recordsKey, JSON.stringify(existingRecords))
+  
+  // 显示任务完成反馈
+  feedbackData.value = {
+    icon: isSuccess ? '🎉' : '💥',
+    title: isSuccess ? '任务完成！' : '任务失败',
+    message: isSuccess ? 
+      `恭喜！你成功完成了任务，获得了${score}积分。\n快去个人主页查看你的战绩吧！` : 
+      `任务失败了，不要灰心，再接再厉！获得了${score}积分。`
+  }
+  showFeedback.value = true
 }
 
 const closeFeedback = () => {
@@ -604,7 +673,9 @@ const register = () => {
   const newUser = {
     username: registerForm.value.username,
     password: registerForm.value.password,
-    id: Date.now()
+    id: Date.now(),
+    // 为新用户分配随机头像
+    avatar: ['👮', '🔱', '⚔️', '🎯', '🛡️', '🔧', '🏥', '💥'][Math.floor(Math.random() * 8)]
   }
   
   users.push(newUser)
@@ -688,6 +759,7 @@ onMounted(() => {
   gap: var(--spacing-sm);
 }
 
+/* 导航按钮样式 */
 .nav-item {
   background: transparent;
   border: 1px solid var(--color-divider);
@@ -695,24 +767,64 @@ onMounted(() => {
   padding: var(--spacing-lg);
   border-radius: 8px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
   font-size: var(--font-size-md);
   font-weight: 500;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.nav-item::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.1), transparent);
+  transition: left var(--transition-normal);
+  z-index: -1;
+}
+
+.nav-item:hover::before {
+  left: 100%;
 }
 
 .nav-item:hover {
   border-color: var(--color-primary);
   background-color: var(--color-bg-hover);
   transform: translateX(4px);
+  color: var(--color-primary);
+  box-shadow: 0 0 15px rgba(74, 158, 255, 0.1);
 }
 
 .nav-item.active {
   border-color: var(--color-primary);
-  background-color: var(--color-bg-active);
+  background: linear-gradient(135deg, rgba(74, 158, 255, 0.2) 0%, transparent 100%);
   color: var(--color-primary);
+  box-shadow: 0 0 20px rgba(74, 158, 255, 0.15);
+}
+
+/* 波纹效果样式 */
+.ripple {
+  position: absolute;
+  border-radius: 50%;
+  background-color: rgba(255, 255, 255, 0.3);
+  transform: scale(0);
+  animation: ripple-animation 0.6s ease-out;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes ripple-animation {
+  to {
+    transform: scale(4);
+    opacity: 0;
+  }
 }
 
 .nav-icon {
@@ -774,11 +886,40 @@ onMounted(() => {
   font-weight: bold;
 }
 
+/* 用户头像样式 */
+.user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
+  color: #ffffff;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+  box-shadow: 0 2px 8px rgba(74, 158, 255, 0.3);
+  text-decoration: none;
+}
+
+.user-avatar:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 15px rgba(74, 158, 255, 0.5);
+}
+
+.user-avatar span {
+  font-size: var(--font-size-base);
+  color: #ffffff;
+  font-weight: normal;
+  line-height: 1;
+}
+
 .auth-buttons {
   display: flex;
   gap: var(--spacing-md);
 }
 
+/* 认证按钮样式 */
 .auth-btn {
   background: transparent;
   border: 1px solid var(--color-primary);
@@ -786,25 +927,51 @@ onMounted(() => {
   padding: var(--spacing-sm) var(--spacing-md);
   border-radius: 20px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   font-size: var(--font-size-sm);
   font-weight: 500;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.auth-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.2), transparent);
+  transition: left 0.5s;
+  z-index: -1;
+}
+
+.auth-btn:hover::before {
+  left: 100%;
 }
 
 .auth-btn:hover {
   background-color: var(--color-primary);
   color: #ffffff;
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px var(--color-primary-glow);
+  box-shadow: 0 6px 20px rgba(74, 158, 255, 0.4);
+}
+
+.auth-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 3px 10px rgba(74, 158, 255, 0.4);
 }
 
 .auth-btn.primary {
-  background-color: var(--color-primary);
+  background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
   color: #ffffff;
+  border: none;
 }
 
 .auth-btn.primary:hover {
-  background-color: var(--color-primary-hover);
+  background: linear-gradient(135deg, var(--color-primary-hover) 0%, var(--color-accent-blue) 100%);
+  box-shadow: 0 8px 25px rgba(74, 158, 255, 0.5);
 }
 
 /* 模态框样式 */
@@ -814,24 +981,51 @@ onMounted(() => {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(0, 0, 0, 0.8);
   display: flex;
   align-items: center;
   justify-content: center;
   z-index: 2000;
-  backdrop-filter: blur(5px);
+  backdrop-filter: blur(8px);
+  transition: background-color var(--transition-normal);
 }
 
 .auth-modal {
-  background-color: rgba(42, 42, 42, 0.85);
-  border: 2px solid var(--color-primary);
-  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(42, 42, 42, 0.95) 0%, rgba(30, 30, 30, 0.98) 100%);
+  border: 1px solid var(--color-primary);
+  border-radius: 16px;
   padding: var(--spacing-2xl);
   max-width: 400px;
   width: 90%;
   text-align: center;
-  box-shadow: 0 0 40px var(--color-primary-glow-light);
-  animation: modal-appear 0.3s ease-out;
+  box-shadow: 0 0 60px rgba(74, 158, 255, 0.25);
+  animation: modal-appear 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+  position: relative;
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+}
+
+.auth-modal::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent-purple), var(--color-primary));
+  animation: gradientShift 4s ease infinite;
+}
+
+@keyframes gradientShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
 }
 
 .auth-modal h2 {
@@ -950,11 +1144,35 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: center;
+  position: relative;
+  animation: fadeIn 1s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 .welcome-content {
   text-align: center;
   max-width: 800px;
+  padding: var(--spacing-2xl);
+  animation: slideInUp 0.8s ease-out;
+}
+
+@keyframes slideInUp {
+  from {
+    opacity: 0;
+    transform: translateY(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .welcome-header {
@@ -975,6 +1193,7 @@ onMounted(() => {
   margin-bottom: var(--spacing-2xl);
 }
 
+/* 游戏统计卡片样式 */
 .game-stats {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -983,12 +1202,33 @@ onMounted(() => {
 }
 
 .stat-card {
-  background-color: rgba(32, 32, 32, 0.7);
+  background: linear-gradient(180deg, rgba(32, 32, 32, 0.9) 0%, rgba(25, 25, 25, 0.95) 100%);
   border: 1px solid var(--color-divider);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: var(--spacing-2xl);
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.stat-card::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent-blue));
+  transform: scaleX(0);
+  transition: transform var(--transition-normal);
+  z-index: -1;
+}
+
+.stat-card:hover::after {
+  transform: scaleX(1);
 }
 
 .stat-card:hover {
@@ -1030,6 +1270,7 @@ onMounted(() => {
   margin-bottom: var(--spacing-xl);
 }
 
+/* 开始按钮样式 */
 .start-btn {
   background: linear-gradient(135deg, var(--color-primary) 0%, var(--color-primary-hover) 100%);
   color: #ffffff;
@@ -1037,16 +1278,41 @@ onMounted(() => {
   padding: var(--spacing-lg) var(--spacing-xl);
   font-size: var(--font-size-md);
   font-weight: bold;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   text-transform: uppercase;
   letter-spacing: 1px;
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+  box-shadow: 0 4px 15px rgba(74, 158, 255, 0.3);
+}
+
+.start-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s;
+  z-index: -1;
+}
+
+.start-btn:hover::before {
+  left: 100%;
 }
 
 .start-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 5px 15px var(--color-primary-glow);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(74, 158, 255, 0.5);
+}
+
+.start-btn:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 15px rgba(74, 158, 255, 0.3);
 }
 
 /* 内容区域 - 电脑端专用 */
@@ -1082,18 +1348,21 @@ onMounted(() => {
   width: 100%;
 }
 
+/* 水平卡片样式 */
 .horizontal-card {
-  background-color: rgba(42, 42, 42, 0.85);
+  background: linear-gradient(180deg, rgba(42, 42, 42, 0.9) 0%, rgba(30, 30, 30, 0.95) 100%);
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: var(--spacing-xl);
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   min-width: 300px;
   max-width: 350px;
   position: relative;
   overflow: hidden;
   box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+  z-index: 1;
 }
 
 .horizontal-card::before {
@@ -1103,8 +1372,9 @@ onMounted(() => {
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(90deg, transparent, var(--color-primary-glow-light), transparent);
-  transition: left 0.5s;
+  background: linear-gradient(90deg, transparent, rgba(74, 158, 255, 0.1), transparent);
+  transition: left 0.6s;
+  z-index: -1;
 }
 
 .horizontal-card:hover::before {
@@ -1112,14 +1382,39 @@ onMounted(() => {
 }
 
 .horizontal-card:hover {
-  transform: translateY(-5px);
+  transform: translateY(-5px) scale(1.02);
   border-color: var(--color-primary);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 10px 30px rgba(74, 158, 255, 0.2);
 }
 
 .horizontal-card.active {
   border-color: var(--color-primary);
-  background-color: var(--color-bg-active);
+  background: linear-gradient(135deg, rgba(74, 158, 255, 0.15) 0%, rgba(30, 30, 30, 0.95) 100%);
+  box-shadow: 0 0 30px rgba(74, 158, 255, 0.25);
+  transform: translateY(-2px);
+}
+
+/* 卡片发光效果 */
+.horizontal-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  border-radius: 12px;
+  background: linear-gradient(45deg, var(--color-primary-glow), transparent 70%);
+  opacity: 0;
+  transition: opacity var(--transition-normal);
+  z-index: -1;
+}
+
+.horizontal-card:hover::after {
+  opacity: 0.3;
+}
+
+.horizontal-card.active::after {
+  opacity: 0.5;
 }
 
 .card-content {
@@ -1169,16 +1464,46 @@ onMounted(() => {
   gap: var(--spacing-2xl);
   max-width: 1200px;
   margin: 0 auto;
+  animation: fadeInUp 0.6s ease-out;
 }
 
 .tactics-display {
-  background-color: rgba(32, 32, 32, 0.7);
+  background: linear-gradient(180deg, rgba(32, 32, 32, 0.9) 0%, rgba(25, 25, 25, 0.95) 100%);
   border: 1px solid var(--color-divider);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: var(--spacing-2xl);
   text-align: center;
   margin-bottom: var(--spacing-2xl);
   box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+}
+
+.tactics-display::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--color-primary), var(--color-accent-purple));
+}
+
+/* 配置项样式增强 */
+.config-item {
+  position: relative;
+  overflow: hidden;
+}
+
+.config-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--color-divider), transparent);
 }
 
 .tactics-display h3 {
@@ -1225,6 +1550,20 @@ onMounted(() => {
   margin-bottom: var(--spacing-xl);
   font-size: var(--font-size-xl);
   text-align: center;
+  position: relative;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.mission-details h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
 }
 
 .mission-grid {
@@ -1234,13 +1573,31 @@ onMounted(() => {
 }
 
 .mission-card {
-  background-color: rgba(32, 32, 32, 0.7);
+  background: linear-gradient(180deg, rgba(32, 32, 32, 0.9) 0%, rgba(25, 25, 25, 0.95) 100%);
   border: 1px solid var(--color-divider);
-  border-radius: 12px;
+  border-radius: 16px;
   padding: var(--spacing-xl);
   text-align: center;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+}
+
+.mission-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(to bottom, var(--color-primary), var(--color-accent-blue));
+}
+
+.mission-card:hover::before {
+  width: 8px;
+  box-shadow: 0 0 15px rgba(74, 158, 255, 0.5);
 }
 
 .mission-card:hover {
@@ -1275,6 +1632,20 @@ onMounted(() => {
   margin-bottom: var(--spacing-xl);
   font-size: var(--font-size-xl);
   text-align: center;
+  position: relative;
+  display: inline-block;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.team-composition h3::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -8px;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
 }
 
 .team-grid {
@@ -1284,23 +1655,36 @@ onMounted(() => {
 }
 
 .team-member {
-  background-color: rgba(32, 32, 32, 0.7);
+  background: linear-gradient(180deg, rgba(32, 32, 32, 0.9) 0%, rgba(25, 25, 25, 0.95) 100%);
   border: 1px solid var(--color-divider);
-  border-radius: 8px;
+  border-radius: 12px;
   padding: var(--spacing-lg);
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   box-shadow: var(--shadow-sm);
+  backdrop-filter: blur(5px);
+  position: relative;
+  overflow: hidden;
+}
+
+.team-member::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 40px;
+  height: 40px;
+  background: radial-gradient(circle, rgba(74, 158, 255, 0.1) 0%, transparent 70%);
 }
 
 .team-member:hover {
-  border-color: var(--color-primary);
-  background-color: var(--color-bg-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-md);
-}
+    border-color: var(--color-primary);
+    background: linear-gradient(180deg, rgba(32, 32, 32, 0.9) 0%, rgba(25, 25, 25, 0.95) 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(74, 158, 255, 0.2);
+  }
 
 .member-icon {
   font-size: var(--font-size-xl);
@@ -1331,29 +1715,50 @@ onMounted(() => {
   padding: var(--spacing-lg) var(--spacing-2xl);
   font-size: var(--font-size-lg);
   font-weight: bold;
-  border-radius: 8px;
+  border-radius: 16px;
   cursor: pointer;
-  transition: all var(--transition-fast);
+  transition: all var(--transition-normal);
   width: 100%;
   text-transform: uppercase;
   letter-spacing: 1px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 6px 20px rgba(74, 158, 255, 0.3);
+  position: relative;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.launch-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+  transition: left 0.6s;
+  z-index: -1;
 }
 
 .launch-btn:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 25px var(--color-primary-glow);
+  transform: translateY(-3px);
+  box-shadow: 0 10px 30px rgba(74, 158, 255, 0.4);
+}
+
+.launch-btn:hover:not(:disabled)::before {
+  left: 100%;
 }
 
 .launch-btn:active:not(:disabled) {
   transform: translateY(0);
+  box-shadow: 0 6px 20px rgba(74, 158, 255, 0.3);
 }
 
 .launch-btn:disabled {
-  background-color: var(--color-bg-secondary);
+  background: linear-gradient(135deg, var(--color-bg-secondary) 0%, #2a2a2a 100%);
   color: var(--color-text-muted);
   cursor: not-allowed;
   box-shadow: none;
+  transform: none;
 }
 
 /* 弹窗样式 - 电脑端专用 */
