@@ -6,8 +6,10 @@
       <div class="loading-text">加载中...</div>
     </div>
     
-    <!-- 主内容区域 -->
-    <RouterView />
+    <!-- 主内容区域，带页面切换动画 -->
+    <transition name="page-transition" mode="out-in">
+      <RouterView :key="$route.fullPath" />
+    </transition>
     
     <!-- 全局通知提示 -->
     <div v-if="notification.show" class="global-notification" :class="notification.type">
@@ -376,6 +378,50 @@ body {
     transform: translateX(0);
     opacity: 1;
   }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 页面切换动画样式 */
+.page-transition-enter-active,
+.page-transition-leave-active {
+  transition: all 0.4s ease-in-out;
+  position: relative;
+  z-index: 1;
+}
+
+.page-transition-enter-from {
+  opacity: 0;
+  transform: translateY(30px) scale(0.95);
+}
+
+.page-transition-leave-to {
+  opacity: 0;
+  transform: translateY(-30px) scale(0.95);
+}
+
+/* 为切换中的页面添加深度效果 */
+.page-transition-enter-active {
+  z-index: 10;
+}
+
+.page-transition-leave-active {
+  z-index: 1;
+}
+
+/* 为主要内容添加平滑动画 */
+.page-transition-enter-active .delta-force-horizontal,
+.page-transition-enter-active .profile-container {
+  animation: fadeInUp 0.6s ease-out;
 }
 
 /* 确保在电脑端有最佳的用户体验 */

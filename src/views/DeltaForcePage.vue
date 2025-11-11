@@ -8,15 +8,19 @@
       </div>
       
       <div class="nav-menu">
-        <button class="nav-item active" @click="setActiveSection('operators')">
+        <button class="nav-item" :class="{ active: activeSection === 'operators' }" @click="setActiveSection('operators')">
           <span class="nav-icon">👥</span>
           干员选择
         </button>
-        <button class="nav-item" @click="setActiveSection('weapons')">
+        <button class="nav-item" :class="{ active: activeSection === 'weapons' }" @click="setActiveSection('weapons')">
           <span class="nav-icon">🔫</span>
           武器装备
         </button>
-        <button class="nav-item" @click="setActiveSection('maps')">
+        <button class="nav-item" :class="{ active: activeSection === 'items' }" @click="setActiveSection('items')">
+          <span class="nav-icon">🎒</span>
+          战术道具
+        </button>
+        <button class="nav-item" :class="{ active: activeSection === 'maps' }" @click="setActiveSection('maps')">
           <span class="nav-icon">🗺️</span>
           地图选择
         </button>
@@ -30,6 +34,10 @@
         <div class="status-item">
           <span class="status-label">主要武器</span>
           <span class="status-value">{{ selectedWeapon || '未选择' }}</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">战术道具</span>
+          <span class="status-value">{{ selectedItem || '未选择' }}</span>
         </div>
       </div>
     </nav>
@@ -54,7 +62,7 @@
         </div>
       </div>
       <!-- 欢迎页面 -->
-      <section v-if="!selectedOperator && !selectedWeapon && activeSection === 'operators'" class="welcome-section">
+      <section v-if="!selectedOperator && !selectedWeapon && activeSection === 'operators'" class="welcome-section section-transition">
         <div class="welcome-content">
           <div class="welcome-header">
             <h1 class="welcome-title">欢迎来到三角洲行动</h1>
@@ -86,8 +94,54 @@
         </div>
       </section>
 
+      <!-- 战术道具选择区域 -->
+      <section v-if="activeSection === 'items'" class="content-section section-transition">
+        <div class="section-header">
+          <h2 class="section-title">选择战术道具</h2>
+          <p class="section-desc">每个道具都有特殊效果，请选择与干员兼容的道具</p>
+        </div>
+        
+        <div class="horizontal-grid">
+          <button 
+            v-for="item in items" 
+            :key="item.id"
+            class="horizontal-card item-card"
+            :class="{ 
+              active: selectedItem === item.name,
+              incompatible: selectedOperator && !item.compatibleWith.includes(selectedOperator)
+            }"
+            @click="selectItem(item)"
+          >
+            <div class="card-content">
+              <div class="card-icon">{{ item.icon }}</div>
+              <div class="card-info">
+                <h3 class="card-title">{{ item.name }}</h3>
+                <p class="card-desc">{{ item.description }}</p>
+                <div class="card-details">
+                  <span class="detail-item">🎯 {{ item.effect }}</span>
+                  <span class="detail-item">⏱️ 冷却: {{ item.cooldown }}</span>
+                  <div class="compatibility-info">
+                    <span>🤝 兼容:</span>
+                    <span v-for="(comp, index) in item.compatibleWith" :key="index" class="compatibility-tag">
+                      {{ comp }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </button>
+        </div>
+        
+        <div class="compatibility-tip" v-if="selectedOperator">
+          💡 当前干员: <strong>{{ selectedOperator }}</strong>，请选择兼容的道具
+        </div>
+        <div class="compatibility-tip" v-else>
+          ⚠️ 请先选择干员，再选择道具
+        </div>
+      </section>
+
       <!-- 干员选择区域 -->
-      <section v-if="activeSection === 'operators'" class="content-section">
+      <section v-if="activeSection === 'operators'" class="content-section section-transition">
         <div class="section-header">
           <h2 class="section-title">选择你的干员</h2>
           <p class="section-desc">每个干员都有独特的技能和作战风格</p>
@@ -111,6 +165,16 @@
                   <span class="stat">防御: {{ operator.defense }}</span>
                   <span class="stat">机动: {{ operator.mobility }}</span>
                 </div>
+                <!-- 干员技能信息 -->
+                <div class="card-skill" v-if="operator.skill">
+                  <div class="skill-info">
+                    <span class="skill-icon">🔥</span>
+                    <span class="skill-name">{{ operator.skill.name }}</span>
+                    <span class="skill-cooldown">{{ operator.skill.cooldown }}</span>
+                  </div>
+                  <p class="skill-desc">{{ operator.skill.description }}</p>
+                  <span class="skill-effect">效果: {{ operator.skill.effect }}</span>
+                </div>
               </div>
             </div>
           </button>
@@ -118,7 +182,7 @@
       </section>
 
       <!-- 武器装备区域 -->
-      <section v-if="activeSection === 'weapons'" class="content-section">
+      <section v-if="activeSection === 'weapons'" class="content-section section-transition">
         <div class="section-header">
           <h2 class="section-title">选择你的武器</h2>
           <p class="section-desc">根据作战需求选择合适的武器装备</p>
@@ -142,6 +206,14 @@
                   <span class="stat">射速: {{ weapon.rate }}</span>
                   <span class="stat">精度: {{ weapon.accuracy }}</span>
                 </div>
+                <!-- 武器特殊能力 -->
+                <div class="card-special" v-if="weapon.specialAbility">
+                  <div class="special-info">
+                    <span class="special-icon">✨</span>
+                    <span class="special-name">{{ weapon.specialAbility }}</span>
+                  </div>
+                  <p class="special-desc">{{ weapon.specialDescription }}</p>
+                </div>
               </div>
             </div>
           </button>
@@ -149,7 +221,7 @@
       </section>
 
       <!-- 地图选择区域 -->
-      <section v-if="activeSection === 'maps'" class="content-section">
+      <section v-if="activeSection === 'maps'" class="content-section section-transition">
         <div class="section-header">
           <h2 class="section-title">选择作战地图</h2>
           <p class="section-desc">不同的地图适合不同的战术策略</p>
@@ -187,7 +259,24 @@
           
           <div v-if="selectedOperator && selectedWeapon" class="mission-readiness">
             <h4>任务准备就绪</h4>
-            <p>干员: {{ selectedOperator }} | 武器: {{ selectedWeapon }} | 地图: {{ selectedMap }}</p>
+            <div class="mission-loadout">
+              <div class="loadout-item">
+                <span class="loadout-label">干员:</span>
+                <span class="loadout-value">{{ selectedOperator }}</span>
+              </div>
+              <div class="loadout-item">
+                <span class="loadout-label">武器:</span>
+                <span class="loadout-value">{{ selectedWeapon }}</span>
+              </div>
+              <div class="loadout-item">
+                <span class="loadout-label">道具:</span>
+                <span class="loadout-value">{{ selectedItem || '未装备' }}</span>
+              </div>
+              <div class="loadout-item">
+                <span class="loadout-label">地图:</span>
+                <span class="loadout-value">{{ selectedMap }}</span>
+              </div>
+            </div>
             <button class="launch-btn" @click="launchMission; handleRippleEffect($event)">
               🚀 开始任务
             </button>
@@ -261,6 +350,18 @@
               placeholder="请设置密码"
               required
             >
+            <!-- 密码强度指示器 -->
+            <div class="password-strength">
+              <div class="strength-label">密码强度：</div>
+              <div class="strength-bars">
+                <div 
+                  v-for="n in 4" 
+                  :key="n"
+                  :class="['strength-bar', getStrengthClass(n)]"
+                ></div>
+              </div>
+              <div class="strength-text">{{ getStrengthText() }}</div>
+            </div>
           </div>
           <div class="form-group">
             <label for="register-confirm">确认密码</label>
@@ -316,6 +417,7 @@ const activeSection = ref('operators')
 const selectedOperator = ref('')
 const selectedWeapon = ref('')
 const selectedMap = ref('')
+const selectedItem = ref('')
 const showFeedback = ref(false)
 const showVideoPlayer = ref(false)
 const currentVideoUrl = ref('')
@@ -325,6 +427,43 @@ const feedbackData = ref({
   title: '',
   message: ''
 })
+
+// 在组件挂载后初始化
+onMounted(() => {
+  // 初始化干员技能
+  updateOperatorsWithSkills()
+})
+
+// 选择道具
+const selectItem = (item) => {
+  // 检查道具是否与当前选择的干员兼容
+  if (selectedOperator.value) {
+    const operator = operators.find(op => op.name === selectedOperator.value)
+    if (item.compatibleWith.includes(operator.name)) {
+      selectedItem.value = item.name
+      feedbackData.value = {
+        icon: item.icon,
+        title: `${item.name} - 已装备`,
+        message: `${item.description}\n效果: ${item.effect}\n冷却时间: ${item.cooldown}`
+      }
+      showFeedback.value = true
+    } else {
+      feedbackData.value = {
+        icon: '❌',
+        title: '装备失败',
+        message: `${item.name} 与 ${operator.name} 不兼容，请选择兼容的道具`
+      }
+      showFeedback.value = true
+    }
+  } else {
+    feedbackData.value = {
+      icon: '⚠️',
+      title: '提示',
+      message: '请先选择干员，再选择道具'
+    }
+    showFeedback.value = true
+  }
+}
 
 // 地图数据
 const maps = [
@@ -422,6 +561,59 @@ const registerForm = ref({
 })
 const errorMessage = ref('')
 
+// 密码强度评估函数
+const checkPasswordStrength = (password) => {
+  let strength = 0
+  
+  // 长度检查
+  if (password.length >= 8) strength++
+  if (password.length >= 12) strength++
+  
+  // 复杂度检查
+  if (/[a-z]/.test(password)) strength++
+  if (/[A-Z]/.test(password)) strength++
+  if (/[0-9]/.test(password)) strength++
+  if (/[^a-zA-Z0-9]/.test(password)) strength++
+  
+  // 映射到4级强度
+  if (strength <= 2) return 1 // 弱
+  if (strength <= 4) return 2 // 中
+  if (strength <= 5) return 3 // 强
+  return 4 // 非常强
+}
+
+// 获取强度等级对应的CSS类
+const getStrengthClass = (level) => {
+  const strength = checkPasswordStrength(registerForm.value.password)
+  if (strength >= level) {
+    if (level === 1) return 'weak'
+    if (level === 2) return 'medium'
+    if (level === 3) return 'strong'
+    if (level === 4) return 'very-strong'
+  }
+  return 'empty'
+}
+
+// 获取强度文本提示
+const getStrengthText = () => {
+  const password = registerForm.value.password
+  if (!password) return ''
+  
+  const strength = checkPasswordStrength(password)
+  switch (strength) {
+    case 1:
+      return '弱 - 建议使用更长且包含字母和数字的密码'
+    case 2:
+      return '中 - 建议添加大写字母和特殊字符'
+    case 3:
+      return '强 - 良好的密码强度'
+    case 4:
+      return '非常强 - 优秀的密码强度'
+    default:
+      return ''
+  }
+}
+
 const operators = [
   {
     id: 1,
@@ -479,6 +671,56 @@ const operators = [
   }
 ]
 
+// 战术道具系统
+const items = [
+  {
+    id: 1,
+    name: '闪光弹',
+    icon: '💥',
+    description: '造成短暂致盲，干扰敌方视线',
+    effect: '增加任务成功率10%',
+    cooldown: '30秒',
+    compatibleWith: ['突击兵', '侦察兵']
+  },
+  {
+    id: 2,
+    name: '烟雾弹',
+    icon: '🌫️',
+    description: '生成烟雾屏障，提供掩护',
+    effect: '减少任务失败率15%',
+    cooldown: '45秒',
+    compatibleWith: ['支援兵', '工程兵']
+  },
+  {
+    id: 3,
+    name: '医疗包',
+    icon: '🏥',
+    description: '恢复生命值，延长作战时间',
+    effect: '任务失败时额外获得30点分数',
+    cooldown: '60秒',
+    compatibleWith: ['医疗兵', '重装兵']
+  },
+  {
+    id: 4,
+    name: 'C4炸药',
+    icon: '💣',
+    description: '高威力炸药，可摧毁坚固目标',
+    effect: '对特定任务目标造成双倍伤害',
+    cooldown: '90秒',
+    compatibleWith: ['工程兵', '突击兵']
+  },
+  {
+    id: 5,
+    name: '侦察无人机',
+    icon: '🛸',
+    description: '提供战场情报，标记敌人位置',
+    effect: '获取额外10%任务分数',
+    cooldown: '40秒',
+    compatibleWith: ['侦察兵', '支援兵']
+  }
+]
+
+// 武器系统
 const weapons = [
   {
     id: 1,
@@ -487,7 +729,9 @@ const weapons = [
     description: '美军标准制式步枪，平衡性能',
     damage: 85,
     rate: 90,
-    accuracy: 95
+    accuracy: 95,
+    specialAbility: '战术切换',
+    specialDescription: '可在单发和全自动模式间切换'
   },
   {
     id: 2,
@@ -496,7 +740,9 @@ const weapons = [
     description: '高精度狙击武器，一击必杀',
     damage: 100,
     rate: 20,
-    accuracy: 100
+    accuracy: 100,
+    specialAbility: '屏息瞄准',
+    specialDescription: '提高远距离射击精度'
   },
   {
     id: 3,
@@ -505,7 +751,9 @@ const weapons = [
     description: '高射速近战武器，机动性强',
     damage: 65,
     rate: 95,
-    accuracy: 80
+    accuracy: 80,
+    specialAbility: '快速换弹',
+    specialDescription: '减少换弹时间50%'
   },
   {
     id: 4,
@@ -514,9 +762,67 @@ const weapons = [
     description: '近距离杀伤性武器',
     damage: 95,
     rate: 30,
-    accuracy: 70
+    accuracy: 70,
+    specialAbility: '破门专家',
+    specialDescription: '对障碍物造成额外伤害'
   }
 ]
+
+// 干员技能系统
+const updateOperatorsWithSkills = () => {
+  operators.forEach(operator => {
+    switch (operator.name) {
+      case '突击兵':
+        operator.skill = {
+          name: '战术冲刺',
+          description: '短时间内提升移动速度30%，可快速接近或撤离战场',
+          cooldown: '40秒',
+          effect: '增加机动性至130'
+        }
+        break
+      case '侦察兵':
+        operator.skill = {
+          name: '侦察标记',
+          description: '标记视野内敌人，为团队提供目标位置信息',
+          cooldown: '35秒',
+          effect: '提升团队命中率15%'
+        }
+        break
+      case '支援兵':
+        operator.skill = {
+          name: '部署掩体',
+          description: '设置临时掩体，提供防护并可作为战术支点',
+          cooldown: '50秒',
+          effect: '为附近队友提供20点额外防御'
+        }
+        break
+      case '工程兵':
+        operator.skill = {
+          name: '快速部署',
+          description: '加速放置或拆除战术装备，包括炸药和陷阱',
+          cooldown: '30秒',
+          effect: '装备操作速度提升100%'
+        }
+        break
+      case '医疗兵':
+        operator.skill = {
+          name: '战场救援',
+          description: '恢复队友生命值，并在短时间内提升其防御能力',
+          cooldown: '45秒',
+          effect: '恢复队友50%生命值'
+        }
+        break
+      case '重装兵':
+        operator.skill = {
+          name: '重型护甲',
+          description: '激活重型护甲，大幅提升防御力但降低移动速度',
+          cooldown: '60秒',
+          effect: '防御提升至130，机动性降至20'
+        }
+        break
+    }
+  })
+}
 
 const setActiveSection = (section) => {
   activeSection.value = section
@@ -679,6 +985,13 @@ const onVideoEnded = () => {
 
 const launchMission = () => {
   if (selectedOperator.value && selectedWeapon.value && selectedMap.value) {
+    // 构建任务启动消息，包含所有已选装备
+    let missionMessage = `${selectedOperator.value} + ${selectedWeapon.value}`
+    if (selectedItem.value) {
+      missionMessage += ` + ${selectedItem.value}`
+    }
+    missionMessage += ` 配置已就绪，在${selectedMap.value}开始执行作战任务！`
+    
     // 检查是否是需要播放视频的地图
     if (selectedMap.value === '零号大坝') {
       openVideoPlayer('/src/assets/静态资源/零号大坝.mp4')
@@ -689,7 +1002,7 @@ const launchMission = () => {
       feedbackData.value = {
         icon: '🚀',
         title: '任务启动',
-        message: `${selectedOperator.value} + ${selectedWeapon.value} 配置已就绪，在${selectedMap.value}开始执行作战任务！`
+        message: missionMessage
       }
       showFeedback.value = true
       
@@ -708,24 +1021,68 @@ const launchMission = () => {
 const saveBattleRecord = () => {
   if (!currentUser.value || !selectedOperator.value || !selectedWeapon.value) return
   
-  // 模拟任务结果（80%成功率）
-  const isSuccess = Math.random() < 0.8
+  // 基础成功率
+  let successRate = 0.8
+  let bonusScore = 0
+  let itemEffect = ''
+  
+  // 应用道具效果
+  if (selectedItem.value) {
+    const item = items.find(i => i.name === selectedItem.value)
+    if (item) {
+      switch (item.name) {
+        case '闪光弹':
+          successRate += 0.1 // 增加10%成功率
+          itemEffect = '使用闪光弹干扰敌人视线，提高作战效率'
+          break
+        case '烟雾弹':
+          successRate += 0.15 // 增加15%成功率
+          itemEffect = '使用烟雾弹提供掩护，减少受伤风险'
+          break
+        case '医疗包':
+          // 医疗包在失败时提供额外分数
+          itemEffect = '携带医疗包保证战场生存能力'
+          break
+        case 'C4炸药':
+          successRate += 0.05 // 增加5%成功率
+          bonusScore += 50 // 提供额外50分
+          itemEffect = '使用C4炸药快速清除障碍'
+          break
+        case '侦察无人机':
+          bonusScore += 20 // 提供额外20分
+          itemEffect = '使用侦察无人机获取情报优势'
+          break
+      }
+    }
+  }
+  
+  // 模拟任务结果，应用道具加成
+  const isSuccess = Math.random() < successRate
   const result = isSuccess ? '成功' : '失败'
+  
+  // 如果失败但使用了医疗包，提供额外分数
+  if (!isSuccess && selectedItem.value === '医疗包') {
+    bonusScore += 30
+    itemEffect += '\n医疗包提供了额外的战场恢复，获得30分奖励'
+  }
   
   // 根据难度计算得分
   const difficulty = getDifficultyLevel()
-  let score = 0
+  let baseScore = 0
   switch (difficulty) {
     case '简单':
-      score = isSuccess ? 100 : 20
+      baseScore = isSuccess ? 100 : 20
       break
     case '中等':
-      score = isSuccess ? 200 : 50
+      baseScore = isSuccess ? 200 : 50
       break
     case '困难':
-      score = isSuccess ? 300 : 80
+      baseScore = isSuccess ? 300 : 80
       break
   }
+  
+  // 计算最终得分（基础分 + 额外分）
+  const score = baseScore + bonusScore
   
   // 创建战绩记录
   const record = {
@@ -735,9 +1092,11 @@ const saveBattleRecord = () => {
     map: selectedMap.value,
     operator: selectedOperator.value,
     weapon: selectedWeapon.value,
+    item: selectedItem.value || '无',
     result: result,
     difficulty: difficulty,
-    score: score
+    score: score,
+    itemEffect: itemEffect
   }
   
   // 获取现有战绩记录
@@ -753,13 +1112,43 @@ const saveBattleRecord = () => {
   // 保存到localStorage
   localStorage.setItem(recordsKey, JSON.stringify(existingRecords))
   
+  // 构建详细的反馈消息
+  let feedbackMessage = ''
+  
+  if (isSuccess) {
+    feedbackMessage = `恭喜！你成功完成了任务！\n`
+  } else {
+    feedbackMessage = `任务失败了，不要灰心，再接再厉！\n`
+  }
+  
+  // 添加得分信息
+  feedbackMessage += `获得了 ${score} 积分`
+  
+  // 如果有额外加分，显示加分明细
+  if (bonusScore > 0) {
+    feedbackMessage += ` (基础分: ${baseScore} + 额外分: ${bonusScore})\n`
+  } else {
+    feedbackMessage += `\n`
+  }
+  
+  // 添加配置信息
+  feedbackMessage += `\n配置: ${selectedOperator.value} + ${selectedWeapon.value}`
+  if (selectedItem.value) {
+    feedbackMessage += ` + ${selectedItem.value}`
+  }
+  
+  // 如果使用了道具，显示道具效果
+  if (itemEffect) {
+    feedbackMessage += `\n\n道具效果:\n${itemEffect}`
+  }
+  
+  feedbackMessage += `\n\n快去个人主页查看你的战绩吧！`
+  
   // 显示任务完成反馈
   feedbackData.value = {
     icon: isSuccess ? '🎉' : '💥',
     title: isSuccess ? '任务完成！' : '任务失败',
-    message: isSuccess ? 
-      `恭喜！你成功完成了任务，获得了${score}积分。\n快去个人主页查看你的战绩吧！` : 
-      `任务失败了，不要灰心，再接再厉！获得了${score}积分。`
+    message: feedbackMessage
   }
   showFeedback.value = true
 }
@@ -807,6 +1196,13 @@ const register = () => {
   
   if (!registerForm.value.username || !registerForm.value.password) {
     errorMessage.value = '请输入用户名和密码'
+    return
+  }
+  
+  // 密码强度验证
+  const passwordStrength = checkPasswordStrength(registerForm.value.password)
+  if (passwordStrength < 2) {
+    errorMessage.value = '密码强度不足，请使用更长且包含字母和数字的密码'
     return
   }
   
@@ -1074,6 +1470,241 @@ onMounted(() => {
 }
 
 /* 认证按钮样式 */
+/* 密码强度指示器样式 */
+.password-strength {
+  margin-top: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+}
+
+.strength-label {
+  display: block;
+  margin-bottom: var(--spacing-xxs);
+  color: var(--color-text-secondary);
+}
+
+.strength-bars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: var(--spacing-xxs);
+}
+
+.strength-bar {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  transition: background-color var(--transition-fast);
+}
+
+.strength-bar.empty {
+  background-color: var(--color-background-tertiary);
+}
+
+.strength-bar.weak {
+  background-color: #ff4d4f;
+}
+
+.strength-bar.medium {
+  background-color: #faad14;
+}
+
+.strength-bar.strong {
+  background-color: #52c41a;
+}
+
+.strength-bar.very-strong {
+  background-color: #1890ff;
+}
+
+.strength-text {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+}
+
+/* 干员技能样式 */
+.card-skill {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: linear-gradient(135deg, rgba(255, 105, 180, 0.1), rgba(255, 215, 0, 0.1));
+  border-radius: 8px;
+  border-left: 3px solid #ff69b4;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 5px rgba(255, 105, 180, 0.3); }
+  to { box-shadow: 0 0 15px rgba(255, 105, 180, 0.6); }
+}
+
+.skill-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.skill-icon {
+  font-size: var(--font-size-base);
+}
+
+.skill-name {
+  flex: 1;
+  color: #ff69b4;
+}
+
+.skill-cooldown {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  background-color: rgba(255, 255, 255, 0.3);
+  padding: 2px 6px;
+  border-radius: 10px;
+}
+
+.skill-desc {
+  margin: 6px 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+.skill-effect {
+  display: block;
+  font-size: var(--font-size-xs);
+  color: #4CAF50;
+  font-weight: 500;
+}
+
+/* 武器特殊能力样式 */
+.card-special {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-md);
+  background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(33, 150, 243, 0.1));
+  border-radius: 8px;
+  border-left: 3px solid #4CAF50;
+}
+
+.special-info {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  margin-bottom: 6px;
+  font-weight: bold;
+}
+
+.special-icon {
+  font-size: var(--font-size-base);
+}
+
+.special-name {
+  color: #4CAF50;
+}
+
+.special-desc {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-primary);
+  line-height: 1.4;
+}
+
+/* 道具样式 */
+.item-card {
+  transition: all var(--transition-normal);
+}
+
+.item-card.incompatible {
+  opacity: 0.5;
+  filter: grayscale(50%);
+  cursor: not-allowed;
+}
+
+.item-card.incompatible:hover {
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+.card-details {
+  margin-top: var(--spacing-sm);
+}
+
+.detail-item {
+  display: block;
+  font-size: var(--font-size-xs);
+  margin: 4px 0;
+  color: var(--color-text-secondary);
+}
+
+.compatibility-info {
+  margin-top: var(--spacing-sm);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.compatibility-tag {
+  background-color: #E3F2FD;
+  color: #1976D2;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.compatibility-tip {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md);
+  background-color: #FFF9C4;
+  border-radius: 8px;
+  color: #FF6F00;
+  text-align: center;
+  font-weight: 500;
+}
+
+/* 任务准备就绪样式 */
+.mission-readiness {
+  text-align: center;
+  padding: var(--spacing-xl);
+}
+
+.mission-loadout {
+  background-color: rgba(255, 255, 255, 0.05);
+  padding: var(--spacing-lg);
+  border-radius: 12px;
+  margin: var(--spacing-lg) 0;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+}
+
+.loadout-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: var(--spacing-sm) 0;
+  padding: var(--spacing-sm) 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.loadout-item:last-child {
+  border-bottom: none;
+}
+
+.loadout-label {
+  font-weight: bold;
+  color: #BBDEFB;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font-size: var(--font-size-sm);
+}
+
+.loadout-value {
+  color: #FFEB3B;
+  font-weight: 500;
+  font-size: var(--font-size-base);
+  text-shadow: 0 0 10px rgba(255, 235, 59, 0.3);
+}
+
 .auth-btn {
   background: transparent;
   border: 1px solid var(--color-primary);
@@ -2045,6 +2676,41 @@ onMounted(() => {
 .feedback-btn:hover {
   transform: translateY(-2px);
   box-shadow: 0 5px 15px var(--color-primary-glow);
+}
+
+/* 局部内容区域切换动画 */
+.section-transition {
+  animation: sectionFadeIn 0.5s ease-out;
+}
+
+@keyframes sectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 卡片悬停动画效果增强 */
+.horizontal-card {
+  transition: all 0.3s ease;
+}
+
+.horizontal-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+}
+
+/* 按钮点击动画 */
+.auth-btn, .nav-item, .start-btn {
+  transition: all 0.2s ease;
+}
+
+.auth-btn:active, .nav-item:active, .start-btn:active {
+  transform: scale(0.97);
 }
 
 /* 大屏幕响应式调整 */
