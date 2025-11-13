@@ -1,16 +1,9 @@
 /* 电脑端专用主样式 */
 @import './base.css';
 
-/* 设置body背景 - 增强视觉效果 */
+/* 设置body背景 - 移除黑色背景图片 */
 body {
-  background-image: 
-    radial-gradient(circle at 50% 50%, rgba(74, 158, 255, 0.1) 0%, transparent 50%),
-    url('/src/assets/静态资源/background.png');
-  background-size: cover;
-  background-position: center;
-  background-attachment: fixed;
-  background-repeat: no-repeat;
-  background-color: transparent;
+  background-color: var(--color-bg-primary);
   position: relative;
   overflow-x: hidden;
 }
