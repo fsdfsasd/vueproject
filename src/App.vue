@@ -217,8 +217,8 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Helvetica Neue', Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  background-color: #0a0a0a;
-  color: #ffffff;
+  background-color: #ffffff;
+  color: #333333;
   overflow-x: hidden;
   user-select: none;
   -webkit-user-select: none;
@@ -233,6 +233,7 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
+  background-color: #ffffff;
 }
 
 /* 页脚样式 */
@@ -240,7 +241,7 @@ body {
   margin-top: auto;
   padding: 20px;
   text-align: center;
-  background-color: rgba(10, 10, 10, 0.8);
+  background-color: #ffffff;
   border-top: 1px solid var(--color-border);
 }
 
