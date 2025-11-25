@@ -23,7 +23,7 @@
     <!-- 页脚官网链接 -->
     <footer class="footer">
       <a href="https://df.qq.com/" class="official-link" target="_blank" rel="noopener noreferrer">
-        前往三角洲官网
+        前往次元回廊官网
       </a>
     </footer>
   </div>
@@ -42,21 +42,31 @@ const notification = ref({
   icon: 'ℹ️'
 })
 
+// 性能优化：使用防抖函数减少频繁计算
+function debounce(fn, delay) {
+  let timer = null
+  return function(...args) {
+    if (timer) clearTimeout(timer)
+    timer = setTimeout(() => {
+      fn.apply(this, args)
+    }, delay)
+  }
+}
+
 // 鼠标跟踪效果
 onMounted(() => {
-  // 鼠标移动事件监听
-  document.addEventListener('mousemove', handleMouseMove)
+  // 鼠标移动事件监听（使用防抖优化性能）
+  document.addEventListener('mousemove', debouncedMouseMove)
   
-  // 创建粒子效果
-  createParticleLayer()
-  
-  // 初始化WebGL效果（如果支持）
-  initWebGLEffects()
+  // 仅在性能较好的设备上创建粒子效果
+  if (navigator.hardwareConcurrency > 4 || !navigator.hardwareConcurrency) {
+    createParticleLayer()
+  }
 })
 
 onUnmounted(() => {
   // 移除事件监听
-  document.removeEventListener('mousemove', handleMouseMove)
+  document.removeEventListener('mousemove', debouncedMouseMove)
   
   // 清理粒子效果
   clearParticles()
@@ -76,6 +86,9 @@ function handleMouseMove(event) {
   updateParticlesPosition(event.clientX, event.clientY)
 }
 
+// 使用防抖优化的鼠标移动处理函数
+const debouncedMouseMove = debounce(handleMouseMove, 16) // 约60fps
+
 // 创建粒子效果层
 function createParticleLayer() {
   // 检查是否已存在粒子层
@@ -85,53 +98,65 @@ function createParticleLayer() {
   particleLayer.className = 'particle-layer'
   document.body.appendChild(particleLayer)
   
-  // 创建粒子
-  const particleCount = Math.floor(window.innerWidth / 50)
+  // 性能优化：根据设备性能调整粒子数量
+  const isMobile = window.innerWidth < 768
+  const particleCount = isMobile ? Math.floor(window.innerWidth / 100) : Math.floor(window.innerWidth / 70)
+  
+  // 批量创建粒子，减少DOM操作次数
+  const fragment = document.createDocumentFragment()
+  
   for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('div')
     
     // 随机粒子样式
-    const size = Math.random() * 3 + 1
-    const opacity = Math.random() * 0.5 + 0.1
+    const size = Math.random() * 2 + 1 // 减小粒子尺寸
+    const opacity = Math.random() * 0.3 + 0.05 // 降低默认不透明度
     const color = `rgba(74, 158, 255, ${opacity})`
     
-    particle.style.position = 'absolute'
+    // 使用CSS类而不是内联样式，提高渲染性能
+    particle.className = 'particle'
     particle.style.width = `${size}px`
     particle.style.height = `${size}px`
     particle.style.background = color
-    particle.style.borderRadius = '50%'
     particle.style.left = `${Math.random() * 100}%`
     particle.style.top = `${Math.random() * 100}%`
-    particle.style.animation = `float ${Math.random() * 10 + 10}s linear infinite`
+    particle.style.animationDuration = `${Math.random() * 15 + 15}s`
     particle.style.animationDelay = `${Math.random() * 10}s`
-    particle.style.pointerEvents = 'none'
+    particle.dataset.originalOpacity = opacity
     
-    particleLayer.appendChild(particle)
+    fragment.appendChild(particle)
   }
+  
+  // 一次性添加所有粒子
+  particleLayer.appendChild(fragment)
 }
 
 // 更新粒子位置
 function updateParticlesPosition(mouseX, mouseY) {
-  const particles = document.querySelectorAll('.particle-layer > div')
-  particles.forEach(particle => {
-    const rect = particle.getBoundingClientRect()
-    const dx = mouseX - (rect.left + rect.width / 2)
-    const dy = mouseY - (rect.top + rect.height / 2)
-    const distance = Math.sqrt(dx * dx + dy * dy)
-    
-    // 只有在一定距离内的粒子才会受到影响
-    if (distance < 200) {
-      const force = (200 - distance) / 200 * 20
-      const angle = Math.atan2(dy, dx)
-      const offsetX = Math.cos(angle) * force
-      const offsetY = Math.sin(angle) * force
+  const particles = document.querySelectorAll('.particle')
+  
+  // 性能优化：使用requestAnimationFrame进行动画更新
+  requestAnimationFrame(() => {
+    particles.forEach(particle => {
+      const rect = particle.getBoundingClientRect()
+      const dx = mouseX - (rect.left + rect.width / 2)
+      const dy = mouseY - (rect.top + rect.height / 2)
+      const distance = Math.sqrt(dx * dx + dy * dy)
       
-      particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
-      particle.style.opacity = `${0.1 + (200 - distance) / 200 * 0.4}`
-    } else {
-      particle.style.transform = 'translate(0, 0)'
-      particle.style.opacity = particle.dataset.originalOpacity || '0.2'
-    }
+      // 只有在一定距离内的粒子才会受到影响
+      if (distance < 150) {
+        const force = (150 - distance) / 150 * 15 // 减小力的大小
+        const angle = Math.atan2(dy, dx)
+        const offsetX = Math.cos(angle) * force
+        const offsetY = Math.sin(angle) * force
+        
+        particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
+        particle.style.opacity = `${0.05 + (150 - distance) / 150 * 0.35}`
+      } else {
+        particle.style.transform = 'translate(0, 0)'
+        particle.style.opacity = particle.dataset.originalOpacity
+      }
+    })
   })
 }
 
@@ -141,18 +166,6 @@ function clearParticles() {
   if (particleLayer) {
     document.body.removeChild(particleLayer)
   }
-}
-
-// 初始化WebGL效果（简单模拟）
-function initWebGLEffects() {
-  // 检查浏览器是否支持WebGL
-  const canvas = document.createElement('canvas')
-  const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl')
-  
-  if (!gl) return
-  
-  // 如果支持WebGL，可以在这里添加更复杂的视觉效果
-  // 此处仅作为示例占位
 }
 
 // 通知方法
@@ -195,17 +208,38 @@ provide('setLoading', (status) => { isLoading.value = status })
     transform: translateY(0) translateX(0);
   }
   25% {
-    transform: translateY(-10px) translateX(5px);
+    transform: translateY(-8px) translateX(4px);
   }
   50% {
-    transform: translateY(0) translateX(10px);
+    transform: translateY(0) translateX(8px);
   }
   75% {
-    transform: translateY(10px) translateX(5px);
+    transform: translateY(8px) translateX(4px);
   }
   100% {
     transform: translateY(0) translateX(0);
   }
+}
+
+/* 粒子基础样式 */
+.particle {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float linear infinite;
+  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+}
+
+/* 粒子层样式 */
+.particle-layer {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0.5;
 }
 
 html {
@@ -225,7 +259,7 @@ body {
 }
 
 #app {
-  min-width: 1024px;
+  min-width: 320px;
   max-width: 1920px;
   width: 100%;
   min-height: 100vh;
@@ -234,6 +268,7 @@ body {
   display: flex;
   flex-direction: column;
   background-color: #ffffff;
+  overflow-x: hidden;
 }
 
 /* 页脚样式 */
