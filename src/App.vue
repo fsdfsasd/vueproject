@@ -20,12 +20,7 @@
       </div>
     </div>
     
-    <!-- 页脚官网链接 -->
-    <footer class="footer">
-      <a href="https://df.qq.com/" class="official-link" target="_blank" rel="noopener noreferrer">
-        前往次元回廊官网
-      </a>
-    </footer>
+
   </div>
 </template>
 
@@ -271,34 +266,7 @@ body {
   overflow-x: hidden;
 }
 
-/* 页脚样式 */
-.footer {
-  margin-top: auto;
-  padding: 20px;
-  text-align: center;
-  background-color: #ffffff;
-  border-top: 1px solid var(--color-border);
-}
 
-/* 官网链接样式 */
-.official-link {
-  color: var(--color-primary);
-  text-decoration: none;
-  font-weight: var(--font-weight-medium);
-  transition: all var(--transition-normal);
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  background-color: var(--color-bg-tertiary);
-  border: 1px solid transparent;
-}
-
-.official-link:hover {
-  color: #ffffff;
-  background-color: var(--color-primary);
-  box-shadow: 0 0 15px var(--color-primary-glow);
-  border-color: var(--color-primary);
-  transform: translateY(-2px);
-}
 
 /* 加载指示器 */
 .loading-overlay {
