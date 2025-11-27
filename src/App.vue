@@ -423,7 +423,6 @@ body {
 }
 
 /* 为主要内容添加平滑动画 */
-.page-transition-enter-active .delta-force-horizontal,
 .page-transition-enter-active .profile-container {
   animation: fadeInUp 0.6s ease-out;
 }

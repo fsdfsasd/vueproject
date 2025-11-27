@@ -110,14 +110,7 @@ body::before {
   opacity: 1;
 }
 
-/* 电脑端布局组件样式 */
-.delta-force-horizontal {
-  display: flex;
-  flex: 1;
-  gap: var(--spacing-lg);
-  height: calc(100vh - (2 * var(--spacing-lg)));
-  overflow: hidden;
-}
+/* 删除了电脑端布局组件样式 */
 
 /* 左侧导航栏样式 - 电脑端专用 */
 .sidebar {
@@ -213,8 +206,8 @@ body::before {
 
 .nav-item:hover {
   background-color: var(--color-bg-hover);
-  transform: translateX(4px);
-  box-shadow: var(--shadow-sm);
+  transform: translateX(3px);
+  color: var(--color-primary);
 }
 
 .nav-item:hover::before {
@@ -328,7 +321,7 @@ body::before {
   max-width: 600px;
   position: relative;
   z-index: 1;
-  animation: fadeIn var(--transition-slow);
+  animation: fadeIn var(--transition-normal);
 }
 
 .welcome-header {
@@ -384,8 +377,8 @@ body::before {
 }
 
 .stat-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-lg);
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
   border-color: var(--color-primary);
 }
 
@@ -464,8 +457,8 @@ body::before {
 }
 
 .start-btn:hover {
-  transform: translateY(-3px) scale(1.03);
-  box-shadow: 0 0 25px var(--color-primary-glow), 0 0 50px rgba(74, 158, 255, 0.2);
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 15px var(--color-primary-glow);
   background-position: right center;
 }
 
@@ -555,8 +548,8 @@ body::before {
 
 .auth-btn.primary:hover {
   background: linear-gradient(90deg, var(--color-primary-hover), var(--color-primary));
-  box-shadow: 0 0 20px var(--color-primary-glow), 0 0 40px rgba(74, 158, 255, 0.2);
-  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 4px 15px var(--color-primary-glow);
+  transform: translateY(-1px);
 }
 
 /* 按钮波纹效果 */
@@ -606,7 +599,7 @@ body::before {
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
@@ -692,9 +685,8 @@ body::before {
 }
 
 .horizontal-card:hover {
-  transform: translateY(-2px) translateZ(5px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--color-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .horizontal-card:hover::before {
@@ -789,25 +781,25 @@ body::before {
   }
 }
 
-/* 为网格中的每个卡片添加不同的延迟动画 */
+/* 为网格中的每个卡片添加不同的延迟动画 - 优化性能 */
 .horizontal-grid > :nth-child(1) {
-  animation: fadeIn 0.5s ease-out 0.1s both;
+  animation: fadeIn 0.2s ease-out 0.05s both;
 }
 
 .horizontal-grid > :nth-child(2) {
-  animation: fadeIn 0.5s ease-out 0.2s both;
+  animation: fadeIn 0.2s ease-out 0.1s both;
 }
 
 .horizontal-grid > :nth-child(3) {
-  animation: fadeIn 0.5s ease-out 0.3s both;
+  animation: fadeIn 0.2s ease-out 0.15s both;
 }
 
 .horizontal-grid > :nth-child(4) {
-  animation: fadeIn 0.5s ease-out 0.4s both;
+  animation: fadeIn 0.2s ease-out 0.2s both;
 }
 
 .horizontal-grid > :nth-child(n+5) {
-  animation: fadeIn 0.5s ease-out 0.5s both;
+  animation: fadeIn 0.2s ease-out 0.25s both;
 }
 
 .card-content {
