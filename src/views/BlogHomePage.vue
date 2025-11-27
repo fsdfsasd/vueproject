@@ -176,6 +176,9 @@
         </aside>
       </div>
     </div>
+    
+    <!-- AI聊天对话框 - 固定在左下角 -->
+    <AIChatDialog />
   </div>
 </template>
 
@@ -186,6 +189,7 @@ import PostCard from '../components/PostCard.vue'
 import NavItem from '../components/NavItem.vue'
 import CategoryItem from '../components/CategoryItem.vue'
 import CommunityItem from '../components/CommunityItem.vue'
+import AIChatDialog from '../components/AIChatDialog.vue'
 
 export default {
     name: 'BlogHomePage',
@@ -193,7 +197,8 @@ export default {
       PostCard,
       NavItem,
       CategoryItem,
-      CommunityItem
+      CommunityItem,
+      AIChatDialog
     },
     setup() {
       // 获取router实例

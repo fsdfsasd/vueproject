@@ -3,6 +3,7 @@ import BlogHomePage from '../views/BlogHomePage.vue'
 import DeltaForcePage from '../views/DeltaForcePage.vue'
 import ProfilePage from '../views/ProfilePage.vue'
 import RecommendedGamesPage from '../views/RecommendedGamesPage.vue'
+import ChatView from '../views/ChatView.vue'
 
 // 为新游戏创建简单的页面组件
 const SpaceWarPage = {
@@ -115,6 +116,11 @@ const router = createRouter({
       path: '/recommended-games',
       name: 'recommendedGames',
       component: RecommendedGamesPage
+    },
+    {
+      path: '/chat-demo',
+      name: 'chatDemo',
+      component: ChatView
     },
     {
       path: '/profile',
