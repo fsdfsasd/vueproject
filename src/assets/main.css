@@ -1,11 +1,11 @@
 /* 电脑端专用主样式 */
 @import './base.css';
 
-/* 设置body背景 - 移除黑色背景图片 */
+/* body特有的样式 - 移除重复的基础样式定义 */
 body {
-  background-color: var(--color-bg-primary);
   position: relative;
-  overflow-x: hidden;
+  /* background-color已在base.css中定义 */
+  /* overflow-x已在base.css中定义 */
 }
 
 /* 动态背景效果 */
@@ -18,7 +18,7 @@ body::before {
   height: 100%;
   background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(74, 158, 255, 0.05) 0%, transparent 60%);
   pointer-events: none;
-  transition: background-position 1s ease-out;
+  transition: background-position 0.05s ease-out;
   z-index: 0;
 }
 
@@ -423,7 +423,6 @@ body::before {
   position: relative;
   overflow: hidden;
   box-shadow: 0 4px 15px rgba(74, 158, 255, 0.3);
-  animation: neonPulse 2s infinite;
   background-size: 200% auto;
 }
 
@@ -440,7 +439,6 @@ body::before {
   border-radius: var(--radius-md);
   opacity: 0;
   transition: opacity var(--transition-normal);
-  animation: borderRotate 4s linear infinite;
 }
 
 /* 闪光效果 */
@@ -480,7 +478,7 @@ body::before {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.3);
   transform: scale(0);
-  animation: rippleExpand 0.6s ease-out;
+  animation: rippleExpand 0.05s ease-out;
 }
 
 @keyframes rippleExpand {
@@ -543,7 +541,6 @@ body::before {
   color: #ffffff;
   border: 1px solid transparent;
   box-shadow: 0 4px 12px rgba(74, 158, 255, 0.2);
-  animation: pulse 2s infinite;
 }
 
 .auth-btn.primary:hover {
@@ -579,7 +576,7 @@ body::before {
 }
 
 .auth-btn:active::after {
-  animation: ripple 0.6s ease-out;
+  animation: ripple 0.05s ease-out;
 }
 
 /* 脉冲动画 */
@@ -651,7 +648,7 @@ body::before {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: var(--spacing-lg);
-  animation: staggerFadeIn var(--transition-slow) 0.1s ease-out;
+  animation: staggerFadeIn 0.05s 0.1s ease-out;
 }
 
 /* 卡片样式 - 电脑端专用 */
@@ -781,25 +778,9 @@ body::before {
   }
 }
 
-/* 为网格中的每个卡片添加不同的延迟动画 - 优化性能 */
-.horizontal-grid > :nth-child(1) {
-  animation: fadeIn 0.2s ease-out 0.05s both;
-}
-
-.horizontal-grid > :nth-child(2) {
-  animation: fadeIn 0.2s ease-out 0.1s both;
-}
-
-.horizontal-grid > :nth-child(3) {
-  animation: fadeIn 0.2s ease-out 0.15s both;
-}
-
-.horizontal-grid > :nth-child(4) {
-  animation: fadeIn 0.2s ease-out 0.2s both;
-}
-
-.horizontal-grid > :nth-child(n+5) {
-  animation: fadeIn 0.2s ease-out 0.25s both;
+/* 优化的网格布局样式 */
+.horizontal-grid > * {
+  transition: opacity 0.05s ease-out;
 }
 
 .card-content {
@@ -940,7 +921,6 @@ body::before {
   border: 3px solid var(--color-bg-card);
   border-top: 3px solid var(--color-primary);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
   margin-bottom: 20px;
   position: relative;
 }
@@ -956,14 +936,12 @@ body::before {
   border: 3px solid var(--color-bg-card);
   border-top: 3px solid var(--color-accent-purple);
   border-radius: 50%;
-  animation: spin 1.5s linear infinite reverse;
 }
 
 .loading-text {
   color: var(--color-text-primary);
   font-size: 18px;
   font-weight: var(--font-weight-medium);
-  animation: pulse 2s ease-in-out infinite;
 }
 
 @keyframes pulse {

@@ -1,16 +1,40 @@
-// 通义千问AI服务
+// 通义千问AI服务 - 基于OpenAI兼容接口
 class AIService {
   constructor() {
     // 从环境变量或配置中获取API Key
-    this.apiKey = import.meta.env.VITE_DASHSCOPE_API_KEY || 'your-api-key-here'
+    this.apiKey = import.meta.env.VITE_DASHSCOPE_API_KEY || 'sk-7d969a1bb5c7417d8effd4513c4727b7'
     this.baseURL = 'https://dashscope.aliyuncs.com/compatible-mode/v1'
-    this.model = 'qwen3-max'
+    this.model = 'qwen3-vl-plus' // 切换到多模态模型
+    
+    // OpenAI兼容客户端配置
+    this.clientConfig = {
+      apiKey: this.apiKey,
+      baseURL: this.baseURL
+    }
   }
 
-  // 发送聊天请求
-  async sendMessage(messages) {
+  // 创建OpenAI兼容的请求
+  async createChatCompletion(params) {
     try {
       const url = `${this.baseURL}/chat/completions`
+      
+      // 添加思考过程支持
+      if (!params.extra_body) {
+        params.extra_body = {
+          enable_thinking: true,
+          thinking_budget: 81920
+        }
+      }
+      
+      // 确保stream参数存在
+      if (params.stream === undefined) {
+        params.stream = true
+      }
+      
+      // 添加模型参数
+      if (!params.model) {
+        params.model = this.model
+      }
       
       const response = await fetch(url, {
         method: 'POST',
@@ -18,13 +42,7 @@ class AIService {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${this.apiKey}`
         },
-        body: JSON.stringify({
-          model: this.model,
-          messages: messages,
-          stream: false,
-          temperature: 0.7,
-          max_tokens: 2000
-        })
+        body: JSON.stringify(params)
       })
 
       if (!response.ok) {
@@ -32,12 +50,12 @@ class AIService {
         throw new Error(`HTTP ${response.status}: ${errorData}`)
       }
 
-      const data = await response.json()
-      
-      if (data.choices && data.choices.length > 0) {
-        return data.choices[0].message.content
+      // 如果是流式响应，返回读取器
+      if (params.stream) {
+        return response.body.getReader()
       } else {
-        throw new Error('API响应格式异常')
+        // 非流式响应，返回解析后的JSON
+        return await response.json()
       }
     } catch (error) {
       console.error('AI API调用失败:', error)
@@ -58,8 +76,76 @@ class AIService {
     }
   }
 
+  // 解析流式响应
+  async *parseStream(reader) {
+    const decoder = new TextDecoder()
+    let buffer = ''
+    
+    try {
+      while (true) {
+        const { done, value } = await reader.read()
+        if (done) break
+        
+        buffer += decoder.decode(value, { stream: true })
+        console.log('原始流式数据:', buffer)
+        
+        // 处理缓冲区中的所有事件
+        while (true) {
+          const newlineIndex = buffer.indexOf('\n')
+          if (newlineIndex === -1) break
+          
+          const line = buffer.substring(0, newlineIndex).trim()
+          buffer = buffer.substring(newlineIndex + 1)
+          
+          if (line === '') continue
+          if (line.startsWith(':')) continue
+          if (line.startsWith('data: [DONE]')) continue
+          
+          try {
+            const dataLine = line.startsWith('data: ') ? line.substring(6) : line
+            console.log('解析数据行:', dataLine)
+            
+            const chunk = JSON.parse(dataLine)
+            console.log('解析后的chunk:', chunk)
+            
+            // 提取思考过程和内容
+            if (chunk.choices && chunk.choices.length > 0) {
+              const delta = chunk.choices[0].delta
+              const contentValue = delta.reasoning_content || delta.content || ''
+              
+              // 确保有内容才yield
+              if (contentValue) {
+                const yieldData = {
+                  type: delta.reasoning_content ? 'thinking' : 'content',
+                  content: contentValue,
+                  chunk: chunk
+                }
+                console.log('yield数据:', yieldData)
+                yield yieldData
+              }
+            } else if (chunk.usage) {
+              yield {
+                type: 'usage',
+                content: '',
+                usage: chunk.usage
+              }
+            }
+          } catch (e) {
+            console.error('解析流式数据失败:', e, '行内容:', line)
+          }
+        }
+      }
+    } catch (error) {
+      console.error('流式处理异常:', error)
+      throw error
+    } finally {
+      reader.releaseLock()
+      console.log('流式处理完成')
+    }
+  }
+
   // 发送单条消息（简化接口）
-  async chat(userMessage) {
+  async chat(userMessage, options = {}) {
     const messages = [
       {
         role: 'system',
@@ -71,11 +157,11 @@ class AIService {
       }
     ]
 
-    return await this.sendMessage(messages)
+    return await this.sendMessage(messages, options)
   }
 
   // 连续对话
-  async chatWithHistory(userMessage, history = []) {
+  async chatWithHistory(userMessage, history = [], options = {}) {
     const messages = [
       {
         role: 'system',
@@ -88,15 +174,71 @@ class AIService {
       }
     ]
 
-    return await this.sendMessage(messages)
+    return await this.sendMessage(messages, options)
+  }
+
+  // 发送多模态消息（文本+图像）
+  async sendMultimodalMessage(text, imageUrl, options = {}) {
+    const messages = [
+      {
+        role: 'system',
+        content: '你是一个友善、专业的AI助手，请用简洁明了的中文回答用户的问题。'
+      },
+      {
+        role: 'user',
+        content: [
+          {
+            type: 'image_url',
+            image_url: {
+              url: imageUrl
+            }
+          },
+          {
+            type: 'text',
+            text: text
+          }
+        ]
+      }
+    ]
+
+    return await this.sendMessage(messages, options)
+  }
+
+  // 通用消息发送方法
+  async sendMessage(messages, options = {}) {
+    const params = {
+      model: this.model,
+      messages: messages,
+      stream: options.stream !== undefined ? options.stream : true,
+      extra_body: {
+        enable_thinking: options.enableThinking !== undefined ? options.enableThinking : true,
+        thinking_budget: 81920,
+        ...options.extraBody
+      }
+    }
+
+    const response = await this.createChatCompletion(params)
+    
+    // 如果是非流式响应，直接返回结果
+    if (!params.stream) {
+      if (response.choices && response.choices.length > 0) {
+        return response.choices[0].message.content
+      }
+      throw new Error('API响应格式异常')
+    }
+    
+    // 流式响应直接传入reader（因为createChatCompletion已直接返回reader对象）
+    return this.parseStream(response)
   }
 
   // 验证API Key是否有效
   async validateAPIKey() {
     try {
-      const response = await this.chat('你好')
-      return response.length > 0
+      // 禁用流式和思考过程以快速验证
+      const response = await this.chat('你好', { stream: false, enableThinking: false })
+      return response && response.length > 0
     } catch (error) {
+      console.error('API Key验证失败:', error)
       return false
     }
   }

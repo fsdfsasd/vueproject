@@ -44,12 +44,16 @@ export default {
   gap: 8px;
   padding: 0 12px;
   cursor: pointer;
-  transition: transform 0.2s;
+  transition: transform 0.05s ease;
   min-width: 80px;
+  opacity: 0.85;
+  transform: translateZ(0); /* GPU加速 */
+  will-change: transform, opacity; /* 提前通知浏览器需要动画的属性 */
 }
 
 .category-item:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px) translateZ(0);
+  opacity: 1;
 }
 
 .category-icon {
@@ -62,11 +66,25 @@ export default {
   font-size: 20px;
   color: white;
   background-color: #4a9eff;
+  transition: transform 0.05s ease;
+  transform: translateZ(0); /* GPU加速 */
+  will-change: transform; /* 提前通知浏览器需要动画的属性 */
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.category-item:hover .category-icon {
+  transform: scale(1.05) translateZ(0);
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
 }
 
 .category-name {
   font-size: 12px;
   color: #374151;
   text-align: center;
+  transition: color 0.05s ease;
+}
+
+.category-item:hover .category-name {
+  color: #4a9eff;
 }
 </style>

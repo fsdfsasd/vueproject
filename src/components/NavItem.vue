@@ -46,7 +46,7 @@ export default {
   padding: 10px 12px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.05s;
   font-size: 14px;
   font-weight: 500;
   color: #ffffff;

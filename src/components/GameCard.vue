@@ -50,7 +50,7 @@ export default {
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.05s, box-shadow 0.05s;
   cursor: pointer;
 }
 

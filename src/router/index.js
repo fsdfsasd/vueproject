@@ -1,8 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import BlogHomePage from '../views/BlogHomePage.vue'
-import ChatView from '../views/ChatView.vue'
-import RecommendedGamesPage from '../views/RecommendedGamesPage.vue'
-import ProfilePage from '../views/ProfilePage.vue'
+
+// 使用懒加载导入组件，减少初始加载时间
+const BlogHomePage = () => import('../views/BlogHomePage.vue')
+const ChatView = () => import('../views/ChatView.vue')
+const RecommendedGamesPage = () => import('../views/RecommendedGamesPage.vue')
+const ProfilePage = () => import('../views/ProfilePage.vue')
 
 // 为新游戏创建简单的页面组件
 const SpaceWarPage = {

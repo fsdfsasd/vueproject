@@ -79,7 +79,7 @@ export default {
   color: #6b7280;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.05s;
 }
 
 .view-btn:hover {

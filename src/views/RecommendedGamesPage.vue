@@ -320,7 +320,7 @@ export default {
   text-decoration: none;
   color: #374151;
   font-weight: 500;
-  transition: color 0.2s;
+  transition: color 0.05s;
 }
 
 .back-link:hover {
@@ -357,7 +357,7 @@ export default {
   border-radius: 6px;
   font-weight: 500;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color 0.05s;
 }
 
 .login-btn:hover {
@@ -406,7 +406,7 @@ export default {
   font-weight: 500;
   color: #6b7280;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: all 0.05s;
   white-space: nowrap;
 }
 

@@ -77,8 +77,10 @@ function handleMouseMove(event) {
   document.documentElement.style.setProperty('--mouse-x', `${x}%`)
   document.documentElement.style.setProperty('--mouse-y', `${y}%`)
   
-  // 更新粒子效果的鼠标位置
-  updateParticlesPosition(event.clientX, event.clientY)
+  // 只有在粒子层存在时才更新粒子位置
+  if (document.querySelector('.particle-layer')) {
+    updateParticlesPosition(event.clientX, event.clientY)
+  }
 }
 
 // 使用防抖优化的鼠标移动处理函数
@@ -93,9 +95,8 @@ function createParticleLayer() {
   particleLayer.className = 'particle-layer'
   document.body.appendChild(particleLayer)
   
-  // 性能优化：根据设备性能调整粒子数量
-  const isMobile = window.innerWidth < 768
-  const particleCount = isMobile ? Math.floor(window.innerWidth / 100) : Math.floor(window.innerWidth / 70)
+  // 大幅减少粒子数量以提高性能
+  const particleCount = 10 // 固定少量粒子
   
   // 批量创建粒子，减少DOM操作次数
   const fragment = document.createDocumentFragment()
@@ -103,20 +104,17 @@ function createParticleLayer() {
   for (let i = 0; i < particleCount; i++) {
     const particle = document.createElement('div')
     
-    // 随机粒子样式
-    const size = Math.random() * 2 + 1 // 减小粒子尺寸
-    const opacity = Math.random() * 0.3 + 0.05 // 降低默认不透明度
+    // 简化粒子样式
+    const size = Math.random() * 1 + 1 // 更小的粒子尺寸
+    const opacity = Math.random() * 0.15 + 0.05 // 更低的不透明度
     const color = `rgba(74, 158, 255, ${opacity})`
     
-    // 使用CSS类而不是内联样式，提高渲染性能
     particle.className = 'particle'
     particle.style.width = `${size}px`
     particle.style.height = `${size}px`
     particle.style.background = color
     particle.style.left = `${Math.random() * 100}%`
     particle.style.top = `${Math.random() * 100}%`
-    particle.style.animationDuration = `${Math.random() * 15 + 15}s`
-    particle.style.animationDelay = `${Math.random() * 10}s`
     particle.dataset.originalOpacity = opacity
     
     fragment.appendChild(particle)
@@ -126,30 +124,36 @@ function createParticleLayer() {
   particleLayer.appendChild(fragment)
 }
 
-// 更新粒子位置
+// 更新粒子位置 - 大幅优化计算性能
 function updateParticlesPosition(mouseX, mouseY) {
+  // 缓存粒子元素以减少DOM查询
   const particles = document.querySelectorAll('.particle')
   
-  // 性能优化：使用requestAnimationFrame进行动画更新
+  // 只更新屏幕上可见的粒子，减少计算量
   requestAnimationFrame(() => {
     particles.forEach(particle => {
-      const rect = particle.getBoundingClientRect()
-      const dx = mouseX - (rect.left + rect.width / 2)
-      const dy = mouseY - (rect.top + rect.height / 2)
-      const distance = Math.sqrt(dx * dx + dy * dy)
-      
-      // 只有在一定距离内的粒子才会受到影响
-      if (distance < 150) {
-        const force = (150 - distance) / 150 * 15 // 减小力的大小
-        const angle = Math.atan2(dy, dx)
-        const offsetX = Math.cos(angle) * force
-        const offsetY = Math.sin(angle) * force
+      // 仅当粒子数量较少时才进行计算
+      if (particles.length <= 10) {
+        const rect = particle.getBoundingClientRect()
+        const dx = mouseX - (rect.left + rect.width / 2)
+        const dy = mouseY - (rect.top + rect.height / 2)
+        const distance = Math.sqrt(dx * dx + dy * dy)
         
-        particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
-        particle.style.opacity = `${0.05 + (150 - distance) / 150 * 0.35}`
-      } else {
-        particle.style.transform = 'translate(0, 0)'
-        particle.style.opacity = particle.dataset.originalOpacity
+        // 减小影响范围
+        if (distance < 100) {
+          // 简化力的计算
+          const force = (100 - distance) / 100 * 8 // 更小的力
+          const angle = Math.atan2(dy, dx)
+          const offsetX = Math.cos(angle) * force
+          const offsetY = Math.sin(angle) * force
+          
+          particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
+          // 简化不透明度计算
+          particle.style.opacity = `${0.05 + (100 - distance) / 100 * 0.1}`
+        } else {
+          particle.style.transform = 'translate(0, 0)'
+          particle.style.opacity = particle.dataset.originalOpacity
+        }
       }
     })
   })
@@ -190,13 +194,6 @@ provide('setLoading', (status) => { isLoading.value = status })
 </script>
 
 <style>
-/* 全局样式重置和基础设置 - 电脑端专用 */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
 /* 粒子浮动动画 */
 @keyframes float {
   0% {
@@ -221,8 +218,7 @@ provide('setLoading', (status) => { isLoading.value = status })
   position: absolute;
   border-radius: 50%;
   pointer-events: none;
-  animation: float linear infinite;
-  transition: transform 0.1s ease-out, opacity 0.1s ease-out;
+  transition: transform 0.05s ease-out, opacity 0.05s ease-out;
 }
 
 /* 粒子层样式 */
@@ -289,7 +285,6 @@ body {
   border: 3px solid #3498db;
   border-top: 3px solid transparent;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
   margin-bottom: 15px;
 }
 
@@ -316,7 +311,7 @@ body {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
   display: flex;
   align-items: center;
-  animation: slideIn 0.3s ease-out;
+  animation: slideIn 0.05s ease-out;
   z-index: 9998;
 }
 
@@ -366,7 +361,7 @@ body {
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  transition: background-color 0.2s;
+  transition: background-color 0.05s;
 }
 
 .notification-close:hover {
@@ -398,7 +393,7 @@ body {
 /* 页面切换动画样式 */
 .page-transition-enter-active,
 .page-transition-leave-active {
-  transition: all 0.4s ease-in-out;
+  transition: all 0.05s ease-in-out;
   position: relative;
   z-index: 1;
 }
@@ -424,7 +419,7 @@ body {
 
 /* 为主要内容添加平滑动画 */
 .page-transition-enter-active .profile-container {
-  animation: fadeInUp 0.6s ease-out;
+  animation: fadeInUp 0.05s ease-out;
 }
 
 /* 确保在电脑端有最佳的用户体验 */

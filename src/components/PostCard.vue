@@ -246,7 +246,7 @@ export default {
   font-size: 14px;
   cursor: pointer;
   padding: 6px 0;
-  transition: color 0.2s;
+  transition: color 0.05s;
 }
 
 .action-btn:hover {

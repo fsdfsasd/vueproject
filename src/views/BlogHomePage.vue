@@ -486,7 +486,7 @@ export default {
   width: 100%;
   min-height: 100vh;
   background-color: #ffffff;
-  transition: background-color 0.3s ease;
+  transition: background-color 0.05s ease;
 }
 
 .main-content-wrapper {
@@ -503,7 +503,7 @@ export default {
   top: 0;
   z-index: 100;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: all 0.3s ease;
+  transition: all 0.05s ease;
 }
 
 .header-content {
@@ -530,7 +530,7 @@ export default {
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: transform 0.2s ease;
+  transition: transform 0.05s ease;
 }
 
 .logo-section:hover {
@@ -552,7 +552,7 @@ export default {
   font-size: 20px;
   font-weight: bold;
   color: #111827;
-  transition: color 0.2s ease;
+  transition: color 0.05s ease;
 }
 
 .logo-section:hover .logo-text {
@@ -590,7 +590,7 @@ export default {
   border-radius: 8px;
   font-size: 14px;
   outline: none;
-  transition: all 0.2s;
+  transition: all 0.05s;
 }
 
 .search-input::placeholder {
@@ -650,7 +650,7 @@ export default {
   border-bottom: 1px solid #e5e7eb;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   z-index: 90;
-  animation: slideDown 0.3s ease-out;
+  animation: slideDown 0.05s ease-out;
 }
 
 .mobile-nav {
@@ -669,7 +669,7 @@ export default {
   display: flex;
   align-items: flex-start;
   justify-content: center;
-  animation: fadeIn 0.2s ease-out;
+  animation: fadeIn 0.05s ease-out;
 }
 
 .search-modal-content {
@@ -680,7 +680,7 @@ export default {
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   overflow: hidden;
-  animation: slideUp 0.3s ease-out;
+  animation: slideUp 0.05s ease-out;
 }
 
 .search-modal-header {
@@ -829,7 +829,7 @@ export default {
   gap: 20px;
   scrollbar-width: thin;
   scrollbar-color: #e5e7eb transparent;
-  transition: all 0.3s ease;
+  transition: box-shadow 0.05s ease;
 }
 
 .game-categories-scroll::-webkit-scrollbar {
@@ -843,57 +843,11 @@ export default {
 .game-categories-scroll::-webkit-scrollbar-thumb {
   background-color: #e5e7eb;
   border-radius: 3px;
-  transition: background-color 0.2s ease;
+  transition: background-color 0.05s ease;
 }
 
 .game-categories-scroll::-webkit-scrollbar-thumb:hover {
   background-color: #d1d5db;
-}
-
-.category-item {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  padding: 0 4px;
-  opacity: 0.85;
-}
-
-.category-item:hover {
-  transform: translateY(-4px);
-  opacity: 1;
-}
-
-.category-icon {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 20px;
-  color: white;
-  background-color: #4a9eff;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
-}
-
-.category-item:hover .category-icon {
-  transform: scale(1.05);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
-}
-
-.category-name {
-  font-size: 12px;
-  color: #374151;
-  font-weight: 500;
-  transition: color 0.2s ease;
-}
-
-.category-item:hover .category-name {
-  color: #4a9eff;
 }
 
 .category-item.more .category-icon {
@@ -948,7 +902,7 @@ export default {
   border: 3px solid #e5e7eb;
   border-top: 3px solid #4a9eff;
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  
 }
 
 .loading-text {
@@ -1114,7 +1068,7 @@ export default {
 
 /* 动画效果 */
 .fade-in {
-  animation: fadeIn 0.5s ease-out;
+  animation: fadeIn 0.05s ease-out;
 }
 
 @keyframes fadeIn {
