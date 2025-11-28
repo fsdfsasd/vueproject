@@ -5,6 +5,7 @@ const BlogHomePage = () => import('../views/BlogHomePage.vue')
 const ChatView = () => import('../views/ChatView.vue')
 const RecommendedGamesPage = () => import('../views/RecommendedGamesPage.vue')
 const ProfilePage = () => import('../views/ProfilePage.vue')
+const GameDetail = () => import('../views/GameDetail.vue')
 
 // 为新游戏创建简单的页面组件
 const SpaceWarPage = {
@@ -77,6 +78,11 @@ const router = createRouter({
       path: '/',
       name: 'home',
       component: BlogHomePage
+    },
+    {
+      path: '/game/:id',
+      name: 'gameDetail',
+      component: GameDetail
     },
 
     {

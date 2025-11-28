@@ -42,11 +42,14 @@
       <div class="game-category">
         <h2 class="category-title">热门单机</h2>
         <div class="game-grid">
-          <GameCard 
+          <router-link 
             v-for="game in hotGames" 
             :key="game.name"
-            :game="game"
-          />
+            :to="`/game/${game.name}`"
+            class="game-card-link"
+          >
+            <GameCard :game="game" />
+          </router-link>
         </div>
       </div>
       
@@ -54,11 +57,14 @@
       <div class="game-category">
         <h2 class="category-title">近期新作</h2>
         <div class="game-grid">
-          <GameCard 
+          <router-link 
             v-for="game in newGames" 
             :key="game.name"
-            :game="game"
-          />
+            :to="`/game/${game.name}`"
+            class="game-card-link"
+          >
+            <GameCard :game="game" />
+          </router-link>
         </div>
       </div>
       
@@ -66,12 +72,14 @@
       <div class="game-category">
         <h2 class="category-title">即将上市</h2>
         <div class="game-grid">
-          <GameCard 
+          <router-link 
             v-for="game in upcomingGames" 
             :key="game.name"
-            :game="game"
-            :is-upcoming="true"
-          />
+            :to="`/game/${game.name}`"
+            class="game-card-link"
+          >
+            <GameCard :game="game" :is-upcoming="true" />
+          </router-link>
         </div>
       </div>
       
@@ -79,12 +87,14 @@
       <div class="game-category">
         <h2 class="category-title">碗饭特卖</h2>
         <div class="game-grid">
-          <GameCard 
+          <router-link 
             v-for="game in discountedGames" 
             :key="game.name"
-            :game="game"
-            :has-discount="true"
-          />
+            :to="`/game/${game.name}`"
+            class="game-card-link"
+          >
+            <GameCard :game="game" :has-discount="true" />
+          </router-link>
         </div>
       </div>
     </div>
@@ -441,10 +451,21 @@ export default {
 }
 
 .game-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 1rem;
-}
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 1rem;
+  }
+  
+  .game-card-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+    transition: transform 0.05s;
+  }
+  
+  .game-card-link:hover {
+    transform: translateY(-2px);
+  }
 
 .main-footer {
   background-color: #1f2937;
