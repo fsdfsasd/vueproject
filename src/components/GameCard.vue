@@ -52,11 +52,23 @@ export default {
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   transition: transform 0.05s, box-shadow 0.05s;
   cursor: pointer;
+  /* Edge浏览器优化 */
+  -ms-transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform; /* GPU加速 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden; /* 优化渲染性能 */
+  -webkit-perspective: 1000;
+  perspective: 1000;
 }
 
 .game-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  transform: translateY(-4px) translateZ(0); /* 添加GPU加速 */
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+  /* Edge浏览器优化 */
+  -ms-transform: translateY(-4px) translateZ(0);
+  -webkit-transform: translateY(-4px) translateZ(0);
 }
 
 .game-image {

@@ -137,11 +137,31 @@ export default {
 
 <style scoped>
 .post-card {
-  background-color: white;
-  border-radius: 8px;
-  padding: 16px;
+  background: rgba(255, 255, 255, 0.05);
+  border-radius: 12px;
+  padding: 20px;
   margin-bottom: 16px;
-  border: 1px solid #e5e7eb;
+  transition: all 0.15s ease; /* 减少过渡时间 */
+  cursor: pointer;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  /* Edge浏览器优化 */
+  -ms-transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform; /* GPU加速 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden; /* 优化渲染性能 */
+  -webkit-perspective: 1000;
+  perspective: 1000;
+}
+
+.post-card:hover {
+  transform: translateY(-3px) translateZ(0); /* 添加GPU加速 */
+  background: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+  /* Edge浏览器优化 */
+  -ms-transform: translateY(-3px) translateZ(0);
+  -webkit-transform: translateY(-3px) translateZ(0);
 }
 
 .post-header {

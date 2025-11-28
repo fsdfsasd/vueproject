@@ -18,8 +18,17 @@ body::before {
   height: 100%;
   background: radial-gradient(circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(74, 158, 255, 0.05) 0%, transparent 60%);
   pointer-events: none;
-  transition: background-position 0.05s ease-out;
+  transition: background-position 0.03s ease-out;
   z-index: 0;
+  /* Edge浏览器优化 */
+  -ms-transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform, background-position; /* GPU加速 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden; /* 优化渲染性能 */
+  -webkit-perspective: 1000;
+  perspective: 1000;
 }
 
 /* 添加粒子效果层 */
@@ -32,6 +41,15 @@ body::before {
   pointer-events: none;
   z-index: 0;
   overflow: hidden;
+  /* Edge浏览器优化 */
+  -ms-transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
+  will-change: transform; /* GPU加速 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden; /* 优化渲染性能 */
+  -webkit-perspective: 1000;
+  perspective: 1000;
 }
 
 /* 主应用容器样式 - 电脑端专用 */
@@ -98,8 +116,11 @@ body::before {
   background: var(--color-primary-glow);
   filter: blur(var(--blur-md));
   opacity: 0;
-  transition: opacity var(--transition-normal);
+  transition: opacity 0.15s ease;
   z-index: -1;
+  will-change: opacity, transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .glow-effect:hover::after {
@@ -185,11 +206,13 @@ body::before {
   color: var(--color-text-primary);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
-  transition: all var(--transition-normal);
+  transition: all 0.15s ease;
   border: 1px solid transparent;
   cursor: pointer;
   position: relative;
   overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
 }
 
 .nav-item::before {
@@ -201,7 +224,8 @@ body::before {
   width: 3px;
   background-color: var(--color-primary);
   transform: translateX(-100%);
-  transition: transform var(--transition-normal);
+  transition: transform 0.15s ease;
+  will-change: transform;
 }
 
 .nav-item:hover {
@@ -417,13 +441,16 @@ body::before {
   border-radius: var(--radius-md);
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-medium);
-  transition: all var(--transition-normal);
+  transition: all 0.15s ease;
   border: 2px solid transparent;
   cursor: pointer;
   position: relative;
   overflow: hidden;
   box-shadow: 0 4px 15px rgba(74, 158, 255, 0.3);
   background-size: 200% auto;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 /* 增强型霓虹发光边框 */
@@ -450,8 +477,9 @@ body::before {
   width: 50%;
   height: 100%;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-  transition: left var(--transition-fast);
-  transform: skewX(-25deg);
+  transition: left 0.2s ease;
+  transform: skewX(-25deg) translateZ(0);
+  will-change: transform, left;
 }
 
 .start-btn:hover {
@@ -657,7 +685,7 @@ body::before {
   border-radius: var(--radius-lg);
   padding: var(--spacing-lg);
   box-shadow: var(--shadow-md);
-  transition: all var(--transition-normal);
+  transition: all 0.15s ease;
   border: 1px solid rgba(255, 255, 255, 0.05);
   display: flex;
   align-items: center;
@@ -667,6 +695,9 @@ body::before {
   overflow: hidden;
   backdrop-filter: blur(var(--blur-sm));
   transform-style: preserve-3d;
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
 .horizontal-card::before {

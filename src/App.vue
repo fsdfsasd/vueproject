@@ -67,92 +67,141 @@ onUnmounted(() => {
   clearParticles()
 })
 
-// 处理鼠标移动事件
+// 鼠标位置跟踪 - 优化版本，使用requestAnimationFrame减少重绘
+let animationFrameId = null
+
+// 处理鼠标移动事件 - 使用requestAnimationFrame优化
 function handleMouseMove(event) {
-  // 计算鼠标位置相对于窗口的百分比
-  const x = event.clientX / window.innerWidth * 100
-  const y = event.clientY / window.innerHeight * 100
-  
-  // 设置CSS变量，用于背景效果
-  document.documentElement.style.setProperty('--mouse-x', `${x}%`)
-  document.documentElement.style.setProperty('--mouse-y', `${y}%`)
-  
-  // 只有在粒子层存在时才更新粒子位置
-  if (document.querySelector('.particle-layer')) {
-    updateParticlesPosition(event.clientX, event.clientY)
+  // 如果已经有待处理的动画帧，取消它
+  if (animationFrameId) {
+    cancelAnimationFrame(animationFrameId)
   }
+  
+  // 使用requestAnimationFrame确保在下一帧更新，减少重绘次数
+  animationFrameId = requestAnimationFrame(() => {
+    // 计算鼠标位置相对于窗口的百分比
+    const x = event.clientX / window.innerWidth * 100
+    const y = event.clientY / window.innerHeight * 100
+    
+    // 设置CSS变量，用于背景效果
+    document.documentElement.style.setProperty('--mouse-x', `${x}%`)
+    document.documentElement.style.setProperty('--mouse-y', `${y}%`)
+    
+    // 只有在粒子层存在时才更新粒子位置
+    if (document.querySelector('.particle-layer')) {
+      updateParticlesPosition(event.clientX, event.clientY)
+    }
+    
+    animationFrameId = null
+  })
 }
 
-// 使用防抖优化的鼠标移动处理函数
-const debouncedMouseMove = debounce(handleMouseMove, 16) // 约60fps
+// 优化的鼠标移动处理函数 - 移除防抖，直接使用requestAnimationFrame
+const debouncedMouseMove = handleMouseMove
 
-// 创建粒子效果层
+// 优化的粒子动画系统 - 使用requestAnimationFrame和GPU加速
+let particleAnimationFrameId = null
+let particles = []
+const maxParticles = 15 // 减少粒子数量以提高性能
+
+function createParticleElement() {
+  const particle = document.createElement('div')
+  particle.className = 'particle'
+  // 使用transform替代left/top以启用GPU加速
+  // Edge浏览器优化：添加前缀和额外的GPU加速属性
+  particle.style.msTransform = `translate(${Math.random() * window.innerWidth}px, ${Math.random() * window.innerHeight}px) translateZ(0)`
+  particle.style.webkitTransform = `translate(${Math.random() * window.innerWidth}px, ${Math.random() * window.innerHeight}px) translateZ(0)`
+  particle.style.transform = `translate(${Math.random() * window.innerWidth}px, ${Math.random() * window.innerHeight}px) translateZ(0)`
+  particle.style.width = `${Math.random() * 4 + 2}px`
+  particle.style.height = particle.style.width
+  particle.style.opacity = Math.random() * 0.5 + 0.3
+  particle.style.willChange = 'transform, opacity' // 提前通知浏览器需要动画
+  particle.style.msBackfaceVisibility = 'hidden'
+  particle.style.webkitBackfaceVisibility = 'hidden'
+  particle.style.backfaceVisibility = 'hidden'
+  particle.style.msPerspective = '1000'
+  particle.style.webkitPerspective = '1000'
+  particle.style.perspective = '1000'
+  return particle
+}
+
 function createParticleLayer() {
   // 检查是否已存在粒子层
   if (document.querySelector('.particle-layer')) return
   
   const particleLayer = document.createElement('div')
   particleLayer.className = 'particle-layer'
+  particleLayer.style.willChange = 'transform' // GPU加速
   document.body.appendChild(particleLayer)
   
-  // 大幅减少粒子数量以提高性能
-  const particleCount = 10 // 固定少量粒子
-  
-  // 批量创建粒子，减少DOM操作次数
-  const fragment = document.createDocumentFragment()
-  
-  for (let i = 0; i < particleCount; i++) {
-    const particle = document.createElement('div')
-    
-    // 简化粒子样式
-    const size = Math.random() * 1 + 1 // 更小的粒子尺寸
-    const opacity = Math.random() * 0.15 + 0.05 // 更低的不透明度
-    const color = `rgba(74, 158, 255, ${opacity})`
-    
-    particle.className = 'particle'
-    particle.style.width = `${size}px`
-    particle.style.height = `${size}px`
-    particle.style.background = color
-    particle.style.left = `${Math.random() * 100}%`
-    particle.style.top = `${Math.random() * 100}%`
-    particle.dataset.originalOpacity = opacity
-    
-    fragment.appendChild(particle)
+  // 创建并添加粒子
+  for (let i = 0; i < maxParticles; i++) {
+    const particle = createParticleElement()
+    particleLayer.appendChild(particle)
+    particles.push({
+      element: particle,
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.5, // 降低速度以提高性能
+      vy: (Math.random() - 0.5) * 0.5,
+      size: parseFloat(particle.style.width),
+      opacity: parseFloat(particle.style.opacity)
+    })
   }
   
-  // 一次性添加所有粒子
-  particleLayer.appendChild(fragment)
+  // 启动优化的动画循环
+  animateParticles()
 }
 
-// 更新粒子位置 - 大幅优化计算性能
-function updateParticlesPosition(mouseX, mouseY) {
-  // 缓存粒子元素以减少DOM查询
-  const particles = document.querySelectorAll('.particle')
+// 优化的粒子动画循环 - 使用requestAnimationFrame
+function animateParticles() {
+  particleAnimationFrameId = requestAnimationFrame(animateParticles)
   
-  // 只更新屏幕上可见的粒子，减少计算量
-  requestAnimationFrame(() => {
-    particles.forEach(particle => {
-      // 仅当粒子数量较少时才进行计算
-      if (particles.length <= 10) {
-        const rect = particle.getBoundingClientRect()
-        const dx = mouseX - (rect.left + rect.width / 2)
-        const dy = mouseY - (rect.top + rect.height / 2)
-        const distance = Math.sqrt(dx * dx + dy * dy)
+  const currentTime = Date.now() * 0.001 // 转换为秒
+  
+  particles.forEach((particle, index) => {
+    // 更新位置
+    particle.x += particle.vx
+    particle.y += particle.vy
+    
+    // 边界检测
+    if (particle.x < 0 || particle.x > window.innerWidth) particle.vx *= -1
+    if (particle.y < 0 || particle.y > window.innerHeight) particle.vy *= -1
+    
+    // 使用transform进行GPU加速的动画
+    // Edge浏览器优化：添加前缀和额外的GPU加速属性
+    const scale = 1 + Math.sin(currentTime + index) * 0.1
+    particle.element.style.msTransform = `translate(${particle.x}px, ${particle.y}px) scale(${scale}) translateZ(0)`
+    particle.element.style.webkitTransform = `translate(${particle.x}px, ${particle.y}px) scale(${scale}) translateZ(0)`
+    particle.element.style.transform = `translate(${particle.x}px, ${particle.y}px) scale(${scale}) translateZ(0)`
+  })
+}
+
+// 优化的粒子位置更新函数
+function updateParticlesPosition(clientX, clientY) {
+  // 使用requestAnimationFrame确保在下一帧执行
+  if (particleAnimationFrameId) {
+    cancelAnimationFrame(particleAnimationFrameId)
+  }
+  
+  particleAnimationFrameId = requestAnimationFrame(() => {
+    particles.forEach((particle, index) => {
+      const dx = clientX - particle.x
+      const dy = clientY - particle.y
+      const distance = Math.sqrt(dx * dx + dy * dy)
+      
+      if (distance < 100) {
+        const force = (100 - distance) / 100
+        const angle = Math.atan2(dy, dx)
+        particle.vx -= Math.cos(angle) * force * 0.2 // 降低力度以提高性能
+        particle.vy -= Math.sin(angle) * force * 0.2
         
-        // 减小影响范围
-        if (distance < 100) {
-          // 简化力的计算
-          const force = (100 - distance) / 100 * 8 // 更小的力
-          const angle = Math.atan2(dy, dx)
-          const offsetX = Math.cos(angle) * force
-          const offsetY = Math.sin(angle) * force
-          
-          particle.style.transform = `translate(${offsetX}px, ${offsetY}px)`
-          // 简化不透明度计算
-          particle.style.opacity = `${0.05 + (100 - distance) / 100 * 0.1}`
-        } else {
-          particle.style.transform = 'translate(0, 0)'
-          particle.style.opacity = particle.dataset.originalOpacity
+        // 限制最大速度
+        const maxSpeed = 2
+        const currentSpeed = Math.sqrt(particle.vx * particle.vx + particle.vy * particle.vy)
+        if (currentSpeed > maxSpeed) {
+          particle.vx = (particle.vx / currentSpeed) * maxSpeed
+          particle.vy = (particle.vy / currentSpeed) * maxSpeed
         }
       }
     })
@@ -161,6 +210,16 @@ function updateParticlesPosition(mouseX, mouseY) {
 
 // 清理粒子
 function clearParticles() {
+  // 取消动画帧
+  if (particleAnimationFrameId) {
+    cancelAnimationFrame(particleAnimationFrameId)
+    particleAnimationFrameId = null
+  }
+  
+  // 清空粒子数组
+  particles = []
+  
+  // 移除DOM元素
   const particleLayer = document.querySelector('.particle-layer')
   if (particleLayer) {
     document.body.removeChild(particleLayer)

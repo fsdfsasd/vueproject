@@ -44,16 +44,26 @@ export default {
   gap: 8px;
   padding: 0 12px;
   cursor: pointer;
-  transition: transform 0.05s ease;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); /* 更流畅的缓动函数 */
   min-width: 80px;
   opacity: 0.85;
-  transform: translateZ(0); /* GPU加速 */
+  /* Edge浏览器优化 */
+  -ms-transform: translateZ(0);
+  -webkit-transform: translateZ(0);
+  transform: translateZ(0);
   will-change: transform, opacity; /* 提前通知浏览器需要动画的属性 */
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden; /* 优化渲染性能 */
+  -webkit-perspective: 1000;
+  perspective: 1000;
 }
 
 .category-item:hover {
   transform: translateY(-4px) translateZ(0);
   opacity: 1;
+  /* Edge浏览器优化 */
+  -ms-transform: translateY(-4px) translateZ(0);
+  -webkit-transform: translateY(-4px) translateZ(0);
 }
 
 .category-icon {
@@ -66,9 +76,8 @@ export default {
   font-size: 20px;
   color: white;
   background-color: #4a9eff;
-  transition: transform 0.05s ease;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); /* 更流畅的缓动函数 */
   transform: translateZ(0); /* GPU加速 */
-  will-change: transform; /* 提前通知浏览器需要动画的属性 */
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -81,7 +90,7 @@ export default {
   font-size: 12px;
   color: #374151;
   text-align: center;
-  transition: color 0.05s ease;
+  transition: color 0.15s cubic-bezier(0.34, 1.56, 0.64, 1); /* 更流畅的缓动函数 */
 }
 
 .category-item:hover .category-name {

@@ -46,20 +46,25 @@ export default {
   padding: 10px 12px;
   border-radius: 6px;
   cursor: pointer;
-  transition: background-color 0.05s;
+  transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
   font-size: 14px;
   font-weight: 500;
   color: #ffffff;
   background-color: #4a9eff;
+  transform: translateZ(0); /* GPU加速 */
+  box-shadow: 0 2px 4px rgba(74, 158, 255, 0.2);
 }
 
 .nav-item:hover {
   background-color: #3584e4;
+  transform: translateY(-1px) translateZ(0);
+  box-shadow: 0 4px 8px rgba(74, 158, 255, 0.3);
 }
 
 .nav-item.active {
   background-color: #ffffff;
   color: #4a9eff;
+  box-shadow: 0 2px 4px rgba(74, 158, 255, 0.1);
 }
 
 .nav-item.active .nav-icon {
@@ -70,10 +75,13 @@ export default {
   background-color: #2563eb;
   color: white;
   margin-top: 12px;
+  box-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
 }
 
 .nav-item.special:hover {
   background-color: #1d4ed8;
+  transform: translateY(-1px) translateZ(0);
+  box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
 }
 
 .nav-icon {
