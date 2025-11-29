@@ -156,127 +156,261 @@ export default {
       
 
       
-      // 帖子数据（模拟数据）
+      // 模拟帖子数据
       const posts = ref([
         {
           id: 1,
           user: {
-            avatar: '🐱',
-            username: '流浪小宗宗',
-            badge: '游戏达人',
-            avatarBg: '#f9a8d4'
+            username: '游戏达人',
+            avatar: '游',
+            badge: '高级玩家',
+            avatarBg: '#3b82f6'
           },
           content: {
-            text: '这个最好看，',
+            text: '刚通关了《艾尔登法环》的DLC"黄金树之影"，新的Boss战设计真是太精彩了！特别是最后的拉塔恩，难度适中但机制很有趣。大家觉得这个DLC怎么样？',
             image: {
-              height: 400,
+              height: 200,
               bgColor: '#f3f4f6',
-              icon: '📸',
-              iconColor: '#9ca3af'
+              iconColor: '#9ca3af',
+              icon: '🎮',
+              imageUrl: 'https://picsum.photos/seed/eldenring/800/400.jpg'
             }
           },
+          tags: ['艾尔登法环', '游戏评测', 'DLC'],
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000), // 2小时前
           stats: {
-            likes: 128,
-            comments: 36,
-            liked: false,
-            collected: false
-          }
+            likes: 42,
+            comments: 15,
+            shares: 3
+          },
+          comments: [
+            {
+              id: 'c1',
+              user: {
+                username: '魂系爱好者',
+                avatar: '魂',
+                badge: '普通玩家',
+                avatarBg: '#8b5cf6'
+              },
+              text: '我也在玩！拉塔恩的战斗确实很震撼，特别是二阶段的音乐，太燃了！',
+              timestamp: new Date(Date.now() - 1 * 60 * 60 * 1000), // 1小时前
+              likes: 8,
+              isLiked: false,
+              replies: [
+                {
+                  id: 'r1',
+                  user: {
+                    username: '新手玩家',
+                    avatar: '新',
+                    badge: '萌新',
+                    avatarBg: '#10b981'
+                  },
+                  text: '这个Boss我卡了三天，最后终于过了，成就感爆棚！',
+                  replyTo: '魂系爱好者',
+                  timestamp: new Date(Date.now() - 30 * 60 * 1000), // 30分钟前
+                  likes: 3,
+                  isLiked: false
+                }
+              ]
+            },
+            {
+              id: 'c2',
+              user: {
+                username: '游戏评测师',
+                avatar: '评',
+                badge: '专业评测',
+                avatarBg: '#ef4444'
+              },
+              text: 'DLC的整体设计确实不错，但我觉得武器平衡性还有待加强，有些武器太强了。',
+              timestamp: new Date(Date.now() - 45 * 60 * 1000), // 45分钟前
+              likes: 5,
+              isLiked: false,
+              replies: []
+            }
+          ]
         },
         {
           id: 2,
           user: {
-            avatar: '🐶',
-            username: '游戏解说小王',
-            badge: '人气主播',
-            avatarBg: '#93c5fd'
+            username: '策略大师',
+            avatar: '策',
+            badge: '战术大师',
+            avatarBg: '#f59e0b'
           },
           content: {
-            text: '今天给大家带来最新游戏攻略，教你如何快速提升战斗力！',
+            text: '分享一个《文明6》快速胜利的技巧：前期专注于科技发展，中期建造大量学院区，后期直接科技胜利。这个方法在神级难度下也很有用，大家可以试试看。',
             image: {
-              height: 350,
-              bgColor: '#dbeafe',
-              icon: '🎮',
-              iconColor: '#60a5fa'
+              height: 180,
+              bgColor: '#f3f4f6',
+              iconColor: '#9ca3af',
+              icon: '🗺️',
+              imageUrl: 'https://picsum.photos/seed/civilization/800/400.jpg'
             }
           },
+          tags: ['文明6', '游戏攻略', '策略游戏'],
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000), // 5小时前
           stats: {
-            likes: 256,
-            comments: 78,
-            liked: false,
-            collected: false
-          }
+            likes: 28,
+            comments: 9,
+            shares: 7
+          },
+          comments: [
+            {
+              id: 'c3',
+              user: {
+                username: '文明爱好者',
+                avatar: '文',
+                badge: '历史爱好者',
+                avatarBg: '#06b6d4'
+              },
+              text: '这个策略确实不错，但我更喜欢文化胜利，感觉更有成就感。',
+              timestamp: new Date(Date.now() - 3 * 60 * 60 * 1000), // 3小时前
+              likes: 4,
+              isLiked: false,
+              replies: []
+            }
+          ]
         },
         {
           id: 3,
           user: {
-            avatar: '🐰',
-            username: '数码爱好者',
-            badge: '硬件达人',
-            avatarBg: '#a7f3d0'
+            username: '独立游戏迷',
+            avatar: '独',
+            badge: '独立玩家',
+            avatarBg: '#10b981'
           },
           content: {
-            text: '最新显卡性能测试结果出炉，RTX 4080 Ti表现惊人，游戏帧率提升30%！',
+            text: '最近发现了一款超棒的独立游戏《Hades》，美术风格和游戏机制都很出色。特别是它的叙事方式，每次死亡都能推进剧情，这种设计真的很巧妙。强烈推荐给喜欢动作游戏的玩家！',
             image: {
-              height: 300,
-              bgColor: '#d1fae5',
-              icon: '💻',
-              iconColor: '#10b981'
+              height: 220,
+              bgColor: '#f3f4f6',
+              iconColor: '#9ca3af',
+              icon: '🎨',
+              imageUrl: 'https://picsum.photos/seed/hades/800/400.jpg'
             }
           },
+          tags: ['独立游戏', 'Hades', '游戏推荐'],
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000), // 1天前
           stats: {
-            likes: 189,
-            comments: 52,
-            liked: false,
-            collected: false
-          }
+            likes: 67,
+            comments: 23,
+            shares: 12
+          },
+          comments: [
+            {
+              id: 'c4',
+              user: {
+                username: '动作游戏爱好者',
+                avatar: '动',
+                badge: '动作达人',
+                avatarBg: '#ef4444'
+              },
+              text: 'Hades确实神作！我通关了5次，每次都有新发现。',
+              timestamp: new Date(Date.now() - 20 * 60 * 60 * 1000), // 20小时前
+              likes: 12,
+              isLiked: false,
+              replies: [
+                {
+                  id: 'r2',
+                  user: {
+                    username: '音乐爱好者',
+                    avatar: '音',
+                    badge: '音乐发烧友',
+                    avatarBg: '#8b5cf6'
+                  },
+                  text: '游戏的音乐也太棒了，特别是战斗时的BGM！',
+                  replyTo: '动作游戏爱好者',
+                  timestamp: new Date(Date.now() - 18 * 60 * 60 * 1000), // 18小时前
+                  likes: 6,
+                  isLiked: false
+                }
+              ]
+            }
+          ]
         },
         {
           id: 4,
           user: {
-            avatar: '🐵',
-            username: '游戏测评师',
-            badge: '专业评测',
-            avatarBg: '#fcd34d'
+            username: '竞速玩家',
+            avatar: '速',
+            badge: '赛车手',
+            avatarBg: '#3b82f6'
           },
           content: {
-            text: '《赛博朋克2077》最新DLC值得购买吗？详细评测带你了解全部内容！',
+            text: '《极限竞速：地平线5》的新赛季更新太棒了！新增的墨西哥地图细节惊人，天气系统也更加真实。特别是暴风雨天气，开车的时候真的能感觉到紧张感。推荐大家试试新的拉力赛模式，很有挑战性。',
             image: {
-              height: 380,
-              bgColor: '#fef3c7',
-              icon: '🤖',
-              iconColor: '#f59e0b'
+              height: 200,
+              bgColor: '#f3f4f6',
+              iconColor: '#9ca3af',
+              icon: '🏎️',
+              imageUrl: 'https://picsum.photos/seed/forza/800/400.jpg'
             }
           },
+          tags: ['极限竞速', '赛车游戏', '游戏更新'],
+          timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2天前
           stats: {
-            likes: 324,
-            comments: 95,
-            liked: false,
-            collected: false
-          }
+            likes: 35,
+            comments: 11,
+            shares: 5
+          },
+          comments: []
         },
         {
           id: 5,
           user: {
-            avatar: '🦊',
-            username: '二次元玩家',
-            badge: '明日方舟',
-            avatarBg: '#c4b5fd'
+            username: 'RPG爱好者',
+            avatar: 'R',
+            badge: '角色扮演',
+            avatarBg: '#8b5cf6'
           },
           content: {
-            text: '明日方舟新干员强度分析，这个六星值得抽吗？',
+            text: '终于等到《博德之门3》的完整版了！这个游戏的自由度真的惊人，几乎每个选择都会影响剧情发展。我玩的是邪恶路线，感觉剧情完全不同了。大家选的是什么路线？',
             image: {
-              height: 320,
-              bgColor: '#ede9fe',
-              icon: '🐏',
-              iconColor: '#8b5cf6'
+              height: 210,
+              bgColor: '#f3f4f6',
+              iconColor: '#9ca3af',
+              icon: '🐉',
+              imageUrl: 'https://picsum.photos/seed/baldursgate/800/400.jpg'
             }
           },
+          tags: ['博德之门3', 'RPG', '角色扮演'],
+          timestamp: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000), // 3天前
           stats: {
-            likes: 215,
-            comments: 67,
-            liked: false,
-            collected: false
-          }
+            likes: 89,
+            comments: 34,
+            shares: 15
+          },
+          comments: [
+            {
+              id: 'c5',
+              user: {
+                username: '善良玩家',
+                avatar: '善',
+                badge: '和平主义者',
+                avatarBg: '#10b981'
+              },
+              text: '我走的善良路线，感觉剧情更加温暖人心。不过听说邪恶路线有很多隐藏内容，下次想试试看。',
+              timestamp: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000), // 2天前
+              likes: 15,
+              isLiked: false,
+              replies: [
+                {
+                  id: 'r3',
+                  user: {
+                    username: '中立玩家',
+                    avatar: '中',
+                    badge: '实用主义者',
+                    avatarBg: '#f59e0b'
+                  },
+                  text: '中立路线最有趣，可以两边都讨好，拿双倍奖励！',
+                  replyTo: '善良玩家',
+                  timestamp: new Date(Date.now() - 1.5 * 24 * 60 * 60 * 1000), // 1.5天前
+                  likes: 8,
+                  isLiked: false
+                }
+              ]
+            }
+          ]
         }
       ])
       
@@ -651,7 +785,7 @@ export default {
   border: 3px solid #e5e7eb;
   border-top: 3px solid #4a9eff;
   border-radius: 50%;
-  
+  animation: spin 1s linear infinite;
 }
 
 .loading-text {

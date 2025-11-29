@@ -8,6 +8,7 @@ const ProfilePage = () => import('../views/ProfilePage.vue')
 const GameDetail = () => import('../views/GameDetail.vue')
 const AuthView = () => import('../views/AuthView.vue')
 const PostDetail = () => import('../views/PostDetail.vue')
+const PostDetailView = () => import('../views/PostDetailView.vue')
 const SearchPage = () => import('../views/SearchPage.vue')
 
 // 为新游戏创建简单的页面组件
@@ -145,6 +146,11 @@ const router = createRouter({
       path: '/post/:id',
       name: 'postDetail',
       component: PostDetail
+    },
+    {
+      path: '/post-detail/:id',
+      name: 'postDetailView',
+      component: PostDetailView
     },
     {
       path: '/search',
