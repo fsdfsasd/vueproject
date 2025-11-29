@@ -49,23 +49,7 @@
         
         <!-- 中间内容 -->
         <main class="center-content">
-          <!-- 游戏分类横向滚动 -->
-          <div class="game-categories-scroll">
-            <CategoryItem 
-              v-for="category in gameCategories" 
-              :key="category.id"
-              :icon="category.icon"
-              :name="category.name"
-              :backgroundColor="category.backgroundColor"
-              :isMore="false"
-              @click="handleCategoryClick(category)"
-            />
-            <CategoryItem 
-              icon="›"
-              :is-more="true"
-              @click="handleMoreCategories"
-            />
-          </div>
+
           
           <!-- 内容区域 -->
           <div class="content-area">
@@ -136,7 +120,6 @@ import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import PostCard from '../components/PostCard.vue'
 import NavItem from '../components/NavItem.vue'
-import CategoryItem from '../components/CategoryItem.vue'
 import CommunityItem from '../components/CommunityItem.vue'
 import AIChatDialog from '../components/AIChatDialog.vue'
 import CreatePostModal from '../components/CreatePostModal.vue'
@@ -146,7 +129,6 @@ export default {
     components: {
       PostCard,
       NavItem,
-      CategoryItem,
       CommunityItem,
       AIChatDialog,
       CreatePostModal
@@ -172,14 +154,7 @@ export default {
         { icon: '💻', text: '开发者中心', isActive: false }
       ])
       
-      // 游戏分类数据
-    const gameCategories = ref([
-      { id: 'recommended', name: '推荐游戏', icon: '🎮', backgroundColor: '#3b82f6' },
-      { id: 3, name: 'CS2', icon: '🎯', backgroundColor: '#ef4444' },
-      { id: 4, name: '赛博朋克2077', icon: '🤖', backgroundColor: '#8b5cf6' },
-      { id: 5, name: '明日方舟', icon: '🐏', backgroundColor: '#f59e0b' },
-      { id: 6, name: '英雄联盟', icon: '⚔️', backgroundColor: '#6366f1' },
-    ])
+
       
       // 帖子数据（模拟数据）
       const posts = ref([
@@ -384,19 +359,7 @@ export default {
         }
       }
       
-      const handleCategoryClick = (category) => {
-        if (category.id === 'recommended') {
-          // 跳转到推荐游戏页面
-          router.push('/recommended-games')
-        } else {
-          console.log('分类点击:', category.name)
-          // 这里可以添加筛选帖子的逻辑
-        }
-      }
-      
-      const handleMoreCategories = () => {
-        console.log('更多分类')
-      }
+
       
       const handleCommunityClick = (community) => {
         console.log('社区点击:', community.name)
@@ -455,7 +418,6 @@ export default {
         posts,
         displayedPosts,
         hasMorePosts,
-        gameCategories,
         navItems,
         communities,
         searchInput,
@@ -463,8 +425,6 @@ export default {
         handleNavClick,
         handleCreatePost,
         handlePublishContent,
-        handleCategoryClick,
-        handleMoreCategories,
         handleCommunityClick,
         handleViewCommunity,
         handleLogin,
@@ -646,49 +606,7 @@ export default {
   min-width: 0;
 }
 
-/* 游戏分类横向滚动 */
-.game-categories-scroll {
-  background-color: white;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
-  overflow-x: auto;
-  white-space: nowrap;
-  display: flex;
-  gap: 20px;
-  scrollbar-width: thin;
-  scrollbar-color: #e5e7eb transparent;
-  transition: box-shadow 0.05s ease;
-}
 
-.game-categories-scroll::-webkit-scrollbar {
-  height: 6px;
-}
-
-.game-categories-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.game-categories-scroll::-webkit-scrollbar-thumb {
-  background-color: #e5e7eb;
-  border-radius: 3px;
-  transition: background-color 0.05s ease;
-}
-
-.game-categories-scroll::-webkit-scrollbar-thumb:hover {
-  background-color: #d1d5db;
-}
-
-.category-item.more .category-icon {
-  background-color: #f3f4f6;
-  color: #6b7280;
-}
-
-.category-item.more:hover .category-icon {
-  background-color: #e5e7eb;
-}
 
 /* 内容区域 */
 .content-area {

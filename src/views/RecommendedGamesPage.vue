@@ -1,27 +1,5 @@
 <template>
   <div class="recommended-games-page">
-    <!-- 顶部导航栏 -->
-    <header class="main-header">
-      <div class="header-content">
-        <router-link to="/" class="back-link">
-          <svg class="back-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
-            <path d="M15 10L5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            <path d="M10 15L5 10L10 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          返回首页
-        </router-link>
-        
-        <div class="logo-section">
-          <img src="/favicon.ico" alt="次元回廊" class="logo-img">
-          <span class="logo-text">次元回廊</span>
-        </div>
-        
-        <div class="user-section">
-          <button class="login-btn">登录</button>
-        </div>
-      </div>
-    </header>
-    
     <!-- 页面标题 -->
     <div class="page-header">
       <h1>推荐游戏</h1>
@@ -178,74 +156,6 @@ export default {
 .recommended-games-page {
   min-height: 100vh;
   background-color: #f8fafc;
-}
-
-.main-header {
-  background-color: #ffffff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-  position: sticky;
-  top: 0;
-  z-index: 100;
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.back-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  text-decoration: none;
-  color: #374151;
-  font-weight: 500;
-  transition: color 0.05s;
-}
-
-.back-link:hover {
-  color: #4a9eff;
-}
-
-.back-icon {
-  width: 20px;
-  height: 20px;
-}
-
-.logo-section {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.logo-img {
-  width: 24px;
-  height: 24px;
-}
-
-.logo-text {
-  font-size: 1.25rem;
-  font-weight: bold;
-  color: #1f2937;
-}
-
-.login-btn {
-  padding: 0.5rem 1rem;
-  background-color: #4a9eff;
-  color: white;
-  border: none;
-  border-radius: 6px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background-color 0.05s;
-}
-
-.login-btn:hover {
-  background-color: #3b82f6;
 }
 
 .page-header {
