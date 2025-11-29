@@ -1,5 +1,13 @@
 <template>
   <div class="game-detail-page">
+    <!-- 加载状态 -->
+    <div v-if="isLoading" class="loading-container">
+      <div class="loading-spinner"></div>
+      <p>正在加载游戏数据...</p>
+    </div>
+    
+    <!-- 游戏详情内容 -->
+    <div v-else>
     <!-- 顶部导航栏 -->
     <header class="main-header">
       <div class="header-content">
@@ -50,6 +58,21 @@
             <span class="rating-count">({{ gameData.reviewCount }} 条评论)</span>
           </div>
           
+          <div class="user-rating" v-if="userStore.isLoggedIn">
+            <div class="user-rating-label">你的评分:</div>
+            <div class="user-rating-stars">
+              <span 
+                v-for="star in 5" 
+                :key="star"
+                class="user-star"
+                :class="{ filled: star <= userRating }"
+                @click="rateGame(star)"
+              >
+                {{ star <= userRating ? '★' : '☆' }}
+              </span>
+            </div>
+          </div>
+          
           <div class="game-price">
             <span v-if="gameData.hasDiscount" class="original-price">{{ gameData.originalPrice }}</span>
             <span class="current-price">{{ gameData.price }}</span>
@@ -62,9 +85,15 @@
         </div>
         
         <div class="game-actions">
-          <button class="buy-btn">立即购买</button>
-          <button class="wishlist-btn">加入愿望单</button>
-          <button class="share-btn">分享</button>
+          <button class="buy-btn" @click="handleBuyGame">立即购买</button>
+          <button 
+            class="wishlist-btn" 
+            :class="{ active: isFavorited }"
+            @click="toggleFavorite"
+          >
+            {{ isFavorited ? '已收藏' : '加入愿望单' }}
+          </button>
+          <button class="share-btn" @click="handleShareGame">分享</button>
         </div>
       </div>
     </div>
@@ -159,12 +188,15 @@
         <p>© 2024 次元回廊 - 游戏社区平台</p>
       </div>
     </footer>
+    </div>
   </div>
 </template>
 
 <script>
-import { ref } from 'vue'
+import { ref, onMounted, watch, computed, inject } from 'vue'
 import { useRoute } from 'vue-router'
+import { useGameStore } from '@/stores/gameStore'
+import { useUserStore } from '@/stores/userStore'
 import GameReviews from '../components/GameReviews.vue'
 import GameForum from '../components/GameForum.vue'
 
@@ -176,7 +208,10 @@ export default {
   },
   setup() {
     const route = useRoute()
+    const gameStore = useGameStore()
+    const userStore = useUserStore()
     const activeTab = ref('description')
+    const isLoading = ref(true)
     
     // 详情页标签
     const detailTabs = [
@@ -186,212 +221,181 @@ export default {
       { id: 'discussions', name: '讨论区' }
     ]
     
-    // 游戏数据库 - 包含多个游戏的详细数据
-    const gamesDatabase = [
-      {
-        id: '1',
-        name: '星际战争：银河指挥官',
-        coverImage: '/favicon.ico',
-        overallRating: 4.7,
-        reviewCount: 1254,
-        price: '¥199.00',
-        originalPrice: '¥299.00',
-        hasDiscount: true,
-        discountPercentage: 33,
-        platforms: ['PC', 'PS5', 'Xbox Series X'],
-        tags: ['太空战略', '多人游戏', '开放世界', '策略'],
-        description: '《星际战争：银河指挥官》是一款史诗级太空战略游戏，玩家将扮演一名星际舰队指挥官，在浩瀚的宇宙中探索未知星域，与其他文明交流或对抗，建立自己的太空帝国。游戏拥有深度的战略系统、丰富的科技树和震撼的太空战斗场景，让玩家体验真正的星际征服。',
-        features: [
-          '探索超过100个独特星系和行星',
-          '指挥超过50种不同类型的太空船',
-          '建立和管理太空站和殖民地',
-          '研究超过200项科技',
-          '与多达30个不同的外星文明互动',
-          '支持多人游戏，最多可容纳16名玩家同时游戏',
-          '动态事件系统，每次游戏体验都不同'
-        ],
-        screenshots: [
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico'
-        ],
-        systemRequirements: {
-          minimum: {
-            os: 'Windows 10 64-bit',
-            processor: 'Intel Core i5-4460 / AMD Ryzen 3 1200',
-            memory: '8 GB RAM',
-            graphics: 'NVIDIA GeForce GTX 960 / AMD Radeon RX 470',
-            storage: '50 GB 可用空间'
-          },
-          recommended: {
-            os: 'Windows 10/11 64-bit',
-            processor: 'Intel Core i7-8700K / AMD Ryzen 7 3700X',
-            memory: '16 GB RAM',
-            graphics: 'NVIDIA GeForce RTX 2070 / AMD Radeon RX 5700 XT',
-            storage: '50 GB SSD'
-          }
-        }
-      },
-      {
-        id: '2',
-        name: '魔法世界：永恒传说',
-        coverImage: '/favicon.ico',
-        overallRating: 4.9,
-        reviewCount: 2345,
-        price: '¥249.00',
-        originalPrice: '¥249.00',
-        hasDiscount: false,
-        discountPercentage: 0,
-        platforms: ['PC', 'Mac', 'Nintendo Switch'],
-        tags: ['奇幻冒险', '角色扮演', '开放世界', '单机游戏'],
-        description: '《魔法世界：永恒传说》是一款史诗级奇幻RPG游戏，玩家将扮演一名年轻的魔法师，在充满魔法和神秘的世界中冒险，学习强大的咒语，结交各种神奇生物，揭开古老的秘密，成为传说中的大魔法师。',
-        features: [
-          '探索超过200个独特的魔法区域和地下城',
-          '学习和掌握超过100种不同的魔法咒语',
-          '与超过50种神奇生物战斗或结交',
-          '高度自定义的角色发展系统',
-          '非线性的故事剧情，多种结局',
-          '精心设计的背景音乐和音效',
-          '美丽的开放世界，昼夜交替和天气系统'
-        ],
-        screenshots: [
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico'
-        ],
-        systemRequirements: {
-          minimum: {
-            os: 'Windows 10 64-bit',
-            processor: 'Intel Core i5-6600K / AMD Ryzen 5 1600',
-            memory: '8 GB RAM',
-            graphics: 'NVIDIA GeForce GTX 1060 / AMD Radeon RX 580',
-            storage: '60 GB 可用空间'
-          },
-          recommended: {
-            os: 'Windows 10/11 64-bit',
-            processor: 'Intel Core i7-8700K / AMD Ryzen 7 3700X',
-            memory: '16 GB RAM',
-            graphics: 'NVIDIA GeForce RTX 2080 Ti / AMD Radeon RX 6800 XT',
-            storage: '60 GB SSD'
-          }
-        }
-      },
-      {
-        id: '3',
-        name: '极速狂飙：赛道传奇',
-        coverImage: '/favicon.ico',
-        overallRating: 4.5,
-        reviewCount: 987,
-        price: '¥179.00',
-        originalPrice: '¥229.00',
-        hasDiscount: true,
-        discountPercentage: 22,
-        platforms: ['PC', 'PS5', 'Xbox Series X'],
-        tags: ['赛车竞速', '多人游戏', '写实风格', '模拟'],
-        description: '《极速狂飙：赛道传奇》是一款写实风格的赛车竞速游戏，拥有最真实的物理引擎和精美的赛道设计。玩家可以驾驶超过50款真实授权的超级跑车，在全球20个著名赛道上进行激烈的竞速比赛，成为赛道传奇。',
-        features: [
-          '超过50款真实授权的超级跑车',
-          '20个真实世界著名赛道的精确还原',
-          '先进的物理引擎，提供真实的驾驶体验',
-          '丰富的游戏模式：生涯、计时赛、多人联机等',
-          '详细的车辆调校系统',
-          '支持VR模式，沉浸式赛车体验',
-          '精美的画面和天气效果'
-        ],
-        screenshots: [
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico'
-        ],
-        systemRequirements: {
-          minimum: {
-            os: 'Windows 10 64-bit',
-            processor: 'Intel Core i5-8400 / AMD Ryzen 5 2600',
-            memory: '12 GB RAM',
-            graphics: 'NVIDIA GeForce GTX 1070 / AMD Radeon RX Vega 56',
-            storage: '80 GB 可用空间'
-          },
-          recommended: {
-            os: 'Windows 10/11 64-bit',
-            processor: 'Intel Core i7-9700K / AMD Ryzen 7 3800X',
-            memory: '16 GB RAM',
-            graphics: 'NVIDIA GeForce RTX 3070 / AMD Radeon RX 6800',
-            storage: '80 GB SSD'
-          }
-        }
-      },
-      {
-        id: '4',
-        name: '僵尸围城：末日求生',
-        coverImage: '/favicon.ico',
-        overallRating: 4.3,
-        reviewCount: 1567,
-        price: '¥129.00',
-        originalPrice: '¥129.00',
-        hasDiscount: false,
-        discountPercentage: 0,
-        platforms: ['PC', 'PS4', 'Xbox One'],
-        tags: ['生存恐怖', '开放世界', '多人合作', '动作'],
-        description: '《僵尸围城：末日求生》是一款紧张刺激的生存恐怖游戏，背景设定在僵尸病毒爆发后的末日世界。玩家需要在充满僵尸的城市中生存，收集资源，建造庇护所，与其他幸存者合作或对抗，揭开病毒爆发的真相。',
-        features: [
-          '庞大的开放世界城市地图',
-          '动态的白天/黑夜循环和天气系统',
-          '深度的生存系统：饥饿、口渴、疲劳等',
-          '丰富的武器和装备系统',
-          '可建造和升级的庇护所',
-          '最多支持8人在线合作',
-          '动态事件和任务系统'
-        ],
-        screenshots: [
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico',
-          '/favicon.ico'
-        ],
-        systemRequirements: {
-          minimum: {
-            os: 'Windows 7 64-bit',
-            processor: 'Intel Core i5-4460 / AMD Ryzen 3 1200',
-            memory: '8 GB RAM',
-            graphics: 'NVIDIA GeForce GTX 760 / AMD Radeon R7 370',
-            storage: '50 GB 可用空间'
-          },
-          recommended: {
-            os: 'Windows 10 64-bit',
-            processor: 'Intel Core i7-6700K / AMD Ryzen 5 3600',
-            memory: '16 GB RAM',
-            graphics: 'NVIDIA GeForce GTX 1060 / AMD Radeon RX 580',
-            storage: '50 GB SSD'
-          }
+    // 游戏数据
+    const gameData = ref({
+      id: '',
+      name: '',
+      coverImage: '',
+      overallRating: 0,
+      reviewCount: 0,
+      price: '',
+      originalPrice: '',
+      hasDiscount: false,
+      discountPercentage: 0,
+      platforms: [],
+      tags: [],
+      description: '',
+      features: [],
+      screenshots: [],
+      systemRequirements: {
+        minimum: {
+          os: '',
+          processor: '',
+          memory: '',
+          graphics: '',
+          storage: ''
+        },
+        recommended: {
+          os: '',
+          processor: '',
+          memory: '',
+          graphics: '',
+          storage: ''
         }
       }
-    ]
+    })
     
-    // 根据route.params.id从数据库中获取对应的游戏数据
-    // 如果找不到对应游戏，使用第一个游戏作为默认值
-    const findGameById = (id) => {
-      // 尝试直接通过id查找
-      const game = gamesDatabase.find(g => g.id === id)
-      if (game) return game
-      
-      // 如果直接通过id找不到，尝试通过游戏名称查找（用于兼容之前的路由）
-      const gameByName = gamesDatabase.find(g => g.name === id || g.name.toLowerCase().includes(id.toLowerCase()))
-      if (gameByName) return gameByName
-      
-      // 如果都找不到，返回第一个游戏
-      return gamesDatabase[0]
+    // 加载游戏数据
+    const loadGameData = async () => {
+      isLoading.value = true
+      try {
+        // 从路由参数获取游戏ID
+        const gameId = route.params.id
+        
+        // 从gameStore获取游戏数据
+        const game = await gameStore.fetchGameById(gameId)
+        
+        if (game) {
+          gameData.value = game
+          
+          // 加载用户评分
+          if (userStore.isLoggedIn) {
+            userRating.value = userStore.getGameRating(gameId)
+          }
+        } else {
+          // 如果找不到游戏，显示错误信息
+          console.error('游戏未找到:', gameId)
+          // 可以在这里添加错误处理，比如重定向到404页面
+        }
+      } catch (error) {
+        console.error('加载游戏数据失败:', error)
+      } finally {
+        isLoading.value = false
+      }
     }
     
-    // 获取当前游戏数据
-    const gameData = ref(findGameById(route.params.id))
+    // 获取通知方法
+    const showNotification = inject('showNotification')
+    
+    // 用户评分
+    const userRating = ref(0)
+    
+    // 评分游戏
+    const rateGame = (rating) => {
+      if (!userStore.isLoggedIn) {
+        // 如果用户未登录，重定向到登录页面
+        userStore.setRedirectAfterLogin(route.fullPath)
+        router.push('/auth')
+        return
+      }
+      
+      userRating.value = rating
+      userStore.addGameRating(gameData.value.id, rating)
+      
+      // 显示通知
+      const ratingText = rating === 5 ? '满分' : `${rating}星`
+      showNotification?.(`你已为游戏评分: ${ratingText}`, 'success', 2000)
+    }
+    
+    // 处理购买游戏
+    const handleBuyGame = () => {
+      if (!userStore.isLoggedIn) {
+        // 如果用户未登录，重定向到登录页面
+        userStore.setRedirectAfterLogin(route.fullPath)
+        router.push('/auth')
+        return
+      }
+      
+      // 在这里添加购买游戏的逻辑
+      console.log('购买游戏:', gameData.value.name)
+      // 可以调用API处理购买
+    }
+    
+    // 处理添加到愿望单
+    const handleAddToWishlist = () => {
+      if (!userStore.isLoggedIn) {
+        // 如果用户未登录，重定向到登录页面
+        userStore.setRedirectAfterLogin(route.fullPath)
+        router.push('/auth')
+        return
+      }
+      
+      // 添加到用户收藏
+      userStore.addFavoriteGame(gameData.value.id)
+      console.log('添加到愿望单:', gameData.value.name)
+    }
+    
+    // 切换收藏状态
+    const isFavorited = computed(() => {
+      return userStore.isGameFavorited(gameData.value.id)
+    })
+    
+    const toggleFavorite = () => {
+      if (!userStore.isLoggedIn) {
+        // 如果用户未登录，重定向到登录页面
+        userStore.setRedirectAfterLogin(route.fullPath)
+        router.push('/auth')
+        return
+      }
+      
+      if (isFavorited.value) {
+        userStore.removeFromFavorites(gameData.value.id)
+        showNotification?.('已从收藏中移除', 'info', 2000)
+      } else {
+        userStore.addToFavorites(gameData.value.id)
+        showNotification?.('已添加到收藏', 'success', 2000)
+      }
+    }
+    
+    // 处理分享游戏
+    const handleShareGame = () => {
+      // 实现分享功能
+      if (navigator.share) {
+        navigator.share({
+          title: gameData.value.name,
+          text: gameData.value.description,
+          url: window.location.href
+        }).catch(err => console.log('分享失败:', err))
+      } else {
+        // 复制链接到剪贴板
+        navigator.clipboard.writeText(window.location.href)
+          .then(() => console.log('链接已复制到剪贴板'))
+          .catch(err => console.error('复制链接失败:', err))
+      }
+    }
+    
+    // 监听路由参数变化，重新加载游戏数据
+    watch(() => route.params.id, () => {
+      loadGameData()
+    })
+    
+    // 组件挂载时加载游戏数据
+    onMounted(() => {
+      loadGameData()
+    })
     
     return {
       activeTab,
       detailTabs,
-      gameData
+      gameData,
+      isLoading,
+      userRating,
+      isFavorited,
+      handleBuyGame,
+      handleAddToWishlist,
+      toggleFavorite,
+      handleShareGame,
+      rateGame
     }
   }
 }
@@ -402,6 +406,37 @@ export default {
   min-height: 100vh;
   background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
   color: #ffffff;
+}
+
+/* 加载状态样式 */
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 50vh;
+  padding: 2rem;
+}
+
+.loading-spinner {
+  width: 50px;
+  height: 50px;
+  border: 4px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  border-top-color: #667eea;
+  animation: spin 1s ease-in-out infinite;
+  margin-bottom: 1rem;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loading-container p {
+  font-size: 1.2rem;
+  color: #ddd;
 }
 
 /* 顶部导航栏 */
@@ -569,6 +604,38 @@ export default {
   font-size: 14px;
 }
 
+.user-rating {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-rating-label {
+  font-size: 14px;
+  color: #aaa;
+}
+
+.user-rating-stars {
+  display: flex;
+  gap: 2px;
+}
+
+.user-star {
+  cursor: pointer;
+  color: #ddd;
+  font-size: 16px;
+  transition: color 0.2s;
+}
+
+.user-star:hover {
+  color: #f59e0b;
+}
+
+.user-star.filled {
+  color: #f59e0b;
+}
+
 .game-price {
   display: flex;
   align-items: center;
@@ -651,6 +718,12 @@ export default {
   cursor: pointer;
   transition: all 0.3s ease;
   flex: 1;
+}
+
+.wishlist-btn.active {
+  background: rgba(255, 82, 82, 0.2);
+  border-color: #ff5252;
+  color: #ff5252;
 }
 
 .wishlist-btn:hover, .share-btn:hover {

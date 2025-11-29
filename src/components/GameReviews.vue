@@ -217,22 +217,26 @@
 
 <script>
 import { ref, computed, inject } from 'vue'
+import { useUserStore } from '@/stores/userStore'
 
 export default {
-  name: 'GameReviews',
-  props: {
-    gameId: {
-      type: String,
-      default: ''
+    name: 'GameReviews',
+    props: {
+      gameId: {
+        type: String,
+        default: ''
+      },
+      gameName: {
+        type: String,
+        default: '游戏'
+      }
     },
-    gameName: {
-      type: String,
-      default: '游戏'
-    }
-  },
-  setup(props) {
-    // 注入全局通知方法
-    const showNotification = inject('showNotification')
+    setup(props) {
+      // 注入全局通知方法
+      const showNotification = inject('showNotification')
+      
+      // 获取用户存储
+      const userStore = useUserStore()
     
     // 响应式数据
     const ratingFilter = ref('all')
@@ -459,13 +463,22 @@ export default {
         return
       }
       
+      // 检查用户是否已登录
+      if (!userStore.isLoggedIn) {
+        showNotification?.('请先登录后再发表评论', 'warning', 2000)
+        return
+      }
+      
+      // 保存评分到用户存储
+      userStore.addGameRating(props.gameId, newReview.value.rating)
+      
       // 创建新评论
       const newReviewItem = {
         id: reviews.value.length + 1,
         user: {
-          name: '当前用户', // 实际应用中应该从登录状态获取
-          avatar: '👤',
-          badge: ''
+          name: userStore.user.username,
+          avatar: userStore.user.avatar,
+          badge: userStore.user.badges.length > 0 ? userStore.user.badges[0] : ''
         },
         rating: newReview.value.rating,
         title: newReview.value.title,
@@ -482,6 +495,12 @@ export default {
       // 添加到评论列表
       reviews.value.unshift(newReviewItem)
       
+      // 添加评论到用户列表
+      userStore.addReview(newReviewItem.id)
+      
+      // 增加用户经验值
+      userStore.addExperience(10)
+      
       // 重置表单
       newReview.value = {
         rating: 0,
@@ -494,7 +513,7 @@ export default {
       showReviewModal.value = false
       
       // 显示成功通知
-      showNotification?.('评论发布成功！', 'success', 3000)
+      showNotification?.('评论发布成功！获得10经验值', 'success', 3000)
     }
     
     const closeReviewModal = () => {

@@ -6,6 +6,9 @@ const ChatView = () => import('../views/ChatView.vue')
 const RecommendedGamesPage = () => import('../views/RecommendedGamesPage.vue')
 const ProfilePage = () => import('../views/ProfilePage.vue')
 const GameDetail = () => import('../views/GameDetail.vue')
+const AuthView = () => import('../views/AuthView.vue')
+const PostDetail = () => import('../views/PostDetail.vue')
+const SearchPage = () => import('../views/SearchPage.vue')
 
 // 为新游戏创建简单的页面组件
 const SpaceWarPage = {
@@ -126,12 +129,27 @@ const router = createRouter({
       component: ChatView
     },
     {
+      path: '/auth',
+      name: 'auth',
+      component: AuthView
+    },
+    {
       path: '/profile',
       name: 'profile',
       component: ProfilePage,
       meta: {
         requiresAuth: true
       }
+    },
+    {
+      path: '/post/:id',
+      name: 'postDetail',
+      component: PostDetail
+    },
+    {
+      path: '/search',
+      name: 'search',
+      component: SearchPage
     },
     // 404页面
     {

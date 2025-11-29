@@ -36,8 +36,8 @@
         </div>
         
         <div class="post-content">
-          <h3 class="post-title">{{ post.title }}</h3>
-          <p class="post-excerpt">{{ post.content.substring(0, 150) }}{{ post.content.length > 150 ? '...' : '' }}</p>
+          <h3 class="post-title" @click="viewPost(post.id)">{{ post.title }}</h3>
+          <div class="post-excerpt" v-html="post.content.substring(0, 150) + (post.content.length > 150 ? '...' : '')"></div>
           
           <div class="post-meta">
             <div class="post-author">
@@ -89,12 +89,11 @@
             class="post-title-input"
           >
           
-          <textarea 
+          <RichTextEditor 
             v-model="newPost.content" 
             placeholder="分享你的想法、攻略或问题..."
             class="post-content-input"
-            rows="10"
-          ></textarea>
+          />
           
           <div class="post-tags-input">
             <input 
@@ -124,9 +123,14 @@
 
 <script>
 import { ref, computed, inject } from 'vue'
+import { useRouter } from 'vue-router'
+import RichTextEditor from './RichTextEditor.vue'
 
 export default {
   name: 'GameForum',
+  components: {
+    RichTextEditor
+  },
   props: {
     gameTitle: {
       type: String,
@@ -135,6 +139,7 @@ export default {
   },
   setup(props) {
     // 注入全局通知方法
+    const router = useRouter()
     const showNotification = inject('showNotification')
     
     // 响应式数据
@@ -364,6 +369,12 @@ export default {
       newTagInput.value = ''
     }
     
+    const viewPost = (postId) => {
+        // 跳转到帖子详情页
+        router.push(`/post/${postId}`)
+        showNotification?.(`正在跳转到帖子 #${postId} 的详情页`, 'info', 2000)
+      }
+    
     return {
       activeTab,
       currentPage,
@@ -380,7 +391,8 @@ export default {
       addTag,
       removeTag,
       submitPost,
-      closeCreatePostModal
+      closeCreatePostModal,
+      viewPost
     }
   }
 }
@@ -535,16 +547,86 @@ export default {
 }
 
 .post-title {
-  font-size: 18px;
-  font-weight: 600;
-  color: #ffffff;
-  margin: 0 0 8px 0;
-}
+      font-size: 18px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0 0 8px 0;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+    
+    .post-title:hover {
+      color: #667eea;
+    }
 
 .post-excerpt {
   color: #cccccc;
   margin: 0 0 12px 0;
   line-height: 1.5;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+
+/* 富文本内容样式 */
+.post-excerpt :deep(p) {
+  margin-bottom: 8px;
+}
+
+.post-excerpt :deep(h1),
+.post-excerpt :deep(h2),
+.post-excerpt :deep(h3),
+.post-excerpt :deep(h4),
+.post-excerpt :deep(h5),
+.post-excerpt :deep(h6) {
+  margin: 8px 0 4px;
+  font-weight: 600;
+}
+
+.post-excerpt :deep(ul),
+.post-excerpt :deep(ol) {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+
+.post-excerpt :deep(li) {
+  margin-bottom: 4px;
+}
+
+.post-excerpt :deep(blockquote) {
+  border-left: 3px solid rgba(102, 126, 234, 0.5);
+  padding-left: 12px;
+  margin: 8px 0;
+  font-style: italic;
+}
+
+.post-excerpt :deep(code) {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 2px 4px;
+  border-radius: 4px;
+  font-family: monospace;
+}
+
+.post-excerpt :deep(pre) {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 8px;
+  border-radius: 4px;
+  overflow-x: auto;
+  margin: 8px 0;
+}
+
+.post-excerpt :deep(a) {
+  color: #667eea;
+  text-decoration: underline;
+}
+
+.post-excerpt :deep(img) {
+  max-width: 100%;
+  height: auto;
+  margin: 8px 0;
+  border-radius: 4px;
 }
 
 .post-meta {
@@ -725,16 +807,8 @@ export default {
 }
 
 .post-content-input {
-  width: 100%;
-  padding: 12px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  color: #ffffff;
-  font-size: 14px;
-  resize: vertical;
-  min-height: 200px;
   margin-bottom: 16px;
+  width: 100%;
 }
 
 .post-tags-input {

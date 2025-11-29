@@ -6,6 +6,9 @@
       <div class="loading-text">加载中...</div>
     </div>
     
+    <!-- 导航栏 -->
+    <AppNavbar />
+    
     <!-- 主内容区域，带页面切换动画 -->
     <transition name="page-transition" mode="out-in">
       <RouterView :key="$route.fullPath" />
@@ -27,6 +30,7 @@
 <script setup>
 import { RouterView } from 'vue-router'
 import { ref, provide, onMounted, onUnmounted } from 'vue'
+import AppNavbar from '@/components/AppNavbar.vue'
 
 // 全局状态管理
 const isLoading = ref(false)
