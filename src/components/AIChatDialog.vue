@@ -197,7 +197,7 @@ const generateId = () => {
 }
 
 // 状态
-const isMinimized = ref(false)
+const isMinimized = ref(true)
 const isTyping = ref(false)
 const userInput = ref('')
 const uploadedFileName = ref('')
