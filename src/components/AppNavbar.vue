@@ -35,11 +35,6 @@
           <span class="nav-icon">⭐</span>
           <span class="nav-text">游戏评测</span>
         </router-link>
-        
-        <router-link to="/chat-demo" class="nav-link" :class="{ active: $route.name === 'chatDemo' }">
-          <span class="nav-icon">💬</span>
-          <span class="nav-text">AI助手</span>
-        </router-link>
       </div>
       
       <!-- 用户区域 -->
@@ -141,11 +136,6 @@
       <router-link to="/reviews" class="mobile-nav-link" @click="closeMobileMenu">
         <span class="nav-icon">⭐</span>
         <span>游戏评测</span>
-      </router-link>
-      
-      <router-link to="/chat-demo" class="mobile-nav-link" @click="closeMobileMenu">
-        <span class="nav-icon">💬</span>
-        <span>AI助手</span>
       </router-link>
       
       <div class="mobile-menu-divider"></div>
