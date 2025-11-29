@@ -179,6 +179,13 @@
     
     <!-- AI聊天对话框 - 固定在左下角 -->
     <AIChatDialog />
+    
+    <!-- 发布内容模态框 -->
+    <CreatePostModal 
+      :is-visible="showCreatePostModal" 
+      @close="showCreatePostModal = false"
+      @publish="handlePublishContent"
+    />
   </div>
 </template>
 
@@ -190,6 +197,7 @@ import NavItem from '../components/NavItem.vue'
 import CategoryItem from '../components/CategoryItem.vue'
 import CommunityItem from '../components/CommunityItem.vue'
 import AIChatDialog from '../components/AIChatDialog.vue'
+import CreatePostModal from '../components/CreatePostModal.vue'
 
 export default {
     name: 'BlogHomePage',
@@ -198,7 +206,8 @@ export default {
       NavItem,
       CategoryItem,
       CommunityItem,
-      AIChatDialog
+      AIChatDialog,
+      CreatePostModal
     },
     setup() {
       // 获取router实例
@@ -213,6 +222,7 @@ export default {
       const currentPage = ref(1)
       const postsPerPage = ref(5)
       const searchInput = ref(null)
+      const showCreatePostModal = ref(false)
       
       // 导航数据
       const navItems = ref([
@@ -386,7 +396,55 @@ export default {
       
       const handleCreatePost = () => {
         console.log('发布内容')
-        // 这里可以添加跳转到发布页面的逻辑
+        showCreatePostModal.value = true
+      }
+      
+      const handlePublishContent = (content) => {
+        console.log('发布的内容:', content)
+        
+        // 根据内容类型创建新帖子
+        const newPost = {
+          id: posts.value.length + 1,
+          user: {
+            avatar: '👤',
+            username: '当前用户',
+            badge: '新手上路',
+            avatarBg: '#d1d5db'
+          },
+          content: {
+            text: getContentText(content),
+            image: content.images && content.images.length > 0 ? {
+              height: 400,
+              bgColor: '#f3f4f6',
+              icon: '📸',
+              iconColor: '#9ca3af',
+              imageUrl: content.images[0]
+            } : null
+          },
+          tags: content.tags || [],
+          timestamp: new Date().toISOString(),
+          stats: {
+            likes: 0,
+            comments: 0,
+            shares: 0
+          }
+        }
+        
+        // 将新帖子添加到帖子列表的开头
+        posts.value.unshift(newPost)
+      }
+      
+      const getContentText = (content) => {
+        switch (content.type) {
+          case 'review':
+            return `游戏评测：${content.data.gameName} - 评分：${content.data.rating}/10\n${content.data.content}`
+          case 'guide':
+            return `攻略分享：${content.data.title}\n游戏：${content.data.gameName}\n\n${content.data.content}`
+          case 'discussion':
+            return `游戏讨论：${content.data.title}\n${content.data.gameName ? `相关游戏：${content.data.gameName}\n\n` : ''}${content.data.content}`
+          default:
+            return ''
+        }
       }
       
       const handleCategoryClick = (category) => {
@@ -465,9 +523,11 @@ export default {
         navItems,
         communities,
         searchInput,
+        showCreatePostModal,
         toggleMobileMenu,
         handleNavClick,
         handleCreatePost,
+        handlePublishContent,
         handleCategoryClick,
         handleMoreCategories,
         handleCommunityClick,

@@ -28,11 +28,7 @@
       <p>精选热门游戏，总有一款适合你</p>
     </div>
     
-    <!-- 游戏分类标签 -->
-    <div class="game-tabs">
-      <button class="tab-btn active">热门单机</button>
-      <button class="tab-btn">近期新作</button>
-    </div>
+
     
     <!-- 游戏列表 -->
     <div class="game-listings">
