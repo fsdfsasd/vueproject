@@ -262,9 +262,9 @@ export default {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: rgba(15, 23, 42, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+  border-bottom: 1px solid rgba(229, 231, 235, 0.8);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
 }
 
@@ -287,7 +287,7 @@ export default {
   align-items: center;
   gap: 8px;
   text-decoration: none;
-  color: #f1f5f9;
+  color: #1f2937;
   font-weight: 700;
   font-size: 1.25rem;
 }
@@ -308,7 +308,7 @@ export default {
   gap: 6px;
   padding: 8px 12px;
   border-radius: 8px;
-  color: #cbd5e1;
+  color: #4b5563;
   text-decoration: none;
   font-weight: 500;
   font-size: 0.875rem;
@@ -316,13 +316,13 @@ export default {
 }
 
 .nav-link:hover {
-  background: rgba(148, 163, 184, 0.1);
-  color: #f1f5f9;
+  background: rgba(229, 231, 235, 0.5);
+  color: #1f2937;
 }
 
 .nav-link.active {
-  background: rgba(139, 92, 246, 0.2);
-  color: #a78bfa;
+  background: rgba(139, 92, 246, 0.1);
+  color: #7c3aed;
 }
 
 .nav-icon {
@@ -338,8 +338,8 @@ export default {
 .search-box {
   display: flex;
   align-items: center;
-  background: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(243, 244, 246, 0.8);
+  border: 1px solid rgba(229, 231, 235, 0.8);
   border-radius: 8px;
   overflow: hidden;
   transition: border-color 0.2s;
@@ -354,27 +354,27 @@ export default {
   background: none;
   border: none;
   padding: 8px 12px;
-  color: #f1f5f9;
+  color: #1f2937;
   font-size: 0.875rem;
   width: 200px;
   outline: none;
 }
 
 .search-box input::placeholder {
-  color: #64748b;
+  color: #9ca3af;
 }
 
 .search-button {
   background: none;
   border: none;
   padding: 8px;
-  color: #94a3b8;
+  color: #6b7280;
   cursor: pointer;
   transition: color 0.2s;
 }
 
 .search-button:hover {
-  color: #f1f5f9;
+  color: #4b5563;
 }
 
 .search-icon {
@@ -390,16 +390,16 @@ export default {
   align-items: center;
   gap: 6px;
   padding: 6px 10px;
-  background: rgba(30, 41, 59, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: rgba(243, 244, 246, 0.8);
+  border: 1px solid rgba(229, 231, 235, 0.8);
   border-radius: 8px;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .user-avatar:hover {
-  background: rgba(30, 41, 59, 0.8);
-  border-color: rgba(148, 163, 184, 0.3);
+  background: rgba(229, 231, 235, 0.8);
+  border-color: rgba(209, 213, 219, 0.8);
 }
 
 .avatar-emoji {
@@ -417,11 +417,11 @@ export default {
   top: calc(100% + 8px);
   right: 0;
   width: 240px;
-  background: rgba(30, 41, 59, 0.95);
+  background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid rgba(229, 231, 235, 0.8);
   border-radius: 12px;
-  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1);
   overflow: hidden;
   z-index: 50;
 }
@@ -442,20 +442,20 @@ export default {
 }
 
 .dropdown-username {
-  color: #f1f5f9;
+  color: #1f2937;
   font-weight: 600;
   font-size: 0.875rem;
 }
 
 .dropdown-level {
-  color: #94a3b8;
+  color: #6b7280;
   font-size: 0.75rem;
   margin-top: 2px;
 }
 
 .dropdown-divider {
   height: 1px;
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(229, 231, 235, 0.8);
   margin: 0 8px;
 }
 
@@ -464,15 +464,15 @@ export default {
   align-items: center;
   gap: 12px;
   padding: 12px 16px;
-  color: #cbd5e1;
+  color: #4b5563;
   text-decoration: none;
   font-size: 0.875rem;
   transition: background-color 0.2s;
 }
 
 .dropdown-item:hover {
-  background: rgba(148, 163, 184, 0.1);
-  color: #f1f5f9;
+  background: rgba(243, 244, 246, 0.8);
+  color: #1f2937;
 }
 
 .dropdown-icon {
@@ -510,7 +510,7 @@ export default {
   display: none;
   background: none;
   border: none;
-  color: #cbd5e1;
+  color: #4b5563;
   cursor: pointer;
   padding: 4px;
 }
@@ -527,7 +527,7 @@ export default {
 .mobile-menu {
   display: none;
   padding: 16px 20px;
-  border-top: 1px solid rgba(148, 163, 184, 0.1);
+  border-top: 1px solid rgba(229, 231, 235, 0.8);
 }
 
 .mobile-nav-link {
@@ -535,10 +535,10 @@ export default {
   align-items: center;
   gap: 12px;
   padding: 12px 0;
-  color: #cbd5e1;
+  color: #4b5563;
   text-decoration: none;
   font-weight: 500;
-  border-bottom: 1px solid rgba(148, 163, 184, 0.05);
+  border-bottom: 1px solid rgba(229, 231, 235, 0.3);
 }
 
 .mobile-nav-link:last-child {
@@ -547,7 +547,7 @@ export default {
 
 .mobile-menu-divider {
   height: 1px;
-  background: rgba(148, 163, 184, 0.1);
+  background: rgba(229, 231, 235, 0.8);
   margin: 16px 0;
 }
 

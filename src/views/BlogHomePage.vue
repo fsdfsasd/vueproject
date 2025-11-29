@@ -1,64 +1,6 @@
 <template>
   <div class="ciyuanhuilang-homepage">
     <div class="main-content-wrapper">
-      <!-- 顶部导航栏 -->
-      <header class="main-header">
-        <div class="header-content">
-          <button class="mobile-menu-btn" @click="toggleMobileMenu" aria-label="菜单">
-            <svg class="menu-icon" width="24" height="24" viewBox="0 0 24 24" fill="none">
-              <path d="M3 12H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M3 6H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <path d="M3 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-          </button>
-          
-          <div class="logo-section">
-            <img src="/favicon.ico" alt="次元回廊" class="logo-img">
-            <span class="logo-text">次元回廊</span>
-          </div>
-          
-          <div class="search-section">
-            <div class="search-input-wrapper">
-              <input type="text" placeholder="冷美人头发如石" class="search-input" @focus="showSearchModal = true">
-              <button class="search-btn" @click="showSearchModal = true">
-                <svg class="search-icon" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M6.5 11.5C9.09 11.5 11 9.59 11 7C11 4.41 9.09 2.5 6.5 2.5C3.91 2.5 2 4.41 2 7C2 9.59 3.91 11.5 6.5 11.5Z" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  <path d="M13.5 13.5L12 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-              </button>
-            </div>
-          </div>
-          
-          <div class="user-section">
-            <button class="login-btn" @click="handleLogin">登录</button>
-          </div>
-        </div>
-      </header>
-      
-      <!-- 移动端菜单 -->
-      <div class="mobile-menu" v-if="mobileMenuOpen">
-        <nav class="mobile-nav">
-          <div class="nav-group">
-            <NavItem 
-              v-for="item in navItems" 
-              :key="item.text"
-              :icon="item.icon"
-              :text="item.text"
-              :is-active="item.isActive"
-              @click="() => { handleNavClick(item.text); toggleMobileMenu(); }"
-            />
-          </div>
-          
-          <div class="nav-group">
-            <NavItem 
-              icon="+"
-              text="发布内容"
-              :is-special="true"
-              @click="() => { handleCreatePost(); toggleMobileMenu(); }"
-            />
-          </div>
-        </nav>
-      </div>
       
       <!-- 搜索弹窗 -->
       <div class="search-modal" v-if="showSearchModal" @click.self="showSearchModal = false">
@@ -214,7 +156,6 @@ export default {
       const router = useRouter()
       
       // 响应式数据
-      const mobileMenuOpen = ref(false)
       const showSearchModal = ref(false)
       const showLeftSidebar = ref(true)
       const showRightSidebar = ref(true)
@@ -382,10 +323,6 @@ export default {
       })
       
       // 方法
-      const toggleMobileMenu = () => {
-        mobileMenuOpen.value = !mobileMenuOpen.value
-      }
-      
       const handleNavClick = (text) => {
         // 更新导航激活状态
         navItems.value.forEach(item => {
@@ -511,7 +448,6 @@ export default {
       
       // 返回需要在模板中使用的数据和方法
       return {
-        mobileMenuOpen,
         showSearchModal,
         showLeftSidebar,
         showRightSidebar,
@@ -524,7 +460,6 @@ export default {
         communities,
         searchInput,
         showCreatePostModal,
-        toggleMobileMenu,
         handleNavClick,
         handleCreatePost,
         handlePublishContent,
@@ -551,168 +486,6 @@ export default {
   max-width: 1200px;
   margin: 0 auto;
   background-color: #ffffff;
-}
-
-/* 顶部导航栏 */
-.main-header {
-  background-color: #ffffff;
-  border-bottom: 1px solid #e1e5e9;
-  position: sticky;
-  top: 0;
-  z-index: 100;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
-  transition: all 0.05s ease;
-}
-
-.header-content {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 12px 20px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.mobile-menu-btn {
-  display: none;
-  background: none;
-  border: none;
-  color: #111827;
-  cursor: pointer;
-  padding: 8px;
-  margin-right: 12px;
-}
-
-.logo-section {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  cursor: pointer;
-  transition: transform 0.05s ease;
-}
-
-.logo-section:hover {
-  transform: scale(1.02);
-}
-
-.logo-img {
-  width: 32px;
-  height: 32px;
-  border-radius: 4px;
-  transition: all 0.3s ease;
-}
-
-.logo-section:hover .logo-img {
-  transform: rotate(5deg);
-}
-
-.logo-text {
-  font-size: 20px;
-  font-weight: bold;
-  color: #111827;
-  transition: color 0.05s ease;
-}
-
-.logo-section:hover .logo-text {
-  color: #4a9eff;
-}
-
-/* 搜索框 */
-.search-section {
-  flex: 1;
-  max-width: 500px;
-  margin: 0 40px;
-}
-
-.search-input-wrapper {
-  position: relative;
-  width: 100%;
-  background-color: #ffffff;
-  border-radius: 8px;
-  border: 1px solid #e5e7eb;
-  transition: all 0.3s ease;
-}
-
-.search-input-wrapper:focus-within {
-  border-color: #4a9eff;
-  box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
-  transform: translateY(-1px);
-}
-
-.search-input {
-  width: 100%;
-  padding: 8px 40px 8px 16px;
-  border: none;
-  background-color: #ffffff;
-  color: #333333;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  transition: all 0.05s;
-}
-
-.search-input::placeholder {
-  color: #9ca3af;
-  opacity: 1;
-}
-
-.search-btn {
-  position: absolute;
-  right: 8px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: #6b7280;
-  cursor: pointer;
-  padding: 4px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  transition: all 0.2s ease;
-}
-
-.search-btn:hover {
-  color: #4a9eff;
-  background-color: rgba(74, 158, 255, 0.1);
-}
-
-/* 用户区域 */
-.user-section .login-btn {
-  padding: 8px 16px;
-  background-color: #4a9eff;
-  color: white;
-  border: none;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  box-shadow: 0 2px 4px rgba(74, 158, 255, 0.2);
-}
-
-.user-section .login-btn:hover {
-  background-color: #3584e4;
-  transform: translateY(-1px);
-  box-shadow: 0 4px 8px rgba(74, 158, 255, 0.3);
-}
-
-/* 移动端菜单 */
-.mobile-menu {
-  position: fixed;
-  top: 60px;
-  left: 0;
-  right: 0;
-  background-color: white;
-  border-bottom: 1px solid #e5e7eb;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  z-index: 90;
-  animation: slideDown 0.05s ease-out;
-}
-
-.mobile-nav {
-  padding: 12px 20px;
 }
 
 /* 搜索弹窗 */
@@ -788,7 +561,7 @@ export default {
 /* 主体内容 */
 .main-content {
   width: 100%;
-  padding: 20px;
+  padding: 30px;
   display: flex;
   gap: 20px;
   background-color: #ffffff;
