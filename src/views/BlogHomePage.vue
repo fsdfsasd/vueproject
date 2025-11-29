@@ -224,7 +224,6 @@ export default {
       // 游戏分类数据
     const gameCategories = ref([
       { id: 'recommended', name: '推荐游戏', icon: '🎮', backgroundColor: '#3b82f6' },
-      { id: 2, name: '三角洲行动', icon: '🔫', backgroundColor: '#10b981' },
       { id: 3, name: 'CS2', icon: '🎯', backgroundColor: '#ef4444' },
       { id: 4, name: '赛博朋克2077', icon: '🤖', backgroundColor: '#8b5cf6' },
       { id: 5, name: '明日方舟', icon: '🐏', backgroundColor: '#f59e0b' },
@@ -266,7 +265,7 @@ export default {
             avatarBg: '#93c5fd'
           },
           content: {
-            text: '今天给大家带来三角洲行动的最新攻略，教你如何快速提升战斗力！',
+            text: '今天给大家带来最新游戏攻略，教你如何快速提升战斗力！',
             image: {
               height: 350,
               bgColor: '#dbeafe',
@@ -358,7 +357,6 @@ export default {
       // 社区数据
       const communities = ref([
         { name: 'Steam', icon: '🔥', color: '#1b2838' },
-        { name: '三角洲行动', icon: '🔵', color: '#4a9eff' },
         { name: 'PC游戏', icon: '🎮', color: '#8b5cf6' },
         { name: 'CS2', icon: '🔫', color: '#ff6b6b' },
         { name: '英雄联盟', icon: '⚔️', color: '#597da3' }

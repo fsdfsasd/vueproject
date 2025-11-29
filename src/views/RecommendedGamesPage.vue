@@ -32,8 +32,6 @@
     <div class="game-tabs">
       <button class="tab-btn active">热门单机</button>
       <button class="tab-btn">近期新作</button>
-      <button class="tab-btn">即将上市</button>
-      <button class="tab-btn">碗饭特卖</button>
     </div>
     
     <!-- 游戏列表 -->
@@ -68,41 +66,13 @@
         </div>
       </div>
       
-      <!-- 即将上市 -->
-      <div class="game-category">
-        <h2 class="category-title">即将上市</h2>
-        <div class="game-grid">
-          <router-link 
-            v-for="game in upcomingGames" 
-            :key="game.name"
-            :to="`/game/${game.name}`"
-            class="game-card-link"
-          >
-            <GameCard :game="game" :is-upcoming="true" />
-          </router-link>
-        </div>
-      </div>
-      
-      <!-- 碗饭特卖 -->
-      <div class="game-category">
-        <h2 class="category-title">碗饭特卖</h2>
-        <div class="game-grid">
-          <router-link 
-            v-for="game in discountedGames" 
-            :key="game.name"
-            :to="`/game/${game.name}`"
-            class="game-card-link"
-          >
-            <GameCard :game="game" :has-discount="true" />
-          </router-link>
-        </div>
-      </div>
+
     </div>
     
     <!-- 页脚 -->
     <footer class="main-footer">
       <div class="footer-content">
-        <p>© 2024 次元回廊 - 游戏社区平台</p>
+        <p>© 2025 次元回廊 - 游戏社区平台</p>
       </div>
     </footer>
   </div>
@@ -198,103 +168,11 @@ export default {
       }
     ])
     
-    // 即将上市游戏数据
-    const upcomingGames = ref([
-      {
-        name: '地痞街区2',
-        rating: 0,
-        image: '🌆',
-        date: '2025-01-23',
-        isUpcoming: true
-      },
-      {
-        name: '最终幻想14：水晶世界',
-        rating: 0,
-        image: '💎',
-        date: '2025-02-14',
-        isUpcoming: true
-      },
-      {
-        name: '百面千相',
-        rating: 0,
-        image: '🎭',
-        date: '2025-03-08',
-        isUpcoming: true
-      },
-      {
-        name: '噬血代码2',
-        rating: 0,
-        image: '🧛',
-        date: '2025-04-17',
-        isUpcoming: true
-      },
-      {
-        name: '生化危机9：安魂曲',
-        rating: 0,
-        image: '🧟',
-        date: '2025-05-24',
-        isUpcoming: true
-      },
-      {
-        name: '哥将王：重制版',
-        rating: 0,
-        image: '👑',
-        date: '2025-06-30',
-        isUpcoming: true
-      }
-    ])
-    
-    // 碗饭特卖游戏数据
-    const discountedGames = ref([
-      {
-        name: '艾尔登法环：黑夜降临',
-        rating: 9.3,
-        image: '👑',
-        date: '12月15日',
-        discount: '70% OFF'
-      },
-      {
-        name: '光影与：33号远征队',
-        rating: 8.0,
-        image: '🎮',
-        date: '3月15日',
-        discount: '50% OFF'
-      },
-      {
-        name: '全面战争：三国',
-        rating: 8.6,
-        image: '🏛️',
-        date: '5月23日',
-        discount: '60% OFF'
-      },
-      {
-        name: '生化危机5：黄金版',
-        rating: 8.2,
-        image: '🧟',
-        date: '7月14日',
-        discount: '80% OFF'
-      },
-      {
-        name: '死亡细胞',
-        rating: 9.0,
-        image: '⚔️',
-        date: '8月25日',
-        discount: '75% OFF'
-      },
-      {
-        name: '生化危机2：重制版',
-        rating: 9.1,
-        image: '🧟',
-        date: '1月25日',
-        discount: '65% OFF'
-      }
-    ])
+
     
     return {
       hotGames,
-      newGames,
-      upcomingGames,
-      discountedGames
+      newGames
     }
   }
 }
