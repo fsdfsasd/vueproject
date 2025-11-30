@@ -22,7 +22,11 @@ const lazyLoad = (importer, componentName) => {
   })
 }
 
-// === 主要页面懒加载 ===
+const TestPage = lazyLoad(() => import('../views/TestPage.vue'), 'TestPage')
+
+const NewsPage = lazyLoad(() => import('../views/NewsPage.vue'), 'NewsPage')
+const GuidesPage = lazyLoad(() => import('../views/GuidesPage.vue'), 'GuidesPage')
+const ReviewsPage = lazyLoad(() => import('../views/ReviewsPage.vue'), 'ReviewsPage')
 const BlogHomePage = lazyLoad(() => import('../views/BlogHomePage.vue'), 'BlogHomePage')
 const ChatView = lazyLoad(() => import('../views/ChatView.vue'), 'ChatView')
 const RecommendedGamesPage = lazyLoad(() => import('../views/RecommendedGamesPage.vue'), 'RecommendedGamesPage')
@@ -404,317 +408,7 @@ const RacingPage = {
 }
 
 // === 内容页面组件（内联定义） ===
-// NewsPage - 游戏资讯页面
-const NewsPage = {
-  template: `
-    <div class="content-page news-page">
-      <div class="page-header">
-        <h2>🎮 最新游戏资讯</h2>
-        <p>了解最新游戏动态、发布信息和行业趋势</p>
-      </div>
-      <div class="news-grid">
-        <div v-for="news in newsList" :key="news.id" class="news-card">
-          <div class="news-image">{{ news.image }}</div>
-          <div class="news-content">
-            <h3>{{ news.title }}</h3>
-            <p class="news-summary">{{ news.summary }}</p>
-            <div class="news-meta">
-              <span class="news-date">{{ news.date }}</span>
-              <span class="news-category">{{ news.category }}</span>
-            </div>
-            <button @click="readMore(news.id)" class="read-more-btn">阅读更多</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
-  data() {
-    return {
-      newsList: [
-        {
-          id: 1,
-          title: '《星际争霸3》正式发布',
-          summary: '暴雪娱乐今日宣布《星际争霸3》正式发布，全新的剧情模式和多人对战系统带来前所未有的游戏体验...',
-          image: '⭐',
-          date: '2024-01-15',
-          category: '游戏发布'
-        },
-        {
-          id: 2,
-          title: 'VR游戏技术突破',
-          summary: '最新VR技术在游戏领域的应用实现了重大突破，玩家将能够体验更加沉浸式的虚拟现实游戏世界...',
-          image: '🥽',
-          date: '2024-01-12',
-          category: '技术前沿'
-        },
-        {
-          id: 3,
-          title: '电竞赛事新规出台',
-          summary: '国际电子竞技联合会发布新的赛事规则，旨在规范电竞赛事运营，提升竞技公平性...',
-          image: '🏆',
-          date: '2024-01-10',
-          category: '电竞新闻'
-        }
-      ]
-    }
-  },
-  methods: {
-    readMore(id) {
-      this.$router.push('/news-detail/' + id)
-    }
-  }
-}
-
-// GuidesPage - 游戏攻略页面
-const GuidesPage = {
-  template: `
-    <div class="content-page guides-page">
-      <div class="page-header">
-        <h2>📖 游戏攻略指南</h2>
-        <p>掌握游戏技巧，成为真正的游戏高手</p>
-      </div>
-      <div class="guide-categories">
-        <div class="category-tabs">
-          <button 
-            v-for="category in categories" 
-            :key="category.id"
-            @click="activeCategory = category.id"
-            :class="{ active: activeCategory === category.id }">
-            {{ category.icon }} {{ category.name }}
-          </button>
-        </div>
-      </div>
-      <div class="guides-list">
-        <div v-for="guide in filteredGuides" :key="guide.id" class="guide-card">
-          <div class="guide-header">
-            <h3>{{ guide.title }}</h3>
-            <div class="guide-rating">
-              <span v-for="star in 5" :key="star" class="star" :class="{ filled: star <= guide.rating }">★</span>
-            </div>
-          </div>
-          <p class="guide-description">{{ guide.description }}</p>
-          <div class="guide-meta">
-            <span class="difficulty" :class="'diff-' + guide.difficulty">{{ guide.difficultyText }}</span>
-            <span class="duration">⏱️ {{ guide.duration }}</span>
-            <span class="author">👤 {{ guide.author }}</span>
-          </div>
-          <button @click="viewGuide(guide.id)" class="view-guide-btn">查看攻略</button>
-        </div>
-      </div>
-    </div>
-  `,
-  data() {
-    return {
-      activeCategory: 1,
-      categories: [
-        { id: 1, name: '新手入门', icon: '🎯' },
-        { id: 2, name: '进阶技巧', icon: '⚡' },
-        { id: 3, name: '高级攻略', icon: '🏆' },
-        { id: 4, name: '副本攻略', icon: '🗝️' }
-      ],
-      guides: [
-        {
-          id: 1,
-          title: '《星际争霸》新手完全指南',
-          description: '从零开始学习星际争霸的基本操作、战术布局和高级技巧...',
-          difficulty: 'easy',
-          difficultyText: '简单',
-          rating: 5,
-          duration: '30分钟',
-          author: '星际大师',
-          categoryId: 1
-        },
-        {
-          id: 2,
-          title: '高级微操作技巧训练',
-          description: '掌握高级微操作技巧，提升你的APM和战术执行力...',
-          difficulty: 'hard',
-          difficultyText: '困难',
-          rating: 4,
-          duration: '1小时',
-          author: '操作之王',
-          categoryId: 2
-        },
-        {
-          id: 3,
-          title: '多人对战心理战术',
-          description: '学习如何在多人对战中运用心理战术，获得战术优势...',
-          difficulty: 'medium',
-          difficultyText: '中等',
-          rating: 4,
-          duration: '45分钟',
-          author: '战术大师',
-          categoryId: 2
-        }
-      ]
-    }
-  },
-  computed: {
-    filteredGuides() {
-      return this.guides.filter(guide => guide.categoryId === this.activeCategory)
-    }
-  },
-  methods: {
-    viewGuide(id) {
-      this.$router.push('/guide-detail/' + id)
-    }
-  }
-}
-
-// ReviewsPage - 游戏评测页面
-const ReviewsPage = {
-  template: `
-    <div class="content-page reviews-page">
-      <div class="page-header">
-        <h2>🎯 游戏评测</h2>
-        <p>深度解析游戏品质，为您提供专业的游戏评测</p>
-      </div>
-      <div class="review-filters">
-        <select v-model="selectedGenre" class="genre-filter">
-          <option value="">所有类型</option>
-          <option value="rts">即时战略</option>
-          <option value="rpg">角色扮演</option>
-          <option value="fps">第一人称射击</option>
-          <option value="strategy">策略</option>
-        </select>
-        <select v-model="selectedRating" class="rating-filter">
-          <option value="">所有评分</option>
-          <option value="5">5星</option>
-          <option value="4">4星及以上</option>
-          <option value="3">3星及以上</option>
-        </select>
-      </div>
-      <div class="reviews-list">
-        <div v-for="review in filteredReviews" :key="review.id" class="review-card">
-          <div class="review-header">
-            <div class="game-info">
-              <h3>{{ review.gameTitle }}</h3>
-              <span class="genre">{{ review.genre }}</span>
-            </div>
-            <div class="overall-rating">
-              <div class="rating-score">{{ review.rating }}</div>
-              <div class="rating-stars">
-                <span v-for="star in 5" :key="star" class="star" :class="{ filled: star <= review.rating }">★</span>
-              </div>
-            </div>
-          </div>
-          <div class="review-content">
-            <h4>{{ review.subtitle }}</h4>
-            <p class="review-summary">{{ review.summary }}</p>
-            <div class="review-details">
-              <div class="pros-cons">
-                <div class="pros">
-                  <h5>✅ 优点</h5>
-                  <ul>
-                    <li v-for="pro in review.pros" :key="pro">{{ pro }}</li>
-                  </ul>
-                </div>
-                <div class="cons">
-                  <h5>❌ 缺点</h5>
-                  <ul>
-                    <li v-for="con in review.cons" :key="con">{{ con }}</li>
-                  </ul>
-                </div>
-              </div>
-              <div class="detailed-ratings">
-                <div class="rating-item">
-                  <span>画面质量:</span>
-                  <span class="rating-bar">
-                    <div class="rating-fill" :style="{ width: (review.graphics*20) + '%' }"></div>
-                  </span>
-                  <span>{{ review.graphics }}/5</span>
-                </div>
-                <div class="rating-item">
-                  <span>操作体验:</span>
-                  <span class="rating-bar">
-                    <div class="rating-fill" :style="{ width: (review.controls*20) + '%' }"></div>
-                  </span>
-                  <span>{{ review.controls }}/5</span>
-                </div>
-                <div class="rating-item">
-                  <span>游戏性:</span>
-                  <span class="rating-bar">
-                    <div class="rating-fill" :style="{ width: (review.gameplay*20) + '%' }"></div>
-                  </span>
-                  <span>{{ review.gameplay }}/5</span>
-                </div>
-                <div class="rating-item">
-                  <span>音效:</span>
-                  <span class="rating-bar">
-                    <div class="rating-fill" :style="{ width: (review.audio*20) + '%' }"></div>
-                  </span>
-                  <span>{{ review.audio }}/5</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="review-footer">
-            <span class="reviewer">评测者: {{ review.reviewer }}</span>
-            <span class="review-date">{{ review.date }}</span>
-            <button @click="readFullReview(review.id)" class="read-full-btn">阅读全文</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  `,
-  data() {
-    return {
-      selectedGenre: '',
-      selectedRating: '',
-      reviews: [
-        {
-          id: 1,
-          gameTitle: '《星际争霸：重制版》',
-          genre: '即时战略',
-          rating: 5,
-          subtitle: '经典永恒的即时战略之王',
-          summary: '星际争霸重制版完美重现了这款经典游戏的魅力，无论是从画面、音效还是游戏性方面，都达到了业界顶尖水准...',
-          pros: ['经典游戏玩法', '重制的精美画面', '出色的平衡性', '丰富的战术深度'],
-          cons: ['学习曲线陡峭', '对新手不够友好'],
-          graphics: 5,
-          controls: 4,
-          gameplay: 5,
-          audio: 5,
-          reviewer: '资深评测师',
-          date: '2024-01-08'
-        },
-        {
-          id: 2,
-          gameTitle: '《魔法世界》',
-          genre: '角色扮演',
-          rating: 4,
-          subtitle: '沉浸式魔法冒险体验',
-          summary: '魔法世界提供了一个广阔而充满魔力的开放世界，游戏深度和自由度都相当出色...',
-          pros: ['开放世界设计', '丰富的魔法系统', '出色的剧情', '精美的艺术风格'],
-          cons: ['优化有待提升', '部分任务重复性高'],
-          graphics: 4,
-          controls: 4,
-          gameplay: 4,
-          audio: 5,
-          reviewer: 'RPG爱好者',
-          date: '2024-01-05'
-        }
-      ]
-    }
-  },
-  computed: {
-    filteredReviews() {
-      let filtered = this.reviews
-      if (this.selectedGenre) {
-        filtered = filtered.filter(review => review.genre === this.selectedGenre)
-      }
-      if (this.selectedRating) {
-        filtered = filtered.filter(review => review.rating >= parseInt(this.selectedRating))
-      }
-      return filtered
-    }
-  },
-  methods: {
-    readFullReview(id) {
-      this.$router.push('/review-detail/' + id)
-    }
-  }
-}
+// 注意：NewsPage、GuidesPage和ReviewsPage已移至独立组件文件
 
 // === 预加载配置 ===
 /**
@@ -875,6 +569,19 @@ const router = createRouter({
         requiresAuth: false, 
         title: '搜索',
         preload: true,
+        priority: 'idle'
+      }
+    },
+    
+    // === 测试路由 ===
+    {
+      path: '/test',
+      name: 'test',
+      component: TestPage,
+      meta: { 
+        requiresAuth: false, 
+        title: '测试页面',
+        preload: false,
         priority: 'idle'
       }
     },
@@ -1183,7 +890,7 @@ const initializeRouterOptimization = () => {
 }
 
 // === 导出路由实例和工具函数 ===
-export { preloadRoutes, setupHoverPreload, initializeRouterOptimization }
+export { preloadRoutes, setupHoverPreload, initializeRouterOptimization, NewsPage, GuidesPage, ReviewsPage }
 export default router
 
 // === 初始化优化功能 ===

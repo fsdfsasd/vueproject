@@ -45,11 +45,14 @@ export default defineConfig({
         chunkFileNames: 'js/[name]-[hash].js',
         entryFileNames: 'js/[name]-[hash].js',
         assetFileNames: (assetInfo) => {
-          const info = assetInfo.name!.split('.')
+          if (!assetInfo.name) {
+            return 'assets/[name]-[hash]'
+          }
+          const info = assetInfo.name.split('.')
           const ext = info[info.length - 1]
-          if (/\.(css)$/.test(assetInfo.name!)) {
+          if (/\.(css)$/.test(assetInfo.name)) {
             return `css/[name]-[hash].${ext}`
-          } else if (/\.(woff|woff2|eot|ttf|otf)$/.test(assetInfo.name!)) {
+          } else if (/\.(woff|woff2|eot|ttf|otf)$/.test(assetInfo.name)) {
             return `fonts/[name]-[hash].${ext}`
           } else {
             return `assets/[name]-[hash].${ext}`
