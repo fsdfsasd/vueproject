@@ -1,16 +1,26 @@
 <template>
   <div class="ai-chat-dialog" :class="{ minimized: isMinimized }" ref="chatDialogContainer" @scroll="handleChatScroll">
-    <div class="chat-header" @click="toggleMinimize">
-      <div class="header-left">
-        <span class="ai-icon"></span>
-        <span class="ai-title">AI助手</span>
-      </div>
-      <div class="header-controls">
-          <button class="control-btn minimize-btn" @click.stop="toggleMinimize">
-            {{ isMinimized ? '●' : '▼' }}
-          </button>
-        </div>
+    <!-- 最小化状态下的可点击圆球 -->
+    <div v-if="isMinimized" class="minimized-ball" @click="toggleMinimize">
+      <span class="minimized-ball-text">AI助手</span>
     </div>
+      <div class="chat-header" @click.stop="handleChatHeaderClick">
+        <div class="header-left">
+          <span class="ai-icon"></span>
+          <span class="ai-title">AI助手</span>
+          <div class="preset-selector" v-if="!isMinimized">
+            <select v-model="currentPreset" @change.stop="onPresetChange" class="preset-dropdown">
+              <option value="default">通用助手</option>
+              <option value="gameRecommender">游戏推荐师</option>
+            </select>
+          </div>
+        </div>
+        <div class="header-controls">
+            <button class="control-btn minimize-btn" @click.stop="toggleMinimize">
+              {{ isMinimized ? '●' : '▼' }}
+            </button>
+          </div>
+      </div>
 
     <div class="chat-content" v-show="!isMinimized">
       <div class="messages-container" ref="messagesContainer">
@@ -198,12 +208,25 @@ const generateId = () => {
 
 // 状态
 const isMinimized = ref(true)
+const currentPreset = ref('default') // 当前选择的预设
 const isTyping = ref(false)
 const userInput = ref('')
 const uploadedFileName = ref('')
 const showScrollToBottom = ref(false)  // 控制滚动到底部按钮的显示
 const pendingFile = ref(null)  // 存储待发送的文件
 const pendingFileContent = ref(null)  // 存储待发送的文件内容
+
+// 预设配置
+const presetConfigs = {
+  default: {
+    systemPrompt: '你是一个友善、专业的AI助手，请用简洁明了的中文回答用户的问题。',
+    title: 'AI助手'
+  },
+  gameRecommender: {
+    systemPrompt: '你是一个专业的游戏推荐师。当你收到Steam游戏截图时，请分析用户的游戏喜好，并基于这些喜好推荐相似或其他类型的优质游戏。请提供详细的游戏推荐理由，包括游戏类型、玩法特点、适合人群等信息。',
+    title: '游戏推荐师'
+  }
+}
 
 // 截断文件名，只显示前两个字和后缀名
 const truncateFileName = (fileName) => {
@@ -324,6 +347,27 @@ const toggleMinimize = () => {
   isMinimized.value = !isMinimized.value
 }
 
+// 处理最小化状态下的点击
+const handleMinimizeClick = () => {
+  if (isMinimized.value) {
+    toggleMinimize()
+  }
+}
+
+// 处理头部点击事件
+const handleChatHeaderClick = () => {
+  if (isMinimized.value) {
+    toggleMinimize()
+  }
+}
+
+// 处理最小化状态的点击
+const handleMinimizedClick = () => {
+  if (isMinimized.value) {
+    toggleMinimize()
+  }
+}
+
 const closeChat = () => {
   console.log('关闭AI聊天对话框')
   // 可以选择隐藏组件或移除组件
@@ -420,10 +464,20 @@ const processPendingFile = async () => {
     
     // 针对图片文件，使用多模态API
     if (isImage) {
-      // 使用保存的用户输入文字，支持文字与图片一起发送
-      const stream = await aiService.sendMultimodalMessage(userInputText || '请分析这张图片', content, { 
+      // 根据当前预设调整提示词
+      let promptText = userInputText || '请分析这张图片'
+      
+      // 如果是游戏推荐师预设，添加游戏截图分析的特定提示
+      if (currentPreset.value === 'gameRecommender') {
+        promptText = userInputText 
+          ? `${userInputText}\n\n如果这是游戏截图，请分析游戏类型、风格、可能的游戏名称，并推荐类似的游戏。`
+          : '请分析这张游戏截图，识别游戏类型、风格、可能的游戏名称，并推荐类似的游戏。'
+      }
+      
+      const stream = await aiService.sendMultimodalMessage(promptText, content, { 
         stream: true, 
-        enableThinking: true 
+        enableThinking: true,
+        systemPrompt: presetConfigs[currentPreset.value].systemPrompt
       })
       
       // 使用流式处理逻辑
@@ -655,10 +709,14 @@ const sendMessage = async () => {
 // 调用AI API - 支持流式响应和思考过程
 const callAIAPI = async (message) => {
   try {
+    // 获取当前预设的系统提示词
+    const systemPrompt = presetConfigs[currentPreset.value].systemPrompt
+    
     // 调用AI服务，启用流式响应和思考过程
-    const stream = await aiService.chat(message, {
+    const stream = await aiService.chatWithHistory(message, messages.value.filter(m => m.role !== 'system'), {
       stream: true,
-      enableThinking: true
+      enableThinking: true,
+      systemPrompt: systemPrompt
     })
     
     let fullContent = ''
@@ -789,6 +847,34 @@ const formatTime = (timestamp) => {
   return timestamp.toLocaleTimeString('zh-CN', { 
     hour: '2-digit', 
     minute: '2-digit' 
+  })
+}
+
+// 预设切换处理
+const onPresetChange = () => {
+  const config = presetConfigs[currentPreset.value]
+  
+  // 更新AI助手标题
+  const titleElement = document.querySelector('.ai-title')
+  if (titleElement) {
+    titleElement.textContent = config.title
+  }
+  
+  // 清空当前消息历史，添加新的欢迎消息
+  messages.value = [
+    {
+      role: 'assistant',
+      content: currentPreset.value === 'gameRecommender' 
+        ? '您好！我是游戏推荐师，请上传您的Steam游戏截图，我将根据您的游戏喜好为您推荐更多优质游戏。'
+        : '您好！我是AI助手，有什么可以帮助您的吗？',
+      timestamp: new Date(),
+      expanded: false
+    }
+  ]
+  
+  // 滚动到底部
+  nextTick(() => {
+    scrollToBottom()
   })
 }
 
@@ -1026,6 +1112,28 @@ onUnmounted(() => {
   color: white;
   font-weight: 600;
   font-size: 16px;
+  margin-right: 10px;
+}
+
+/* 预设选择器样式 */
+.preset-selector {
+  margin-left: 10px;
+}
+
+.preset-dropdown {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+  padding: 2px 6px;
+  outline: none;
+  cursor: pointer;
+}
+
+.preset-dropdown option {
+  background: #333;
+  color: white;
 }
 
 .header-controls {
@@ -1702,8 +1810,49 @@ onUnmounted(() => {
   transform: translateY(1px);
 }
 
+/* 最小化状态的点击覆盖层 */
+.minimized-click-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 100;
+  cursor: pointer;
+}
+
+/* 最小化状态的圆球样式 */
+.minimized-ball {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  cursor: pointer;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 最小化圆球文字样式 */
+.minimized-ball-text {
+  color: white;
+  font-size: 11px;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.2;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+}
+
 /* 最小化样式 */
 .ai-chat-dialog.minimized {
+  position: fixed; /* 固定定位在页面上 */
+  bottom: 20px; /* 距离底部20px */
+  left: 20px; /* 距离左侧20px */
   height: 60px;
   width: 60px;
   border-radius: 50%;
@@ -1712,6 +1861,12 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  cursor: pointer;
+}
+
+/* 最小化状态下隐藏其他元素 */
+.ai-chat-dialog.minimized > :not(.minimized-ball) {
+  display: none !important;
 }
 
 .ai-chat-dialog.minimized .chat-content {
@@ -1852,20 +2007,6 @@ onUnmounted(() => {
 .input-container {
   animation: slideUp 0.05s cubic-bezier(0.25, 0.46, 0.45, 0.94);
   transition: all 0.05s ease;
-}
-
-/* 最小化状态平滑过渡 */
-.ai-chat-dialog.minimized {
-  height: 60px;
-  width: 60px;
-  border-radius: 50%;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  transform: scale(0.8);
-  transition: all 0.05s cubic-bezier(0.25, 0.46, 0.45, 0.94);
 }
 
 .ai-chat-dialog:not(.minimized) {

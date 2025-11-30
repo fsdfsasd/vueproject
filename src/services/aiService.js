@@ -162,10 +162,13 @@ class AIService {
 
   // 连续对话
   async chatWithHistory(userMessage, history = [], options = {}) {
+    // 使用自定义系统提示词或默认提示词
+    const systemPrompt = options.systemPrompt || '你是一个友善、专业的AI助手，请用简洁明了的中文回答用户的问题。记住之前的对话内容，保持连贯性。'
+    
     const messages = [
       {
         role: 'system',
-        content: '你是一个友善、专业的AI助手，请用简洁明了的中文回答用户的问题。记住之前的对话内容，保持连贯性。'
+        content: systemPrompt
       },
       ...history,
       {
@@ -179,10 +182,13 @@ class AIService {
 
   // 发送多模态消息（文本+图像）
   async sendMultimodalMessage(text, imageUrl, options = {}) {
+    // 使用自定义系统提示词或默认提示词
+    const systemPrompt = options.systemPrompt || '你是一个专业的AI助手，能够分析图片内容并回答相关问题。请用简洁明了的中文回答用户的问题。'
+    
     const messages = [
       {
         role: 'system',
-        content: '你是一个友善、专业的AI助手，请用简洁明了的中文回答用户的问题。'
+        content: systemPrompt
       },
       {
         role: 'user',
