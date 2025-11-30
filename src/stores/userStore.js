@@ -196,11 +196,27 @@ export const useUserStore = defineStore('user', () => {
     }
   }
   
+  // 设置登录后重定向路径
+  const redirectAfterLogin = ref('')
+  
+  const setRedirectAfterLogin = (path) => {
+    redirectAfterLogin.value = path
+  }
+  
+  const getRedirectAfterLogin = () => {
+    return redirectAfterLogin.value
+  }
+  
+  const clearRedirectAfterLogin = () => {
+    redirectAfterLogin.value = ''
+  }
+  
   return {
     // 状态
     user,
     token,
     isLoggedIn,
+    redirectAfterLogin,
     
     // 方法
     login,
@@ -216,6 +232,9 @@ export const useUserStore = defineStore('user', () => {
     addGameRating,
     getGameRating,
     hasRatedGame,
-    addExperience
+    addExperience,
+    setRedirectAfterLogin,
+    getRedirectAfterLogin,
+    clearRedirectAfterLogin
   }
 })

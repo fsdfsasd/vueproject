@@ -33,32 +33,32 @@
     <!-- 游戏基本信息 -->
     <div class="game-header-section">
       <div class="game-cover-container">
-        <img :src="gameData.coverImage" :alt="gameData.name" class="game-cover">
+        <img :src="gameData.image || gameData.coverImage" :alt="gameData.title || gameData.name" class="game-cover">
         <div class="game-platforms">
           <span v-for="platform in gameData.platforms" :key="platform" class="platform-badge">{{ platform }}</span>
         </div>
       </div>
       
       <div class="game-info">
-        <h1 class="game-title">{{ gameData.name }}</h1>
+        <h1 class="game-title">{{ gameData.title || gameData.name }}</h1>
         
         <div class="game-meta">
           <div class="game-rating">
-            <span class="rating-score">{{ gameData.overallRating }}</span>
+            <span class="rating-score">{{ gameData.rating || gameData.overallRating }}</span>
             <div class="rating-stars">
               <span 
                 v-for="star in 5" 
                 :key="star"
                 class="star"
-                :class="{ filled: star <= Math.floor(gameData.overallRating) }"
+                :class="{ filled: star <= Math.floor(gameData.rating || gameData.overallRating) }"
               >
-                {{ star <= Math.floor(gameData.overallRating) ? '★' : '☆' }}
+                {{ star <= Math.floor(gameData.rating || gameData.overallRating) ? '★' : '☆' }}
               </span>
             </div>
-            <span class="rating-count">({{ gameData.reviewCount }} 条评论)</span>
+            <span class="rating-count">({{ gameData.reviewCount || 0 }} 条评论)</span>
           </div>
           
-          <div class="user-rating" v-if="userStore.isLoggedIn">
+          <div class="user-rating" v-if="userStore && userStore.isLoggedIn">
             <div class="user-rating-label">你的评分:</div>
             <div class="user-rating-stars">
               <span 
@@ -74,9 +74,9 @@
           </div>
           
           <div class="game-price">
-            <span v-if="gameData.hasDiscount" class="original-price">{{ gameData.originalPrice }}</span>
+            <span v-if="gameData.isDiscounted || gameData.hasDiscount" class="original-price">{{ gameData.discountPrice || gameData.originalPrice }}</span>
             <span class="current-price">{{ gameData.price }}</span>
-            <span v-if="gameData.hasDiscount" class="discount-badge">{{ gameData.discountPercentage }}% OFF</span>
+            <span v-if="gameData.isDiscounted || gameData.hasDiscount" class="discount-badge">{{ calculateDiscountPercentage(gameData) }}% OFF</span>
           </div>
         </div>
         
@@ -130,25 +130,25 @@
         <div class="system-requirements">
           <h3>系统需求</h3>
           
-          <div class="requirements-section">
+          <div class="requirements-section" v-if="gameData.systemRequirements && gameData.systemRequirements.minimum">
             <h4>最低配置</h4>
             <ul>
-              <li><strong>操作系统:</strong> {{ gameData.systemRequirements.minimum.os }}</li>
-              <li><strong>处理器:</strong> {{ gameData.systemRequirements.minimum.processor }}</li>
-              <li><strong>内存:</strong> {{ gameData.systemRequirements.minimum.memory }}</li>
-              <li><strong>显卡:</strong> {{ gameData.systemRequirements.minimum.graphics }}</li>
-              <li><strong>存储空间:</strong> {{ gameData.systemRequirements.minimum.storage }}</li>
+              <li><strong>操作系统:</strong> {{ gameData.systemRequirements.minimum.os || '未知' }}</li>
+              <li><strong>处理器:</strong> {{ gameData.systemRequirements.minimum.processor || '未知' }}</li>
+              <li><strong>内存:</strong> {{ gameData.systemRequirements.minimum.memory || '未知' }}</li>
+              <li><strong>显卡:</strong> {{ gameData.systemRequirements.minimum.graphics || '未知' }}</li>
+              <li><strong>存储空间:</strong> {{ gameData.systemRequirements.minimum.storage || '未知' }}</li>
             </ul>
           </div>
           
-          <div class="requirements-section">
+          <div class="requirements-section" v-if="gameData.systemRequirements && gameData.systemRequirements.recommended">
             <h4>推荐配置</h4>
             <ul>
-              <li><strong>操作系统:</strong> {{ gameData.systemRequirements.recommended.os }}</li>
-              <li><strong>处理器:</strong> {{ gameData.systemRequirements.recommended.processor }}</li>
-              <li><strong>内存:</strong> {{ gameData.systemRequirements.recommended.memory }}</li>
-              <li><strong>显卡:</strong> {{ gameData.systemRequirements.recommended.graphics }}</li>
-              <li><strong>存储空间:</strong> {{ gameData.systemRequirements.recommended.storage }}</li>
+              <li><strong>操作系统:</strong> {{ gameData.systemRequirements.recommended.os || '未知' }}</li>
+              <li><strong>处理器:</strong> {{ gameData.systemRequirements.recommended.processor || '未知' }}</li>
+              <li><strong>内存:</strong> {{ gameData.systemRequirements.recommended.memory || '未知' }}</li>
+              <li><strong>显卡:</strong> {{ gameData.systemRequirements.recommended.graphics || '未知' }}</li>
+              <li><strong>存储空间:</strong> {{ gameData.systemRequirements.recommended.storage || '未知' }}</li>
             </ul>
           </div>
         </div>
@@ -162,7 +162,7 @@
             v-for="(screenshot, index) in gameData.screenshots" 
             :key="index"
             :src="screenshot" 
-            :alt="`${gameData.name} 截图 ${index + 1}`"
+            :alt="`${gameData.title || gameData.name} 截图 ${index + 1}`"
             class="screenshot-item"
           >
         </div>
@@ -172,7 +172,7 @@
       <div v-else-if="activeTab === 'reviews'" class="reviews-section">
         <GameReviews 
           :gameId="gameData.id" 
-          :gameName="gameData.name"
+          :gameName="gameData.title || gameData.name"
         />
       </div>
       
@@ -194,7 +194,7 @@
 
 <script>
 import { ref, onMounted, watch, computed, inject } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useGameStore } from '@/stores/gameStore'
 import { useUserStore } from '@/stores/userStore'
 import GameReviews from '../components/GameReviews.vue'
@@ -208,6 +208,7 @@ export default {
   },
   setup() {
     const route = useRoute()
+    const router = useRouter()
     const gameStore = useGameStore()
     const userStore = useUserStore()
     const activeTab = ref('description')
@@ -263,18 +264,18 @@ export default {
         const gameId = route.params.id
         
         // 从gameStore获取游戏数据
-        const game = await gameStore.fetchGameById(gameId)
+        const result = await gameStore.fetchGameById(gameId)
         
-        if (game) {
-          gameData.value = game
+        if (result && result.success && result.data) {
+          gameData.value = result.data
           
           // 加载用户评分
-          if (userStore.isLoggedIn) {
+          if (userStore && userStore.isLoggedIn) {
             userRating.value = userStore.getGameRating(gameId)
           }
         } else {
           // 如果找不到游戏，显示错误信息
-          console.error('游戏未找到:', gameId)
+          console.error('游戏未找到:', gameId, result?.error || '未知错误')
           // 可以在这里添加错误处理，比如重定向到404页面
         }
       } catch (error) {
@@ -282,6 +283,16 @@ export default {
       } finally {
         isLoading.value = false
       }
+    }
+    
+    // 计算折扣百分比
+    const calculateDiscountPercentage = (game) => {
+      if (game.isDiscounted && game.discountPrice && game.price) {
+        return Math.round((1 - game.discountPrice / game.price) * 100)
+      } else if (game.hasDiscount && game.originalPrice && game.price) {
+        return Math.round((1 - game.price / game.originalPrice) * 100)
+      }
+      return 0
     }
     
     // 获取通知方法
@@ -292,9 +303,11 @@ export default {
     
     // 评分游戏
     const rateGame = (rating) => {
-      if (!userStore.isLoggedIn) {
+      if (!userStore || !userStore.isLoggedIn) {
         // 如果用户未登录，重定向到登录页面
-        userStore.setRedirectAfterLogin(route.fullPath)
+        if (userStore) {
+          userStore.setRedirectAfterLogin(route.fullPath)
+        }
         router.push('/auth')
         return
       }
@@ -309,9 +322,11 @@ export default {
     
     // 处理购买游戏
     const handleBuyGame = () => {
-      if (!userStore.isLoggedIn) {
+      if (!userStore || !userStore.isLoggedIn) {
         // 如果用户未登录，重定向到登录页面
-        userStore.setRedirectAfterLogin(route.fullPath)
+        if (userStore) {
+          userStore.setRedirectAfterLogin(route.fullPath)
+        }
         router.push('/auth')
         return
       }
@@ -323,9 +338,11 @@ export default {
     
     // 处理添加到愿望单
     const handleAddToWishlist = () => {
-      if (!userStore.isLoggedIn) {
+      if (!userStore || !userStore.isLoggedIn) {
         // 如果用户未登录，重定向到登录页面
-        userStore.setRedirectAfterLogin(route.fullPath)
+        if (userStore) {
+          userStore.setRedirectAfterLogin(route.fullPath)
+        }
         router.push('/auth')
         return
       }
@@ -337,13 +354,15 @@ export default {
     
     // 切换收藏状态
     const isFavorited = computed(() => {
-      return userStore.isGameFavorited(gameData.value.id)
+      return userStore ? userStore.isGameFavorited(gameData.value.id) : false
     })
     
     const toggleFavorite = () => {
-      if (!userStore.isLoggedIn) {
+      if (!userStore || !userStore.isLoggedIn) {
         // 如果用户未登录，重定向到登录页面
-        userStore.setRedirectAfterLogin(route.fullPath)
+        if (userStore) {
+          userStore.setRedirectAfterLogin(route.fullPath)
+        }
         router.push('/auth')
         return
       }
@@ -362,7 +381,7 @@ export default {
       // 实现分享功能
       if (navigator.share) {
         navigator.share({
-          title: gameData.value.name,
+          title: gameData.value.title || gameData.value.name,
           text: gameData.value.description,
           url: window.location.href
         }).catch(err => console.log('分享失败:', err))
@@ -395,7 +414,8 @@ export default {
       handleAddToWishlist,
       toggleFavorite,
       handleShareGame,
-      rateGame
+      rateGame,
+      calculateDiscountPercentage
     }
   }
 }
