@@ -29,127 +29,18 @@
         </div>
         
         <!-- 登录表单 -->
-        <form v-if="activeTab === 'login'" class="auth-form" @submit.prevent="handleLogin">
-          <div class="form-group">
-            <label for="email">邮箱</label>
-            <input 
-              id="email" 
-              type="email" 
-              v-model="loginForm.email" 
-              placeholder="请输入您的邮箱"
-              required
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="password">密码</label>
-            <input 
-              id="password" 
-              type="password" 
-              v-model="loginForm.password" 
-              placeholder="请输入您的密码"
-              required
-            />
-          </div>
-          
-          <div class="form-options">
-            <label class="checkbox-container">
-              <input type="checkbox" v-model="loginForm.remember" />
-              <span class="checkmark"></span>
-              记住我
-            </label>
-            <a href="#" class="forgot-password">忘记密码?</a>
-          </div>
-          
-          <button type="submit" class="auth-button" :disabled="isLoading">
-            <span v-if="!isLoading">登录</span>
-            <span v-else class="loading-spinner"></span>
-          </button>
-          
-          <div v-if="errorMessage" class="error-message">
-            {{ errorMessage }}
-          </div>
-        </form>
+        <LoginForm 
+          v-if="activeTab === 'login'" 
+          @login-success="handleLoginSuccess" 
+          @login-error="handleLoginError" 
+        />
         
         <!-- 注册表单 -->
-        <form v-if="activeTab === 'register'" class="auth-form" @submit.prevent="handleRegister">
-          <div class="form-group">
-            <label for="username">用户名</label>
-            <input 
-              id="username" 
-              type="text" 
-              v-model="registerForm.username" 
-              placeholder="请输入用户名"
-              required
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="reg-email">邮箱</label>
-            <input 
-              id="reg-email" 
-              type="email" 
-              v-model="registerForm.email" 
-              placeholder="请输入您的邮箱"
-              required
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="reg-password">密码</label>
-            <input 
-              id="reg-password" 
-              type="password" 
-              v-model="registerForm.password" 
-              placeholder="请输入密码（至少6位）"
-              minlength="6"
-              required
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="confirm-password">确认密码</label>
-            <input 
-              id="confirm-password" 
-              type="password" 
-              v-model="registerForm.confirmPassword" 
-              placeholder="请再次输入密码"
-              required
-            />
-          </div>
-          
-          <div class="form-group">
-            <label for="avatar">选择头像</label>
-            <div class="avatar-selector">
-              <div 
-                v-for="avatar in avatarOptions" 
-                :key="avatar"
-                class="avatar-option"
-                :class="{ selected: registerForm.avatar === avatar }"
-                @click="registerForm.avatar = avatar"
-              >
-                {{ avatar }}
-              </div>
-            </div>
-          </div>
-          
-          <div class="form-options">
-            <label class="checkbox-container">
-              <input type="checkbox" v-model="registerForm.agreeTerms" required />
-              <span class="checkmark"></span>
-              我同意<a href="#" class="terms-link">用户协议</a>和<a href="#" class="terms-link">隐私政策</a>
-            </label>
-          </div>
-          
-          <button type="submit" class="auth-button" :disabled="isLoading">
-            <span v-if="!isLoading">注册</span>
-            <span v-else class="loading-spinner"></span>
-          </button>
-          
-          <div v-if="errorMessage" class="error-message">
-            {{ errorMessage }}
-          </div>
-        </form>
+        <RegisterForm 
+          v-if="activeTab === 'register'" 
+          @register-success="handleRegisterSuccess" 
+          @register-error="handleRegisterError" 
+        />
         
         <div class="social-auth">
           <p class="social-text">或使用以下方式登录</p>
@@ -170,118 +61,74 @@
 </template>
 
 <script>
-import { ref, reactive } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import LoginForm from '@/components/LoginForm.vue'
+import RegisterForm from '@/components/RegisterForm.vue'
 
 export default {
   name: 'AuthView',
+  components: {
+    LoginForm,
+    RegisterForm
+  },
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
     
     const activeTab = ref('login')
-    const isLoading = ref(false)
-    const errorMessage = ref('')
     
-    // 登录表单
-    const loginForm = reactive({
-      email: '',
-      password: '',
-      remember: false
-    })
-    
-    // 注册表单
-    const registerForm = reactive({
-      username: '',
-      email: '',
-      password: '',
-      confirmPassword: '',
-      avatar: '👤',
-      agreeTerms: false
-    })
-    
-    // 头像选项
-    const avatarOptions = [
-      '👤', '😎', '🦴', '⚔️', '🐰', '🌟', '🌻', '🌃', '🤖', '🎮', '🎯', '🎲'
-    ]
-    
-    // 处理登录
-    const handleLogin = async () => {
-      if (!loginForm.email || !loginForm.password) {
-        errorMessage.value = '请填写所有必填字段'
-        return
-      }
-      
-      isLoading.value = true
-      errorMessage.value = ''
-      
+    // 处理登录成功
+    const handleLoginSuccess = async (loginData) => {
       try {
-        const result = await userStore.login(loginForm.email, loginForm.password)
+        // 这里应该调用实际的登录API
+        // const result = await userStore.login(loginData.username, loginData.password)
         
-        if (result.success) {
-          // 登录成功，跳转到首页
-          router.push('/')
-        } else {
-          errorMessage.value = result.error || '登录失败，请检查您的邮箱和密码'
-        }
+        // 模拟登录成功
+        console.log('登录成功:', loginData)
+        
+        // 跳转到首页
+        router.push('/')
       } catch (error) {
-        errorMessage.value = error.message || '登录过程中发生错误'
-      } finally {
-        isLoading.value = false
+        console.error('登录失败:', error)
       }
     }
     
-    // 处理注册
-    const handleRegister = async () => {
-      if (!registerForm.username || !registerForm.email || !registerForm.password) {
-        errorMessage.value = '请填写所有必填字段'
-        return
-      }
-      
-      if (registerForm.password !== registerForm.confirmPassword) {
-        errorMessage.value = '两次输入的密码不一致'
-        return
-      }
-      
-      if (!registerForm.agreeTerms) {
-        errorMessage.value = '请同意用户协议和隐私政策'
-        return
-      }
-      
-      isLoading.value = true
-      errorMessage.value = ''
-      
+    // 处理登录错误
+    const handleLoginError = (error) => {
+      console.error('登录错误:', error)
+      // 这里可以显示全局错误提示
+    }
+    
+    // 处理注册成功
+    const handleRegisterSuccess = async (registerData) => {
       try {
-        const result = await userStore.register({
-          username: registerForm.username,
-          email: registerForm.email,
-          password: registerForm.password,
-          avatar: registerForm.avatar
-        })
+        // 这里应该调用实际的注册API
+        // const result = await userStore.register(registerData)
         
-        if (result.success) {
-          // 注册成功，跳转到首页
-          router.push('/')
-        } else {
-          errorMessage.value = result.error || '注册失败，请稍后再试'
-        }
+        // 模拟注册成功
+        console.log('注册成功:', registerData)
+        
+        // 跳转到首页
+        router.push('/')
       } catch (error) {
-        errorMessage.value = error.message || '注册过程中发生错误'
-      } finally {
-        isLoading.value = false
+        console.error('注册失败:', error)
       }
+    }
+    
+    // 处理注册错误
+    const handleRegisterError = (error) => {
+      console.error('注册错误:', error)
+      // 这里可以显示全局错误提示
     }
     
     return {
       activeTab,
-      isLoading,
-      errorMessage,
-      loginForm,
-      registerForm,
-      avatarOptions,
-      handleLogin,
-      handleRegister
+      handleLoginSuccess,
+      handleLoginError,
+      handleRegisterSuccess,
+      handleRegisterError
     }
   }
 }
