@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { useUserStore } from '@/stores/userStore'
 
 // === 懒加载配置函数 ===
 /**
@@ -468,6 +469,14 @@ const router = createRouter({
     
     // === 用户相关路由 ===
     {
+      path: '/login',
+      redirect: '/auth'
+    },
+    {
+      path: '/register',
+      redirect: '/auth'
+    },
+    {
       path: '/profile',
       name: 'profile',
       component: ProfilePage,
@@ -736,13 +745,24 @@ router.beforeEach(async (to, from, next) => {
     // 记录路由跳转性能
     to.__navigationStart = performance.now()
     
-    // 获取认证状态
-    const isAuthenticated = localStorage.getItem('isAuthenticated') === 'true'
+    // 获取认证状态 - 使用userStore进行统一管理
+    const userStore = useUserStore()
+    
+    // 初始化用户状态（如果尚未初始化）
+    if (!userStore.isLoggedIn && localStorage.getItem('token')) {
+      await userStore.initializeUser()
+    }
+    
+    // 检查认证状态有效性
+    const isAuthenticated = userStore.isLoggedIn
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
     
     // === 认证检查 ===
     if (requiresAuth && !isAuthenticated) {
       // 需要认证但未认证，重定向到登录页
+      // 保存重定向路径到userStore
+      userStore.setRedirectAfterLogin(to.fullPath)
+      
       next({
         path: '/auth',
         query: { 
@@ -750,6 +770,14 @@ router.beforeEach(async (to, from, next) => {
           reason: 'auth_required'
         }
       })
+      return
+    }
+    
+    // === 特殊路由处理 ===
+    // 如果用户已登录且访问认证页面，重定向到首页或指定页面
+    if (isAuthenticated && to.path === '/auth') {
+      const redirectPath = to.query.redirect || '/'
+      next(redirectPath)
       return
     }
     

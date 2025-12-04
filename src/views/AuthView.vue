@@ -61,8 +61,8 @@
 </template>
 
 <script>
-import { ref } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import LoginForm from '@/components/LoginForm.vue'
 import RegisterForm from '@/components/RegisterForm.vue'
@@ -76,8 +76,10 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
+    const route = useRoute()
     
-    const activeTab = ref('login')
+    // 根据路由决定默认显示的选项卡
+    const activeTab = ref(route.path === '/register' ? 'register' : 'login')
     
     // 处理登录成功
     const handleLoginSuccess = async (loginData) => {

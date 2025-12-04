@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册功能测试</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      background-color: #1a1a2e;
+      color: #eee;
+      margin: 0;
+      padding: 20px;
+    }
+    .container {
+      max-width: 800px;
+      margin: 0 auto;
+      background-color: #16213e;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+    }
+    h1 {
+      color: #8b5cf6;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    .test-section {
+      margin-bottom: 30px;
+      padding: 20px;
+      background-color: #0f3460;
+      border-radius: 8px;
+    }
+    .test-section h2 {
+      color: #e94560;
+      margin-top: 0;
+    }
+    .test-form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    input {
+      padding: 10px;
+      border: 1px solid #333;
+      border-radius: 4px;
+      background-color: #1a1a2e;
+      color: #eee;
+    }
+    button {
+      padding: 10px 15px;
+      background-color: #8b5cf6;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.3s;
+    }
+    button:hover {
+      background-color: #7c3aed;
+    }
+    .result {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 4px;
+      white-space: pre-wrap;
+    }
+    .success {
+      background-color: rgba(52, 211, 153, 0.2);
+      border: 1px solid #34d399;
+      color: #34d399;
+    }
+    .error {
+      background-color: rgba(248, 113, 113, 0.2);
+      border: 1px solid #f87171;
+      color: #f87171;
+    }
+    iframe {
+      width: 100%;
+      height: 600px;
+      border: none;
+      border-radius: 8px;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>注册功能测试</h1>
+    
+    <div class="test-section">
+      <h2>1. 直接API测试</h2>
+      <div class="test-form">
+        <div class="form-group">
+          <label for="username">用户名</label>
+          <input type="text" id="username" value="testuser123">
+        </div>
+        <div class="form-group">
+          <label for="phone">手机号</label>
+          <input type="text" id="phone" value="13800138000">
+        </div>
+        <div class="form-group">
+          <label for="email">邮箱</label>
+          <input type="email" id="email" value="test@example.com">
+        </div>
+        <div class="form-group">
+          <label for="password">密码</label>
+          <input type="password" id="password" value="Password123!">
+        </div>
+        <button onclick="testRegisterAPI()">测试注册API</button>
+      </div>
+      <div id="apiResult" class="result" style="display: none;"></div>
+    </div>
+    
+    <div class="test-section">
+      <h2>2. 注册页面测试</h2>
+      <p>请在下面的iframe中测试注册功能：</p>
+      <iframe src="http://localhost:5174/register" title="注册页面"></iframe>
+    </div>
+    
+    <div class="test-section">
+      <h2>3. 查看本地数据库</h2>
+      <button onclick="showUsers()">查看已注册用户</button>
+      <div id="usersResult" class="result" style="display: none;"></div>
+    </div>
+  </div>
+
+  <script type="module">
+    // 导入本地数据库
+    import { initDatabase, getAllUsers, createUser } from './src/utils/localDatabase.js';
+    
+    // 初始化数据库
+    initDatabase();
+    
+    // 将函数暴露到全局作用域
+    window.testRegisterAPI = async function() {
+      const username = document.getElementById('username').value;
+      const phone = document.getElementById('phone').value;
+      const email = document.getElementById('email').value;
+      const password = document.getElementById('password').value;
+      
+      const userData = {
+        username,
+        phone,
+        email,
+        password,
+        avatar: '👤'
+      };
+      
+      const resultDiv = document.getElementById('apiResult');
+      resultDiv.style.display = 'block';
+      resultDiv.className = 'result';
+      resultDiv.textContent = '正在处理注册请求...';
+      
+      try {
+        const result = createUser(userData);
+        
+        if (result.success) {
+          resultDiv.className = 'result success';
+          resultDiv.textContent = `注册成功！\n\n用户信息：\n${JSON.stringify(result.data.user, null, 2)}`;
+        } else {
+          resultDiv.className = 'result error';
+          resultDiv.textContent = `注册失败：${result.message}`;
+        }
+      } catch (error) {
+        resultDiv.className = 'result error';
+        resultDiv.textContent = `注册过程中发生错误：${error.message}`;
+      }
+    };
+    
+    window.showUsers = function() {
+      const resultDiv = document.getElementById('usersResult');
+      resultDiv.style.display = 'block';
+      resultDiv.className = 'result';
+      
+      try {
+        const users = getAllUsers();
+        
+        if (users.length === 0) {
+          resultDiv.textContent = '暂无注册用户';
+        } else {
+          resultDiv.textContent = `已注册用户 (${users.length}个)：\n\n${JSON.stringify(users, null, 2)}`;
+        }
+      } catch (error) {
+        resultDiv.className = 'result error';
+        resultDiv.textContent = `获取用户列表失败：${error.message}`;
+      }
+    };
+  </script>
+</body>
+</html>

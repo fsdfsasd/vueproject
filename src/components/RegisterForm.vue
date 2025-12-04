@@ -252,10 +252,9 @@ export default {
     }
     
     // 表单提交
-    const onSubmit = async (values, { setSubmitting }) => {
+    const onSubmit = async (values) => {
       if (!captchaValid.value) {
         errorMessage.value = '请输入正确的验证码'
-        setSubmitting(false)
         return
       }
       
@@ -288,15 +287,12 @@ export default {
             captchaRef.value.refreshCaptcha()
           }
         }
-        
-        setSubmitting(false)
       } catch (error) {
         errorMessage.value = error.message || '注册失败，请稍后再试'
         // 刷新验证码
         if (captchaRef.value) {
           captchaRef.value.refreshCaptcha()
         }
-        setSubmitting(false)
       }
     }
     

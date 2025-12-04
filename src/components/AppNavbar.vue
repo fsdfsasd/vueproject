@@ -99,7 +99,7 @@
         </div>
         
         <!-- 登录按钮 -->
-        <router-link v-else to="/auth" class="login-button">
+        <router-link v-else to="/login" class="login-button">
           <span class="login-icon">🔑</span>
           <span>登录</span>
         </router-link>
@@ -145,7 +145,7 @@
         <span>个人中心</span>
       </router-link>
       
-      <router-link v-else to="/auth" class="mobile-nav-link" @click="closeMobileMenu">
+      <router-link v-else to="/login" class="mobile-nav-link" @click="closeMobileMenu">
         <span class="nav-icon">🔑</span>
         <span>登录</span>
       </router-link>
