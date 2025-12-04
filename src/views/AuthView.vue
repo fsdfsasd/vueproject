@@ -82,16 +82,17 @@ export default {
     // 处理登录成功
     const handleLoginSuccess = async (loginData) => {
       try {
-        // 这里应该调用实际的登录API
-        // const result = await userStore.login(loginData.username, loginData.password)
-        
-        // 模拟登录成功
+        // 登录已经在LoginForm中处理，这里只需要跳转
         console.log('登录成功:', loginData)
         
-        // 跳转到首页
-        router.push('/')
+        // 检查是否有重定向路径
+        const redirectPath = userStore.getRedirectAfterLogin()
+        userStore.clearRedirectAfterLogin()
+        
+        // 跳转到重定向路径或首页
+        router.push(redirectPath || '/')
       } catch (error) {
-        console.error('登录失败:', error)
+        console.error('登录跳转失败:', error)
       }
     }
     
@@ -104,16 +105,17 @@ export default {
     // 处理注册成功
     const handleRegisterSuccess = async (registerData) => {
       try {
-        // 这里应该调用实际的注册API
-        // const result = await userStore.register(registerData)
-        
-        // 模拟注册成功
+        // 注册已经在RegisterForm中处理，这里只需要跳转
         console.log('注册成功:', registerData)
         
-        // 跳转到首页
-        router.push('/')
+        // 检查是否有重定向路径
+        const redirectPath = userStore.getRedirectAfterLogin()
+        userStore.clearRedirectAfterLogin()
+        
+        // 跳转到重定向路径或首页
+        router.push(redirectPath || '/')
       } catch (error) {
-        console.error('注册失败:', error)
+        console.error('注册跳转失败:', error)
       }
     }
     

@@ -135,22 +135,30 @@ export default {
       errorMessage.value = ''
       
       try {
-        // 这里应该调用登录API
-        // const result = await loginAPI({
-        //   username: values.username,
-        //   password: values.password,
-        //   remember: values.remember
-        // })
+        // 调用用户存储的登录方法
+        const { useUserStore } = await import('@/stores/userStore')
+        const userStore = useUserStore()
         
-        // 模拟登录成功
-        setTimeout(() => {
+        const result = await userStore.login({
+          username: values.username,
+          password: values.password,
+          remember: values.remember
+        })
+        
+        if (result.success) {
           emit('login-success', {
             username: values.username,
             remember: values.remember
           })
-          setSubmitting(false)
-        }, 1000)
+        } else {
+          errorMessage.value = result.message || '登录失败，请稍后再试'
+          // 刷新验证码
+          if (captchaRef.value) {
+            captchaRef.value.refreshCaptcha()
+          }
+        }
         
+        setSubmitting(false)
       } catch (error) {
         errorMessage.value = error.message || '登录失败，请稍后再试'
         // 刷新验证码

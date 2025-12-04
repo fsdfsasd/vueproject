@@ -262,26 +262,34 @@ export default {
       errorMessage.value = ''
       
       try {
-        // 这里应该调用注册API
-        // const result = await registerAPI({
-        //   username: values.username,
-        //   phone: values.phone,
-        //   email: values.email,
-        //   password: values.password,
-        //   avatar: selectedAvatar.value
-        // })
+        // 调用用户存储的注册方法
+        const { useUserStore } = await import('@/stores/userStore')
+        const userStore = useUserStore()
         
-        // 模拟注册成功
-        setTimeout(() => {
+        const result = await userStore.register({
+          username: values.username,
+          phone: values.phone,
+          email: values.email,
+          password: values.password,
+          avatar: selectedAvatar.value
+        })
+        
+        if (result.success) {
           emit('register-success', {
             username: values.username,
             phone: values.phone,
             email: values.email,
             avatar: selectedAvatar.value
           })
-          setSubmitting(false)
-        }, 1000)
+        } else {
+          errorMessage.value = result.message || '注册失败，请稍后再试'
+          // 刷新验证码
+          if (captchaRef.value) {
+            captchaRef.value.refreshCaptcha()
+          }
+        }
         
+        setSubmitting(false)
       } catch (error) {
         errorMessage.value = error.message || '注册失败，请稍后再试'
         // 刷新验证码
