@@ -102,11 +102,10 @@ export default {
   max-width: 1200px;
   margin: 0 auto;
   padding: var(--space-8);
-  background-color: var(--color-bg-tertiary);
+  background-color: white;
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(var(--blur-sm));
+  border: 1px solid rgba(0, 0, 0, 0.1);
   animation: fadeIn 0.6s ease-out;
 }
 
