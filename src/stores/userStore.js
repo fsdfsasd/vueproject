@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authAPI } from '@/utils/apiService'
+import { PERMISSION_LEVELS } from '@/utils/permission.js'
 
 export const useUserStore = defineStore('user', () => {
   // 状态
@@ -13,24 +14,39 @@ export const useUserStore = defineStore('user', () => {
   
   // 初始化用户状态（从本地存储恢复）
   const initializeUser = () => {
-    const savedToken = localStorage.getItem('token')
-    const savedUser = localStorage.getItem('user')
+    const storedToken = localStorage.getItem('token')
+    const storedUser = localStorage.getItem('user')
     
-    if (savedToken && savedUser) {
-      try {
-        token.value = savedToken
-        user.value = JSON.parse(savedUser)
-        
+    if (storedToken) {
+      token.value = storedToken
+      
+      // 如果有token但没有用户信息，尝试从localStorage获取
+      if (!storedUser) {
+        // 尝试从本地数据库获取用户信息
+        const tokenParts = storedToken.split('_')
+        if (tokenParts.length >= 3) {
+          const userId = tokenParts[2]
+          // 这里可以添加从本地数据库获取用户信息的逻辑
+          console.log('从token解析用户ID:', userId)
+        }
         // 设置全局登录状态
         localStorage.setItem('isAuthenticated', 'true')
-        
-        // 验证token有效性（在实际应用中，这里应该调用API验证）
-        // 这里简化处理，假设token有效
         return true
-      } catch (error) {
-        console.error('恢复用户状态失败:', error)
-        logout()
-        return false
+      } else {
+        try {
+          user.value = JSON.parse(storedUser)
+          
+          // 设置全局登录状态
+          localStorage.setItem('isAuthenticated', 'true')
+          
+          // 验证token有效性（在实际应用中，这里应该调用API验证）
+          // 这里简化处理，假设token有效
+          return true
+        } catch (error) {
+          console.error('恢复用户状态失败:', error)
+          logout()
+          return false
+        }
       }
     } else {
       // 确保没有设置登录状态
@@ -56,39 +72,27 @@ export const useUserStore = defineStore('user', () => {
         // 设置全局登录状态
         localStorage.setItem('isAuthenticated', 'true')
         
-        return { success: true }
+        return { success: true, data: response.data }
       } else {
         return { success: false, message: response.message || '登录失败' }
       }
     } catch (error) {
       console.error('登录错误:', error)
       
-      // 如果是模拟环境，使用模拟数据
-      if (import.meta.env.DEV && error.message.includes('fetch')) {
-        // 模拟API响应
-        const mockResponse = {
-          success: true,
-          data: {
-            token: 'mock-jwt-token-' + Date.now(),
-            user: {
-              id: 'user-' + Date.now(),
-              username: credentials.username,
-              avatar: '👤',
-              email: credentials.email || `${credentials.username}@example.com`,
-              registrationDate: new Date().toISOString(),
-              level: 1,
-              experience: 0,
-              badges: [],
-              favorites: [],
-              posts: [],
-              reviews: []
-            }
-          }
-        }
+      // 如果是模拟环境或网络错误，尝试使用本地数据库
+      if (import.meta.env.DEV || error.message.includes('fetch')) {
+        // 导入本地数据库
+        const { validateUserLogin } = await import('../utils/localDatabase.js')
         
-        if (mockResponse.success) {
-          token.value = mockResponse.data.token
-          user.value = mockResponse.data.user
+        // 使用本地数据库验证用户
+        const localResponse = validateUserLogin(
+          credentials.username || credentials.email, 
+          credentials.password
+        )
+        
+        if (localResponse.success) {
+          token.value = localResponse.data.token
+          user.value = localResponse.data.user
           
           // 保存到本地存储
           localStorage.setItem('token', token.value)
@@ -97,9 +101,9 @@ export const useUserStore = defineStore('user', () => {
           // 设置全局登录状态
           localStorage.setItem('isAuthenticated', 'true')
           
-          return { success: true }
+          return { success: true, data: localResponse.data }
         } else {
-          return { success: false, message: '登录失败' }
+          return { success: false, message: localResponse.message || '登录失败' }
         }
       }
       
@@ -284,6 +288,41 @@ export const useUserStore = defineStore('user', () => {
     redirectAfterLogin.value = ''
   }
   
+  // 获取用户权限级别
+  const getUserPermissionLevel = () => {
+    if (!user.value) return PERMISSION_LEVELS.GUEST
+    
+    // 根据用户角色或等级确定权限级别
+    // 这里简化处理，实际应根据业务逻辑确定
+    if (user.value.role === 'admin' || user.value.level >= 10) {
+      return PERMISSION_LEVELS.ADMIN
+    } else if (user.value.role === 'moderator' || user.value.level >= 5) {
+      return PERMISSION_LEVELS.MODERATOR
+    } else if (user.value.role === 'vip' || user.value.level >= 3) {
+      return PERMISSION_LEVELS.VIP
+    } else {
+      return PERMISSION_LEVELS.USER
+    }
+  }
+  
+  // 检查用户是否有特定权限
+  const hasPermission = (requiredLevel) => {
+    const userLevel = getUserPermissionLevel()
+    return userLevel >= requiredLevel
+  }
+  
+  // 检查用户是否可以执行敏感操作
+  const canPerformSensitiveAction = (actionType) => {
+    // 管理员可以执行所有操作
+    if (getUserPermissionLevel() >= PERMISSION_LEVELS.ADMIN) {
+      return true
+    }
+    
+    // 普通用户不能执行某些敏感操作
+    const restrictedActions = ['delete_account', 'change_role', 'access_admin_panel']
+    return !restrictedActions.includes(actionType)
+  }
+  
   return {
     // 状态
     user,
@@ -306,6 +345,11 @@ export const useUserStore = defineStore('user', () => {
     removePost,
     setRedirectAfterLogin,
     getRedirectAfterLogin,
-    clearRedirectAfterLogin
+    clearRedirectAfterLogin,
+    
+    // 权限相关方法
+    getUserPermissionLevel,
+    hasPermission,
+    canPerformSensitiveAction
   }
 })

@@ -31,7 +31,7 @@ const ReviewsPage = lazyLoad(() => import('../views/ReviewsPage.vue'), 'ReviewsP
 const BlogHomePage = lazyLoad(() => import('../views/BlogHomePage.vue'), 'BlogHomePage')
 const ChatView = lazyLoad(() => import('../views/ChatView.vue'), 'ChatView')
 const RecommendedGamesPage = lazyLoad(() => import('../views/RecommendedGamesPage.vue'), 'RecommendedGamesPage')
-const ProfilePage = lazyLoad(() => import('../views/ProfilePage.vue'), 'ProfilePage')
+const ProfileCenter = lazyLoad(() => import('../views/ProfileCenter.vue'), 'ProfileCenter')
 const GameDetail = lazyLoad(() => import('../views/GameDetail.vue'), 'GameDetail')
 const AuthView = lazyLoad(() => import('../views/AuthView.vue'), 'AuthView')
 const PostDetail = lazyLoad(() => import('../views/PostDetail.vue'), 'PostDetail')
@@ -478,11 +478,21 @@ const router = createRouter({
     },
     {
       path: '/profile',
-      name: 'profile',
-      component: ProfilePage,
+      redirect: '/profile-center',
       meta: { 
         requiresAuth: true, 
         title: '用户资料',
+        preload: true,
+        priority: 'idle'
+      }
+    },
+    {
+      path: '/profile-center',
+      name: 'profile-center',
+      component: ProfileCenter,
+      meta: { 
+        requiresAuth: true, 
+        title: '个人中心',
         preload: true,
         priority: 'idle'
       }

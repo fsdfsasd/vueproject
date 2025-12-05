@@ -21,7 +21,52 @@ export function initDatabase() {
   }
   
   // 初始化用户数据
-  localStorage.setItem(DB_KEYS.USERS, JSON.stringify([]))
+  const initialUsers = [
+    {
+      id: 'user-1',
+      username: '魂系老玩家',
+      email: 'souls@example.com',
+      password: 'password123', // 实际应用中应该使用加密密码
+      avatar: '🦴',
+      level: 15,
+      experience: 2450,
+      badges: ['资深玩家', '攻略达人'],
+      favorites: ['elden-ring', 'dark-souls-3', 'bloodborne'],
+      registrationDate: new Date('2023-05-15T10:30:00').toISOString(),
+      posts: [],
+      reviews: []
+    },
+    {
+      id: 'user-2',
+      username: '游戏小白',
+      email: 'newbie@example.com',
+      password: 'password123',
+      avatar: '🐰',
+      level: 3,
+      experience: 150,
+      badges: [],
+      favorites: ['elden-ring'],
+      registrationDate: new Date('2024-01-10T14:20:00').toISOString(),
+      posts: [],
+      reviews: []
+    },
+    {
+      id: 'user-3',
+      username: '硬核玩家',
+      email: 'hardcore@example.com',
+      password: 'password123',
+      avatar: '⚔️',
+      level: 20,
+      experience: 3800,
+      badges: ['资深玩家', '硬核达人'],
+      favorites: ['sekiro', 'dark-souls-3', 'bloodborne', 'elden-ring'],
+      registrationDate: new Date('2023-03-22T11:45:00').toISOString(),
+      posts: [],
+      reviews: []
+    }
+  ]
+  
+  localStorage.setItem(DB_KEYS.USERS, JSON.stringify(initialUsers))
   
   // 初始化帖子数据
   localStorage.setItem(DB_KEYS.POSTS, JSON.stringify([]))
