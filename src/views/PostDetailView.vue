@@ -109,6 +109,7 @@
 
 <script>
 import { ref, onMounted, inject } from 'vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 import { useRouter, useRoute } from 'vue-router'
 import CommentSection from '@/components/CommentSection.vue'
 
@@ -148,7 +149,7 @@ export default {
             bgColor: '#f3f4f6',
             iconColor: '#9ca3af',
             icon: '🎮',
-            imageUrl: 'https://picsum.photos/seed/eldenring/1200/600.jpg'
+            imageUrl: convertToLocalImage('https://picsum.photos/seed/eldenring/1200/600.jpg')
           }
         },
         tags: ['艾尔登法环', '游戏评测', 'DLC'],
@@ -220,7 +221,7 @@ export default {
             bgColor: '#f3f4f6',
             iconColor: '#9ca3af',
             icon: '🗺️',
-            imageUrl: 'https://picsum.photos/seed/civilization/1200/600.jpg'
+            imageUrl: convertToLocalImage('https://picsum.photos/seed/civilization/1200/600.jpg')
           }
         },
         tags: ['文明6', '游戏攻略', '策略游戏'],

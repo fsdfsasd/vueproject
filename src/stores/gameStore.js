@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { convertToLocalImage } from '@/utils/imageManager'
 import { ref, computed } from 'vue'
 
 export const useGameStore = defineStore('games', () => {
@@ -47,7 +48,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-1',
           title: '赛博朋克2077',
           description: '在夜之城这座充满权力、魅力和身体改造的大都市中，你扮演一名雇佣兵，追寻一种独一无二的植入体——这是获得永生的关键。',
-          image: 'https://picsum.photos/seed/cyberpunk2077/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/cyberpunk2077/400/500.jpg'),
           category: 'RPG',
           tags: ['开放世界', '科幻', 'RPG'],
           rating: 4.2,
@@ -58,9 +59,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: 198,
           isDiscounted: true,
           screenshots: [
-            'https://picsum.photos/seed/cyberpunk1/800/450.jpg',
-            'https://picsum.photos/seed/cyberpunk2/800/450.jpg',
-            'https://picsum.photos/seed/cyberpunk3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/cyberpunk1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/cyberpunk2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/cyberpunk3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['开放世界', '角色定制', '多结局'],
@@ -83,7 +84,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-2',
           title: '艾尔登法环',
           description: '在辽阔的世界中探索未知，挑战强大的敌人，成为艾尔登之王。由宫崎英高和乔治·R·R·马丁联手打造的史诗级动作RPG。',
-          image: 'https://picsum.photos/seed/eldenring/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/eldenring/400/500.jpg'),
           category: '动作',
           tags: ['魂系', '开放世界', '高难度'],
           rating: 4.8,
@@ -94,9 +95,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: null,
           isDiscounted: false,
           screenshots: [
-            'https://picsum.photos/seed/elden1/800/450.jpg',
-            'https://picsum.photos/seed/elden2/800/450.jpg',
-            'https://picsum.photos/seed/elden3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/elden1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/elden2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/elden3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['开放世界', '高难度', '多武器系统'],
@@ -119,7 +120,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-3',
           title: '原神',
           description: '在七种元素交汇的幻想世界「提瓦特」，每个人都可以成为神。你从世界之外漂流而来，降临大地。',
-          image: 'https://picsum.photos/seed/genshin/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/genshin/400/500.jpg'),
           category: 'RPG',
           tags: ['开放世界', '二次元', '免费'],
           rating: 4.5,
@@ -130,9 +131,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: null,
           isDiscounted: false,
           screenshots: [
-            'https://picsum.photos/seed/genshin1/800/450.jpg',
-            'https://picsum.photos/seed/genshin2/800/450.jpg',
-            'https://picsum.photos/seed/genshin3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/genshin1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/genshin2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/genshin3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['开放世界', '元素反应', '角色收集'],
@@ -155,7 +156,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-4',
           title: '战神：诸神黄昏',
           description: '克雷多斯和阿特柔斯必须踏上九界的神话之旅，寻找答案，同时阿斯加德军队的威胁也迫在眉睫。',
-          image: 'https://picsum.photos/seed/godofwar/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/godofwar/400/500.jpg'),
           category: '动作',
           tags: ['动作冒险', '北欧神话', '单机'],
           rating: 4.7,
@@ -166,9 +167,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: 299,
           isDiscounted: true,
           screenshots: [
-            'https://picsum.photos/seed/gow1/800/450.jpg',
-            'https://picsum.photos/seed/gow2/800/450.jpg',
-            'https://picsum.photos/seed/gow3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/gow1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/gow2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/gow3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['动作冒险', '剧情丰富', '画面精美'],
@@ -191,7 +192,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-5',
           title: '霍格沃茨之遗',
           description: '体验1800年代的霍格沃茨。你的角色是一名掌握着古老秘密之钥的学生，而这个秘密可能会威胁到整个魔法世界。',
-          image: 'https://picsum.photos/seed/hogwarts/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/hogwarts/400/500.jpg'),
           category: 'RPG',
           tags: ['魔法', '开放世界', '哈利波特'],
           rating: 4.3,
@@ -202,9 +203,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: null,
           isDiscounted: false,
           screenshots: [
-            'https://picsum.photos/seed/hogwarts1/800/450.jpg',
-            'https://picsum.photos/seed/hogwarts2/800/450.jpg',
-            'https://picsum.photos/seed/hogwarts3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/hogwarts1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/hogwarts2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/hogwarts3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['魔法系统', '开放世界', '角色定制'],
@@ -227,7 +228,7 @@ export const useGameStore = defineStore('games', () => {
           id: 'game-6',
           title: '星空',
           description: '在这款由贝塞斯达游戏工作室开发的全新科幻RPG中，踏上史诗般的旅程，探索浩瀚的宇宙。',
-          image: 'https://picsum.photos/seed/starfield/400/500.jpg',
+          image: convertToLocalImage('https://picsum.photos/seed/starfield/400/500.jpg'),
           category: 'RPG',
           tags: ['科幻', '太空', '开放世界'],
           rating: 4.0,
@@ -238,9 +239,9 @@ export const useGameStore = defineStore('games', () => {
           discountPrice: null,
           isDiscounted: false,
           screenshots: [
-            'https://picsum.photos/seed/starfield1/800/450.jpg',
-            'https://picsum.photos/seed/starfield2/800/450.jpg',
-            'https://picsum.photos/seed/starfield3/800/450.jpg'
+            convertToLocalImage('https://picsum.photos/seed/starfield1/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/starfield2/800/450.jpg'),
+            convertToLocalImage('https://picsum.photos/seed/starfield3/800/450.jpg')
           ],
           trailer: 'https://example.com/trailer.mp4',
           features: ['太空探索', '角色定制', '基地建设'],

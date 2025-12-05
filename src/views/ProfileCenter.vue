@@ -3,15 +3,6 @@
     <div class="profile-container">
       <!-- 个人信息头部 -->
       <div class="profile-header">
-        <!-- 调试信息 -->
-        <div class="debug-info" style="background: rgba(255,0,0,0.1); padding: 10px; margin-bottom: 20px; border-radius: 5px;">
-          <p>调试信息:</p>
-          <p>userStore.user存在: {{ userStore?.user ? 'true' : 'false' }}</p>
-          <p>userData存在: {{ !!userData }}</p>
-          <p>userData.username: {{ userData.username || '未定义' }}</p>
-          <p>userData.level: {{ userData.level || '未定义' }}</p>
-          <p>userStore.isLoggedIn: {{ userStore?.isLoggedIn || 'false' }}</p>
-        </div>
         
         <div class="avatar-section">
           <div class="user-avatar">{{ userData.avatar || '👤' }}</div>
@@ -50,9 +41,8 @@
         <div class="user-actions">
           <button class="btn primary">编辑资料</button>
           <button class="btn secondary">账号设置</button>
+          <button v-if="isAdmin" class="btn admin" @click="goToAdmin">后台管理</button>
           <button class="btn danger" @click="logout">退出登录</button>
-          <button class="btn warning" @click="resetAndLogin">重置并模拟登录</button>
-          <button class="btn info" @click="loadUserData">重新加载数据</button>
         </div>
       </div>
       
@@ -111,7 +101,7 @@
                 @click="viewGameDetail(game.id)"
               >
                 <div class="game-image">
-                  <img :src="game.image || 'https://picsum.photos/seed/game/300/200.jpg'" :alt="game.name" />
+                  <img :src="convertToLocalImage(game.image || 'https://picsum.photos/seed/game/300/200.jpg')" :alt="game.name" />
                 </div>
                 <div class="game-info">
                   <h3 class="game-title">{{ game.name }}</h3>
@@ -186,6 +176,7 @@
                 v-for="review in userReviews" 
                 :key="review.id" 
                 class="review-item"
+                @click="review.type === 'post' ? viewPost(review.postId) : viewGameDetail(review.postId)"
               >
                 <div class="review-header">
                   <div class="review-target">
@@ -299,9 +290,12 @@
 
 <script>
 import { ref, reactive, computed, onMounted, nextTick } from 'vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 import { useUserStore } from '@/stores/userStore'
 import { useGameStore } from '@/stores/gameStore'
 import { useForumStore } from '@/stores/forumStore'
+import { hasRole } from '@/utils/adminPermission'
+import { ROLES } from '@/utils/adminPermission'
 import UserProfile from '@/components/UserProfile.vue'
 import ProfileEditor from '@/components/ProfileEditor.vue'
 import OrderList from '@/components/OrderList.vue'
@@ -342,6 +336,11 @@ export default {
     const userReviews = ref([])
     const userData = ref({})
     const userActivity = ref({})
+    
+    // 计算属性：检查用户是否是管理员
+    const isAdmin = computed(() => {
+      return hasRole(ROLES.ADMIN) || hasRole(ROLES.SUPER_ADMIN)
+    })
     
     // 设置数据
     const privacySettings = reactive({
@@ -559,12 +558,33 @@ export default {
             commentsByUser.forEach(comment => {
               userComments.push({
                 ...comment,
-                postId: post.id,
-                postTitle: post.title
+                type: 'post',
+                targetTitle: post.title,
+                postId: post.id
               })
             })
           }
         })
+        
+        // 查找用户对游戏的评论
+        if (userStore.user?.reviews) {
+          userStore.user.reviews.forEach(review => {
+            if (review.userId === userId) {
+              const game = gameStore.games.find(g => g.id === review.gameId)
+              userComments.push({
+                id: review.id || `game-review-${review.gameId}-${Math.random().toString(36).substr(2, 9)}`,
+                postId: review.gameId,
+                postTitle: game?.title || '未知游戏',
+                content: review.content,
+                createdAt: review.createdAt,
+                likes: review.likes || 0,
+                replies: review.replies || 0,
+                type: 'game',
+                targetTitle: game?.title || '未知游戏'
+              })
+            }
+          })
+        }
         
         userReviews.value = userComments
         console.log('筛选后的用户评论数量:', userReviews.value.length)
@@ -770,33 +790,6 @@ export default {
       alert('设置已重置')
     }
     
-    // 重置并模拟登录
-    const resetAndLogin = async () => {
-      try {
-        // 清除localStorage
-        localStorage.clear()
-        
-        // 重置用户状态
-        userStore.$reset()
-        
-        // 重新初始化
-        userStore.initializeUser()
-        
-        // 模拟登录
-        const result = await userStore.login('souls@example.com', 'password123')
-        if (result.success) {
-          alert('重置并模拟登录成功')
-          // 重新加载页面数据
-          window.location.reload()
-        } else {
-          alert('模拟登录失败: ' + result.message)
-        }
-      } catch (error) {
-        console.error('重置并登录出错:', error)
-        alert('重置并登录失败: ' + error.message)
-      }
-    }
-    
     // 退出登录
     const logout = async () => {
       try {
@@ -807,6 +800,11 @@ export default {
         console.error('退出登录失败:', error)
         alert('退出登录失败: ' + error.message)
       }
+    }
+    
+    // 跳转到后台管理页面
+    const goToAdmin = () => {
+      window.location.href = '/admin'
     }
     
     // 组件挂载时初始化
@@ -833,15 +831,6 @@ export default {
       // 初始化用户状态
       const userInitialized = userStore.initializeUser()
       console.log('用户初始化结果:', userInitialized)
-      
-      // 调试信息
-      console.log('ProfileCenter mounted, userStore state:', {
-        user: userStore.user,
-        isLoggedIn: userStore.isLoggedIn,
-        token: !!userStore.token
-      })
-      
-      console.log('ProfileCenter mounted, userData state:', userData.value)
       
       // 如果用户未登录，尝试模拟登录
       if (!userStore.isLoggedIn) {
@@ -891,6 +880,7 @@ export default {
       userData,
       userActivity,
       userStore,
+      isAdmin,
       privacySettings,
       notificationSettings,
       securitySettings,
@@ -905,8 +895,9 @@ export default {
       handleVerifyEmail,
       saveSettings,
       resetSettings,
-      resetAndLogin,
-      logout
+      logout,
+      goToAdmin,
+      convertToLocalImage
     }
   }
 }
@@ -1034,8 +1025,8 @@ export default {
   color: white;
 }
 
-.user-actions .btn.warning {
-  background: #f39c12;
+.user-actions .btn.admin {
+  background: linear-gradient(135deg, #9c27b0 0%, #673ab7 100%);
   color: white;
 }
 

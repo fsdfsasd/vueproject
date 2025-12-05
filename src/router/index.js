@@ -1,42 +1,39 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import adminRoutes from './admin'
+import { setupAdminGuards } from './admin'
+import { createEnhancedLazyLoad, routePreloader, performanceMonitor } from '@/utils/routeOptimization'
 
 // === 懒加载配置函数 ===
 /**
  * 创建带错误处理的懒加载函数
  * @param {Function} importer - 动态导入函数
  * @param {string} componentName - 组件名称，用于错误日志
+ * @param {Object} options - 懒加载选项
  */
-const lazyLoad = (importer, componentName) => {
-  return () => importer().catch(err => {
-    console.error(`Failed to load component ${componentName}:`, err)
-    // 返回一个默认组件或重定向到主页
-    return {
-      template: `
-        <div class="error-page">
-          <h2>页面加载失败</h2>
-          <p>组件 ${componentName} 加载出错</p>
-          <router-link to="/" class="back-link">返回首页</router-link>
-        </div>
-      `
-    }
+const lazyLoad = (importer, componentName, options = {}) => {
+  return createEnhancedLazyLoad(importer, componentName, {
+    useCache: true,
+    preload: options.preload || false,
+    preloadPriority: options.preloadPriority || 5,
+    timeout: options.timeout || 10000
   })
 }
 
 const TestPage = lazyLoad(() => import('../views/TestPage.vue'), 'TestPage')
 
-const NewsPage = lazyLoad(() => import('../views/NewsPage.vue'), 'NewsPage')
-const GuidesPage = lazyLoad(() => import('../views/GuidesPage.vue'), 'GuidesPage')
-const ReviewsPage = lazyLoad(() => import('../views/ReviewsPage.vue'), 'ReviewsPage')
-const BlogHomePage = lazyLoad(() => import('../views/BlogHomePage.vue'), 'BlogHomePage')
-const ChatView = lazyLoad(() => import('../views/ChatView.vue'), 'ChatView')
-const RecommendedGamesPage = lazyLoad(() => import('../views/RecommendedGamesPage.vue'), 'RecommendedGamesPage')
-const ProfileCenter = lazyLoad(() => import('../views/ProfileCenter.vue'), 'ProfileCenter')
-const GameDetail = lazyLoad(() => import('../views/GameDetail.vue'), 'GameDetail')
-const AuthView = lazyLoad(() => import('../views/AuthView.vue'), 'AuthView')
-const PostDetail = lazyLoad(() => import('../views/PostDetail.vue'), 'PostDetail')
-const PostDetailView = lazyLoad(() => import('../views/PostDetailView.vue'), 'PostDetailView')
-const SearchPage = lazyLoad(() => import('../views/SearchPage.vue'), 'SearchPage')
+const NewsPage = lazyLoad(() => import('../views/NewsPage.vue'), 'NewsPage', { preload: true, preloadPriority: 3 })
+const GuidesPage = lazyLoad(() => import('../views/GuidesPage.vue'), 'GuidesPage', { preload: true, preloadPriority: 3 })
+const ReviewsPage = lazyLoad(() => import('../views/ReviewsPage.vue'), 'ReviewsPage', { preload: true, preloadPriority: 3 })
+const BlogHomePage = lazyLoad(() => import('../views/BlogHomePage.vue'), 'BlogHomePage', { preload: true, preloadPriority: 1 })
+const ChatView = lazyLoad(() => import('../views/ChatView.vue'), 'ChatView', { preload: true, preloadPriority: 1 })
+const RecommendedGamesPage = lazyLoad(() => import('../views/RecommendedGamesPage.vue'), 'RecommendedGamesPage', { preload: true, preloadPriority: 1 })
+const ProfileCenter = lazyLoad(() => import('../views/ProfileCenter.vue'), 'ProfileCenter', { preload: true, preloadPriority: 2 })
+const GameDetail = lazyLoad(() => import('../views/GameDetail.vue'), 'GameDetail', { preload: false, preloadPriority: 4 })
+const AuthView = lazyLoad(() => import('../views/AuthView.vue'), 'AuthView', { preload: true, preloadPriority: 1 })
+const PostDetail = lazyLoad(() => import('../views/PostDetail.vue'), 'PostDetail', { preload: false, preloadPriority: 4 })
+const PostDetailView = lazyLoad(() => import('../views/PostDetailView.vue'), 'PostDetailView', { preload: false, preloadPriority: 4 })
+const SearchPage = lazyLoad(() => import('../views/SearchPage.vue'), 'SearchPage', { preload: false, preloadPriority: 3 })
 
 // === 游戏页面组件（内联定义） ===
 // SpaceWar - 太空战争游戏
@@ -640,6 +637,9 @@ const router = createRouter({
       }
     },
     
+    // === 后台管理路由 ===
+    ...adminRoutes,
+    
     // === 重定向路由 ===
     {
       path: '/game/:id/overview',
@@ -754,6 +754,7 @@ router.beforeEach(async (to, from, next) => {
   try {
     // 记录路由跳转性能
     to.__navigationStart = performance.now()
+    performanceMonitor.recordRouteStart(to.path)
     
     // 获取认证状态 - 使用userStore进行统一管理
     const userStore = useUserStore()
@@ -766,6 +767,7 @@ router.beforeEach(async (to, from, next) => {
     // 检查认证状态有效性
     const isAuthenticated = userStore.isLoggedIn
     const requiresAuth = to.matched.some(record => record.meta.requiresAuth)
+    const requiresAdmin = to.matched.some(record => record.meta.requiresAdmin)
     
     // === 认证检查 ===
     if (requiresAuth && !isAuthenticated) {
@@ -781,6 +783,22 @@ router.beforeEach(async (to, from, next) => {
         }
       })
       return
+    }
+    
+    // === 管理员权限检查 ===
+    if (requiresAdmin && isAuthenticated) {
+      // 动态导入权限检查函数
+      try {
+        const { hasRole } = await import('@/utils/adminPermission')
+        if (!hasRole('admin') && !hasRole('super_admin')) {
+          next('/')
+          return
+        }
+      } catch (error) {
+        console.error('Failed to load admin permission check:', error)
+        next('/')
+        return
+      }
     }
     
     // === 特殊路由处理 ===
@@ -819,6 +837,13 @@ router.beforeEach(async (to, from, next) => {
           }
           break
       }
+    }
+    
+    // 预加载高优先级路由
+    if (to.meta.preloadRoutes && Array.isArray(to.meta.preloadRoutes)) {
+      to.meta.preloadRoutes.forEach(routePath => {
+        routePreloader.preloadRoute(routePath, 'high')
+      })
     }
     
     next()
@@ -927,12 +952,29 @@ const initializeRouterOptimization = () => {
   console.log('Router optimization initialized')
 }
 
+// === 初始化预加载策略 ===
+// 应用启动后预加载关键页面
+setTimeout(() => {
+  // 预加载用户可能访问的页面
+  routePreloader.preloadRoute('/news', 'idle')
+  routePreloader.preloadRoute('/guides', 'idle')
+  routePreloader.preloadRoute('/reviews', 'idle')
+}, 2000)
+
+// 监听鼠标悬停事件进行预加载
+document.addEventListener('mouseover', (event) => {
+  const link = event.target.closest('a[href]')
+  if (link && link.href.includes(window.location.origin)) {
+    const path = new URL(link.href).pathname
+    routePreloader.preloadRoute(path, 'likely')
+  }
+}, { passive: true })
+
 // === 导出路由实例和工具函数 ===
 export { preloadRoutes, setupHoverPreload, initializeRouterOptimization, NewsPage, GuidesPage, ReviewsPage }
 export default router
+export { routePreloader, performanceMonitor }
 
-// === 初始化优化功能 ===
-if (typeof window !== 'undefined') {
-  // 在客户端启动时初始化路由优化
-  initializeRouterOptimization()
-}
+// === 初始化路由优化功能 ===
+// 设置路由守卫
+setupAdminGuards(router)

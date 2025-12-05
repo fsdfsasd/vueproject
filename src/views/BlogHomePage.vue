@@ -173,7 +173,7 @@ export default {
               bgColor: '#f3f4f6',
               iconColor: '#9ca3af',
               icon: '🎮',
-              imageUrl: 'https://picsum.photos/seed/eldenring/800/400.jpg'
+              imageUrl: '/src/assets/static_assets/eldenring.jpg'
             }
           },
           tags: ['艾尔登法环', '游戏评测', 'DLC'],
@@ -244,7 +244,7 @@ export default {
               bgColor: '#f3f4f6',
               iconColor: '#9ca3af',
               icon: '🗺️',
-              imageUrl: 'https://picsum.photos/seed/civilization/800/400.jpg'
+              imageUrl: '/src/assets/static_assets/civilization.jpg'
             }
           },
           tags: ['文明6', '游戏攻略', '策略游戏'],
@@ -286,7 +286,7 @@ export default {
               bgColor: '#f3f4f6',
               iconColor: '#9ca3af',
               icon: '🎨',
-              imageUrl: 'https://picsum.photos/seed/hades/800/400.jpg'
+              imageUrl: '/src/assets/static_assets/hades.jpg'
             }
           },
           tags: ['独立游戏', 'Hades', '游戏推荐'],
@@ -343,7 +343,7 @@ export default {
               bgColor: '#f3f4f6',
               iconColor: '#9ca3af',
               icon: '🏎️',
-              imageUrl: 'https://picsum.photos/seed/forza/800/400.jpg'
+              imageUrl: '/src/assets/static_assets/forza.jpg'
             }
           },
           tags: ['极限竞速', '赛车游戏', '游戏更新'],
@@ -370,7 +370,7 @@ export default {
               bgColor: '#f3f4f6',
               iconColor: '#9ca3af',
               icon: '🐉',
-              imageUrl: 'https://picsum.photos/seed/baldursgate/800/400.jpg'
+              imageUrl: '/src/assets/static_assets/baldursgate.jpg'
             }
           },
           tags: ['博德之门3', 'RPG', '角色扮演'],

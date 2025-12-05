@@ -79,6 +79,8 @@
 </template>
 
 <script>
+import { ref, computed, onMounted } from 'vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 export default {
   name: 'ReviewsPage',
   data() {
@@ -95,7 +97,7 @@ export default {
           platforms: ['PC', 'PS5', 'Xbox'],
           reviewDate: '2023-10-15',
           author: '游戏评测员小王',
-          coverImage: 'https://picsum.photos/seed/cyberpunk/400/225.jpg',
+          coverImage: convertToLocalImage('https://picsum.photos/seed/cyberpunk/400/225.jpg'),
           pros: ['出色的视觉效果', '引人入胜的故事情节', '丰富的角色发展'],
           cons: ['仍有一些技术问题', '部分任务设计重复']
         },
@@ -108,7 +110,7 @@ export default {
           platforms: ['Switch'],
           reviewDate: '2023-09-20',
           author: '任天堂粉丝小李',
-          coverImage: 'https://picsum.photos/seed/zelda/400/225.jpg',
+          coverImage: convertToLocalImage('https://picsum.photos/seed/zelda/400/225.jpg'),
           pros: ['创新的游戏机制', '广阔的探索空间', '精美的艺术风格'],
           cons: ['部分性能问题', '难度曲线不平滑']
         },
@@ -121,7 +123,7 @@ export default {
           platforms: ['PC', 'PS5', 'Xbox'],
           reviewDate: '2023-08-10',
           author: '暗黑粉丝老张',
-          coverImage: 'https://picsum.photos/seed/diablo4/400/225.jpg',
+          coverImage: convertToLocalImage('https://picsum.photos/seed/diablo4/400/225.jpg'),
           pros: ['出色的战斗系统', '黑暗的视觉风格', '丰富的装备系统'],
           cons: ['后期内容不足', '微交易系统']
         }

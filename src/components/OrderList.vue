@@ -100,7 +100,7 @@
           <div class="order-items">
             <div class="order-item-info" v-for="item in order.items" :key="item.id">
               <div class="item-image">
-                <img :src="item.image || 'https://picsum.photos/seed/game/80/80.jpg'" :alt="item.name" />
+                <img :src="convertToLocalImage(item.image || 'https://picsum.photos/seed/game/80/80.jpg')" :alt="item.name" />
               </div>
               <div class="item-details">
                 <div class="item-name">{{ item.name }}</div>
@@ -238,7 +238,7 @@
             <div class="detail-items">
               <div class="detail-item" v-for="item in currentOrder.items" :key="item.id">
                 <div class="item-image">
-                  <img :src="item.image || 'https://picsum.photos/seed/game/60/60.jpg'" :alt="item.name" />
+                  <img :src="convertToLocalImage(item.image || 'https://picsum.photos/seed/game/60/60.jpg')" :alt="item.name" />
                 </div>
                 <div class="item-info">
                   <div class="item-name">{{ item.name }}</div>
@@ -298,6 +298,7 @@
 
 <script>
 import { ref, reactive, computed, onMounted } from 'vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 import { orderCache } from '@/utils/cache.js'
 import { useUserStore } from '@/stores/userStore'
 import { debounce } from 'lodash'
@@ -494,7 +495,7 @@ export default {
                 type: 'game',
                 quantity: 1,
                 price: 298.00,
-                image: 'https://picsum.photos/seed/cyberpunk/80/80.jpg'
+                image: convertToLocalImage('https://picsum.photos/seed/cyberpunk/80/80.jpg')
               }
             ],
             subtotal: 298.00,
@@ -524,7 +525,7 @@ export default {
                 type: 'game',
                 quantity: 1,
                 price: 298.00,
-                image: 'https://picsum.photos/seed/eldenring/80/80.jpg'
+                image: convertToLocalImage('https://picsum.photos/seed/eldenring/80/80.jpg')
               },
               {
                 id: '3',
@@ -532,7 +533,7 @@ export default {
                 type: 'dlc',
                 quantity: 1,
                 price: 68.00,
-                image: 'https://picsum.photos/seed/eldenring-soundtrack/80/80.jpg'
+                image: convertToLocalImage('https://picsum.photos/seed/eldenring-soundtrack/80/80.jpg')
               }
             ],
             subtotal: 366.00,
@@ -560,7 +561,7 @@ export default {
                 type: 'game',
                 quantity: 1,
                 price: 429.00,
-                image: 'https://picsum.photos/seed/zelda/80/80.jpg'
+                image: convertToLocalImage('https://picsum.photos/seed/zelda/80/80.jpg')
               }
             ],
             subtotal: 429.00,
