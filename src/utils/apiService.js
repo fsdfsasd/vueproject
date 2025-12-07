@@ -3,11 +3,45 @@
  * 提供统一的API请求处理和错误处理机制
  */
 
+import axios from 'axios'
+import * as localDB from './localDatabase.js'
+
 // API基础URL
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 
-// 导入本地数据库
-import * as localDB from './localDatabase.js'
+// 创建axios实例
+const apiClient = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json'
+  },
+  timeout: 10000 // 10秒超时
+})
+
+// 请求拦截器
+apiClient.interceptors.request.use(
+  config => {
+    // 获取认证token
+    const token = localStorage.getItem('token')
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`
+    }
+    return config
+  },
+  error => {
+    return Promise.reject(error)
+  }
+)
+
+// 响应拦截器
+apiClient.interceptors.response.use(
+  response => {
+    return response.data
+  },
+  error => {
+    return Promise.reject(error)
+  }
+)
 
 /**
  * 通用API请求函数
@@ -36,70 +70,27 @@ export async function apiRequest(endpoint, options = {}) {
     return handleLocalDBRequest(endpoint, method, data)
   }
 
-  // 构建请求URL
-  let url = `${API_BASE_URL}${endpoint}`
-  
-  // 添加查询参数
-  if (params) {
-    const searchParams = new URLSearchParams()
-    Object.entries(params).forEach(([key, value]) => {
-      if (value !== undefined && value !== null) {
-        searchParams.append(key, value)
-      }
-    })
-    const queryString = searchParams.toString()
-    if (queryString) {
-      url += `?${queryString}`
-    }
-  }
-
-  // 获取认证token
-  const token = localStorage.getItem('token')
-  
-  // 构建请求头
-  const requestHeaders = {
-    'Content-Type': 'application/json',
-    ...headers
-  }
-  
-  // 添加认证头
-  if (token) {
-    requestHeaders.Authorization = `Bearer ${token}`
-  }
-
-  // 构建请求配置
-  const requestConfig = {
-    method,
-    headers: requestHeaders
-  }
-
-  // 添加请求体
-  if (data && method !== 'GET') {
-    requestConfig.body = JSON.stringify(data)
-  }
-
   try {
-    const response = await fetch(url, requestConfig)
+    const responseData = await apiClient({
+      url: endpoint,
+      method,
+      data,
+      params,
+      headers
+    })
     
-    // 处理HTTP错误状态
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}))
-      throw new Error(errorData.message || `请求失败: ${response.status} ${response.statusText}`)
-    }
-
-    // 解析响应数据
-    const responseData = await response.json()
     return responseData
   } catch (error) {
     console.error('API请求错误:', error)
     
     // 如果是网络错误，尝试使用本地数据库
-    if (error.message.includes('fetch') || error.message.includes('Failed to fetch')) {
+    if (!error.response || error.code === 'ERR_NETWORK') {
       console.log('网络错误，尝试使用本地数据库')
       return handleLocalDBRequest(endpoint, method, data)
     }
     
-    throw error
+    const errorData = error.response?.data || {}
+    throw new Error(errorData.message || error.message || '请求失败')
   }
 }
 
@@ -348,28 +339,15 @@ export const userAPI = {
    * @returns {Promise} - 上传结果
    */
   async uploadAvatar(formData) {
-    const token = localStorage.getItem('token')
-    
-    try {
-      const response = await fetch(`${API_BASE_URL}/users/avatar`, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${token}`
-          // 不设置Content-Type，让浏览器自动设置multipart/form-data边界
-        },
-        body: formData
-      })
-      
-      if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}))
-        throw new Error(errorData.message || `上传失败: ${response.status} ${response.statusText}`)
+    // 使用axios处理上传，它会自动设置multipart/form-data
+    return apiRequest('/users/avatar', {
+      method: 'POST',
+      data: formData,
+      headers: {
+        // 让axios自动设置Content-Type
+        'Content-Type': 'multipart/form-data'
       }
-      
-      return await response.json()
-    } catch (error) {
-      console.error('头像上传错误:', error)
-      throw error
-    }
+    })
   }
 }
 

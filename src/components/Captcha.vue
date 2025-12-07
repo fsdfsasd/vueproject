@@ -11,9 +11,8 @@
           @input="handleInput"
           @blur="handleBlur"
         />
-        <div class="captcha-display" @click="refreshCaptcha">
+        <div class="captcha-display" @click="refreshCaptcha" title="点击刷新">
           <canvas ref="captchaCanvas" width="120" height="40"></canvas>
-          <div class="refresh-icon">🔄</div>
         </div>
       </div>
       <div v-if="errorMessage" class="error-message">
@@ -23,151 +22,150 @@
   </div>
 </template>
 
-<script>
+<script setup>
 import { ref, onMounted, watch } from 'vue'
 
-export default {
-  name: 'Captcha',
-  emits: ['update:modelValue', 'validation'],
-  props: {
-    modelValue: {
-      type: String,
-      default: ''
-    },
-    required: {
-      type: Boolean,
-      default: true
-    }
+const props = defineProps({
+  modelValue: {
+    type: String,
+    default: ''
   },
-  setup(props, { emit }) {
-    const captchaCanvas = ref(null)
-    const captchaInput = ref(props.modelValue)
-    const captchaCode = ref('')
-    const errorMessage = ref('')
+  required: {
+    type: Boolean,
+    default: true
+  }
+})
+
+const emit = defineEmits(['update:modelValue', 'validation'])
+
+const captchaCanvas = ref(null)
+const captchaInput = ref(props.modelValue)
+const captchaCode = ref('')
+const errorMessage = ref('')
+
+// Generate random captcha code
+const generateCaptcha = () => {
+  const chars = 'ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678'
+  let code = ''
+  for (let i = 0; i < 4; i++) {
+    code += chars.charAt(Math.floor(Math.random() * chars.length))
+  }
+  captchaCode.value = code
+  drawCaptcha()
+  return code
+}
+
+// Draw captcha on canvas
+const drawCaptcha = () => {
+  if (!captchaCanvas.value) return
+  
+  const ctx = captchaCanvas.value.getContext('2d')
+  const width = captchaCanvas.value.width
+  const height = captchaCanvas.value.height
+  
+  // Clear canvas
+  ctx.clearRect(0, 0, width, height)
+  
+  // Background
+  ctx.fillStyle = '#f0f0f0'
+  ctx.fillRect(0, 0, width, height)
+  
+  // Interference lines
+  for (let i = 0; i < 7; i++) {
+    ctx.strokeStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.5)`
+    ctx.beginPath()
+    ctx.moveTo(Math.random() * width, Math.random() * height)
+    ctx.lineTo(Math.random() * width, Math.random() * height)
+    ctx.stroke()
+  }
+  
+  // Interference dots
+  for (let i = 0; i < 50; i++) {
+    ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.5)`
+    ctx.beginPath()
+    ctx.arc(Math.random() * width, Math.random() * height, 1, 0, Math.PI * 2)
+    ctx.fill()
+  }
+  
+  // Draw text
+  ctx.font = 'bold 24px Arial'
+  ctx.textBaseline = 'middle'
+  
+  for (let i = 0; i < captchaCode.value.length; i++) {
+    const char = captchaCode.value[i]
+    const x = 20 + i * 25
+    const y = 20 + Math.random() * 10 - 5
+    const rotation = (Math.random() - 0.5) * 0.4
     
-    // 生成随机验证码
-    const generateCaptcha = () => {
-      const chars = 'ABCDEFGHJKMNPQRSTWXYZabcdefhijkmnprstwxyz2345678'
-      let code = ''
-      for (let i = 0; i < 4; i++) {
-        code += chars.charAt(Math.floor(Math.random() * chars.length))
-      }
-      captchaCode.value = code
-      drawCaptcha()
-      return code
-    }
-    
-    // 绘制验证码
-    const drawCaptcha = () => {
-      if (!captchaCanvas.value) return
-      
-      const ctx = captchaCanvas.value.getContext('2d')
-      const width = captchaCanvas.value.width
-      const height = captchaCanvas.value.height
-      
-      // 清空画布
-      ctx.clearRect(0, 0, width, height)
-      
-      // 设置背景
-      ctx.fillStyle = '#f0f0f0'
-      ctx.fillRect(0, 0, width, height)
-      
-      // 绘制干扰线
-      for (let i = 0; i < 4; i++) {
-        ctx.strokeStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.5)`
-        ctx.beginPath()
-        ctx.moveTo(Math.random() * width, Math.random() * height)
-        ctx.lineTo(Math.random() * width, Math.random() * height)
-        ctx.stroke()
-      }
-      
-      // 绘制干扰点
-      for (let i = 0; i < 30; i++) {
-        ctx.fillStyle = `rgba(${Math.random() * 255}, ${Math.random() * 255}, ${Math.random() * 255}, 0.5)`
-        ctx.beginPath()
-        ctx.arc(Math.random() * width, Math.random() * height, 1, 0, Math.PI * 2)
-        ctx.fill()
-      }
-      
-      // 绘制验证码文字
-      ctx.font = '20px Arial'
-      ctx.textBaseline = 'middle'
-      
-      for (let i = 0; i < captchaCode.value.length; i++) {
-        const char = captchaCode.value[i]
-        const x = 20 + i * 25
-        const y = 20 + Math.random() * 10 - 5
-        const rotation = (Math.random() - 0.5) * 0.4
-        
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.rotate(rotation)
-        ctx.fillStyle = `rgba(${Math.random() * 100}, ${Math.random() * 100}, ${Math.random() * 100}, 0.8)`
-        ctx.fillText(char, 0, 0)
-        ctx.restore()
-      }
-    }
-    
-    // 刷新验证码
-    const refreshCaptcha = () => {
-      generateCaptcha()
-      captchaInput.value = ''
-      emit('update:modelValue', '')
-      validateCaptcha()
-    }
-    
-    // 验证验证码
-    const validateCaptcha = () => {
-      if (props.required && !captchaInput.value) {
-        errorMessage.value = '请输入验证码'
-        emit('validation', false)
-        return false
-      }
-      
-      if (captchaInput.value.toLowerCase() !== captchaCode.value.toLowerCase()) {
-        errorMessage.value = '验证码不正确'
-        emit('validation', false)
-        return false
-      }
-      
-      errorMessage.value = ''
-      emit('validation', true)
-      return true
-    }
-    
-    // 处理输入
-    const handleInput = () => {
-      emit('update:modelValue', captchaInput.value)
-      if (captchaInput.value.length === 4) {
-        validateCaptcha()
-      }
-    }
-    
-    // 处理失焦
-    const handleBlur = () => {
-      validateCaptcha()
-    }
-    
-    // 监听父组件传入的值变化
-    watch(() => props.modelValue, (newValue) => {
-      captchaInput.value = newValue
-    })
-    
-    // 组件挂载时生成验证码
-    onMounted(() => {
-      generateCaptcha()
-    })
-    
-    return {
-      captchaCanvas,
-      captchaInput,
-      errorMessage,
-      refreshCaptcha,
-      handleInput,
-      handleBlur
-    }
+    ctx.save()
+    ctx.translate(x, y)
+    ctx.rotate(rotation)
+    ctx.fillStyle = `rgba(${Math.random() * 100}, ${Math.random() * 100}, ${Math.random() * 100}, 0.9)`
+    ctx.fillText(char, 0, 0)
+    ctx.restore()
   }
 }
+
+// Refresh captcha
+const refreshCaptcha = () => {
+  generateCaptcha()
+  captchaInput.value = ''
+  emit('update:modelValue', '')
+  // Don't validate immediately on refresh, just clear
+  errorMessage.value = ''
+  emit('validation', false)
+}
+
+// Validate captcha
+const validateCaptcha = () => {
+  if (props.required && !captchaInput.value) {
+    errorMessage.value = '请输入验证码'
+    emit('validation', false)
+    return false
+  }
+  
+  if (captchaInput.value.toLowerCase() !== captchaCode.value.toLowerCase()) {
+    errorMessage.value = '验证码不正确'
+    emit('validation', false)
+    return false
+  }
+  
+  errorMessage.value = ''
+  emit('validation', true)
+  return true
+}
+
+// Handle input
+const handleInput = () => {
+  emit('update:modelValue', captchaInput.value)
+  // Real-time validation if length matches
+  if (captchaInput.value.length === 4) {
+    validateCaptcha()
+  } else {
+    emit('validation', false)
+  }
+}
+
+// Handle blur
+const handleBlur = () => {
+  validateCaptcha()
+}
+
+// Watch prop changes
+watch(() => props.modelValue, (newValue) => {
+  captchaInput.value = newValue
+})
+
+// Generate on mount
+onMounted(() => {
+  generateCaptcha()
+})
+
+// Expose refresh method for parent components
+defineExpose({
+  refreshCaptcha,
+  validateCaptcha
+})
 </script>
 
 <style scoped>
@@ -178,7 +176,7 @@ export default {
 .captcha-input-group label {
   display: block;
   margin-bottom: 8px;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
   font-weight: 500;
 }
 
@@ -191,26 +189,27 @@ export default {
 .captcha-input-wrapper input {
   flex: 1;
   padding: 12px 16px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: #f1f5f9;
+  color: var(--color-text-primary);
   font-size: 1rem;
   transition: border-color 0.2s;
 }
 
 .captcha-input-wrapper input:focus {
   outline: none;
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .captcha-display {
-  position: relative;
   cursor: pointer;
   border-radius: 8px;
   overflow: hidden;
   transition: transform 0.2s;
+  height: 40px;
+  border: 1px solid var(--color-border);
 }
 
 .captcha-display:hover {
@@ -219,33 +218,11 @@ export default {
 
 .captcha-display canvas {
   display: block;
-  border-radius: 8px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-}
-
-.refresh-icon {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background: rgba(255, 255, 255, 0.8);
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-
-.captcha-display:hover .refresh-icon {
-  opacity: 1;
 }
 
 .error-message {
   margin-top: 8px;
-  color: #f87171;
+  color: var(--color-error);
   font-size: 0.875rem;
 }
 </style>

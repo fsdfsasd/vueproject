@@ -1,62 +1,81 @@
 <template>
-  <div class="register-form">
-    <Form @submit="onSubmit" :validation-schema="schema" v-slot="{ errors, isSubmitting }">
+  <div class="register-form-container">
+    <div class="form-header">
+      <h2 class="form-title">创建账号</h2>
+      <p class="form-subtitle">加入我们的游戏社区</p>
+    </div>
+
+    <Form @submit="onSubmit" :validation-schema="schema" class="register-form" v-slot="{ errors, isSubmitting }">
+      <!-- 用户名输入 -->
       <div class="form-group">
-        <label for="username">用户名</label>
-        <Field
-          id="username"
-          name="username"
-          type="text"
-          v-model="username"
-          placeholder="请输入用户名（4-16位字母数字组合）"
-          :class="{ 'error': errors.username }"
-        />
+        <label for="username" class="form-label">用户名</label>
+        <div class="input-wrapper">
+          <Field
+            id="username"
+            name="username"
+            type="text"
+            class="form-input"
+            :class="{ 'error': errors.username }"
+            placeholder="请输入用户名（4-16位字母数字组合）"
+          />
+        </div>
         <ErrorMessage name="username" class="error-message" />
       </div>
       
+      <!-- 手机号输入 -->
       <div class="form-group">
-        <label for="phone">手机号</label>
-        <Field
-          id="phone"
-          name="phone"
-          type="text"
-          v-model="phone"
-          placeholder="请输入手机号"
-          :class="{ 'error': errors.phone }"
-        />
+        <label for="phone" class="form-label">手机号</label>
+        <div class="input-wrapper">
+          <Field
+            id="phone"
+            name="phone"
+            type="text"
+            class="form-input"
+            :class="{ 'error': errors.phone }"
+            placeholder="请输入手机号"
+          />
+        </div>
         <ErrorMessage name="phone" class="error-message" />
       </div>
       
+      <!-- 邮箱输入 -->
       <div class="form-group">
-        <label for="email">邮箱</label>
-        <Field
-          id="email"
-          name="email"
-          type="email"
-          v-model="email"
-          placeholder="请输入您的邮箱"
-          :class="{ 'error': errors.email }"
-        />
+        <label for="email" class="form-label">邮箱</label>
+        <div class="input-wrapper">
+          <Field
+            id="email"
+            name="email"
+            type="email"
+            class="form-input"
+            :class="{ 'error': errors.email }"
+            placeholder="请输入您的邮箱"
+          />
+        </div>
         <ErrorMessage name="email" class="error-message" />
       </div>
       
+      <!-- 密码输入 -->
       <div class="form-group">
-        <label for="password">密码</label>
-        <div class="password-input-wrapper">
+        <label for="password" class="form-label">密码</label>
+        <div class="input-wrapper">
           <Field
             id="password"
             name="password"
             :type="showPassword ? 'text' : 'password'"
-            v-model="password"
-            placeholder="请输入密码（至少8位含大小写字母与特殊符号）"
+            class="form-input"
             :class="{ 'error': errors.password }"
+            placeholder="至少8位含大小写字母与特殊符号"
+            @input="updatePasswordStrength"
+            v-model="passwordValue"
           />
-          <button type="button" class="toggle-password" @click="togglePassword">
+          <button type="button" class="password-toggle" @click="showPassword = !showPassword">
             {{ showPassword ? '👁️' : '👁️‍🗨️' }}
           </button>
         </div>
         <ErrorMessage name="password" class="error-message" />
-        <div class="password-strength" v-if="password">
+        
+        <!-- Password Strength Meter -->
+        <div class="password-strength" v-if="passwordValue">
           <div class="strength-bar">
             <div 
               class="strength-fill" 
@@ -68,34 +87,28 @@
         </div>
       </div>
       
+      <!-- 确认密码输入 -->
       <div class="form-group">
-        <label for="confirmPassword">确认密码</label>
-        <div class="password-input-wrapper">
+        <label for="confirmPassword" class="form-label">确认密码</label>
+        <div class="input-wrapper">
           <Field
             id="confirmPassword"
             name="confirmPassword"
             :type="showConfirmPassword ? 'text' : 'password'"
-            v-model="confirmPassword"
-            placeholder="请再次输入密码"
+            class="form-input"
             :class="{ 'error': errors.confirmPassword }"
+            placeholder="请再次输入密码"
           />
-          <button type="button" class="toggle-password" @click="toggleConfirmPassword">
+          <button type="button" class="password-toggle" @click="showConfirmPassword = !showConfirmPassword">
             {{ showConfirmPassword ? '👁️' : '👁️‍🗨️' }}
           </button>
         </div>
         <ErrorMessage name="confirmPassword" class="error-message" />
       </div>
-      
+
+      <!-- 头像选择 -->
       <div class="form-group">
-        <Captcha 
-          v-model="captcha" 
-          @validation="onCaptchaValidation"
-          ref="captchaRef"
-        />
-      </div>
-      
-      <div class="form-group">
-        <label for="avatar">选择头像</label>
+        <label class="form-label">选择头像</label>
         <div class="avatar-selector">
           <div 
             v-for="avatar in avatarOptions" 
@@ -109,290 +122,224 @@
         </div>
       </div>
       
-      <div class="form-options">
-        <label class="checkbox-container">
-          <Field name="agreeTerms" type="checkbox" v-model="agreeTerms" />
-          <span class="checkmark"></span>
-          我同意<a href="#" class="terms-link">用户协议</a>和<a href="#" class="terms-link">隐私政策</a>
-        </label>
+      <!-- Captcha -->
+      <div class="form-group">
+        <Captcha 
+          v-model="captchaValue" 
+          @validation="onCaptchaValidation"
+          :required="true"
+          ref="captchaRef"
+        />
       </div>
       
-      <button type="submit" class="auth-button" :disabled="isSubmitting || !captchaValid">
-        <span v-if="!isSubmitting">注册</span>
-        <span v-else class="loading-spinner"></span>
-      </button>
-      
-      <div v-if="errorMessage" class="error-message">
-        {{ errorMessage }}
-      </div>
+      <!-- 提交按钮 -->
+      <GlobalButton 
+        type="submit" 
+        class="submit-button" 
+        :loading="isSubmitting"
+        :disabled="isSubmitting"
+      >
+        注册
+      </GlobalButton>
     </Form>
   </div>
 </template>
 
-<script>
-import { ref, reactive, computed, watch } from 'vue'
+<script setup>
+import { ref } from 'vue'
 import { Form, Field, ErrorMessage } from 'vee-validate'
 import * as yup from 'yup'
+import { useUserStore } from '@/stores/userStore'
 import Captcha from './Captcha.vue'
+import { 
+  usernameSchema, 
+  passwordSchema, 
+  phoneSchema, 
+  emailSchema 
+} from '@/utils/validationRules'
 
-export default {
-  name: 'RegisterForm',
-  components: {
-    Form,
-    Field,
-    ErrorMessage,
-    Captcha
-  },
-  emits: ['register-success', 'register-error'],
-  setup(props, { emit }) {
-    const username = ref('')
-    const phone = ref('')
-    const email = ref('')
-    const password = ref('')
-    const confirmPassword = ref('')
-    const captcha = ref('')
-    const selectedAvatar = ref('👤')
-    const agreeTerms = ref(false)
-    const showPassword = ref(false)
-    const showConfirmPassword = ref(false)
-    const captchaValid = ref(false)
-    const errorMessage = ref('')
-    const captchaRef = ref(null)
-    
-    // 头像选项
-    const avatarOptions = [
-      '👤', '😎', '🦴', '⚔️', '🐰', '🌟', '🌻', '🌃', '🤖', '🎮', '🎯', '🎲'
-    ]
-    
-    // 密码强度计算
-    const passwordStrength = computed(() => {
-      if (!password.value) return 0
-      
-      let strength = 0
-      
-      // 长度检查
-      if (password.value.length >= 8) strength += 20
-      if (password.value.length >= 12) strength += 10
-      
-      // 包含小写字母
-      if (/[a-z]/.test(password.value)) strength += 20
-      
-      // 包含大写字母
-      if (/[A-Z]/.test(password.value)) strength += 20
-      
-      // 包含数字
-      if (/[0-9]/.test(password.value)) strength += 15
-      
-      // 包含特殊字符
-      if (/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password.value)) strength += 15
-      
-      return Math.min(strength, 100)
-    })
-    
-    // 密码强度百分比
-    const passwordStrengthPercentage = computed(() => passwordStrength.value)
-    
-    // 密码强度类名
-    const passwordStrengthClass = computed(() => {
-      if (passwordStrength.value < 40) return 'weak'
-      if (passwordStrength.value < 70) return 'medium'
-      return 'strong'
-    })
-    
-    // 密码强度文本
-    const passwordStrengthText = computed(() => {
-      if (passwordStrength.value < 40) return '弱'
-      if (passwordStrength.value < 70) return '中等'
-      return '强'
-    })
-    
-    // 表单验证规则
-    const schema = yup.object({
-      username: yup
-        .string()
-        .required('请输入用户名')
-        .matches(/^[a-zA-Z0-9]{4,16}$/, '用户名必须是4-16位字母数字组合'),
-      phone: yup
-        .string()
-        .required('请输入手机号')
-        .matches(/^1[3-9]\d{9}$/, '请输入有效的手机号'),
-      email: yup
-        .string()
-        .required('请输入邮箱')
-        .email('请输入有效的邮箱地址'),
-      password: yup
-        .string()
-        .required('请输入密码')
-        .min(8, '密码至少需要8位')
-        .matches(
-          /^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[!@#\$%\^&\*])/,
-          '密码必须包含大小写字母、数字和特殊符号'
-        ),
-      confirmPassword: yup
-        .string()
-        .required('请确认密码')
-        .oneOf([yup.ref('password'), null], '两次输入的密码不一致'),
-      agreeTerms: yup
-        .boolean()
-        .oneOf([true], '请同意用户协议和隐私政策')
-    })
-    
-    // 切换密码显示状态
-    const togglePassword = () => {
-      showPassword.value = !showPassword.value
+const emit = defineEmits(['register-success', 'register-error'])
+
+const userStore = useUserStore()
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+const passwordValue = ref('')
+const captchaValue = ref('')
+const captchaValid = ref(false)
+const captchaRef = ref(null)
+const selectedAvatar = ref('👤')
+
+const avatarOptions = [
+  '👤', '😎', '🦴', '⚔️', '🐰', '🌟', '🌻', '🌃', '🤖', '🎮', '🎯', '🎲'
+]
+
+// Validation Schema
+const schema = yup.object({
+  username: usernameSchema,
+  phone: phoneSchema,
+  email: emailSchema,
+  password: passwordSchema,
+  confirmPassword: yup.string()
+    .required('请确认密码')
+    .oneOf([yup.ref('password')], '两次输入的密码不一致')
+})
+
+const onCaptchaValidation = (isValid) => {
+  captchaValid.value = isValid
+}
+
+// Password Strength Logic
+const passwordStrengthPercentage = ref(0)
+const passwordStrengthClass = ref('')
+const passwordStrengthText = ref('')
+
+const updatePasswordStrength = () => {
+  const val = passwordValue.value
+  let score = 0
+  if (!val) {
+    passwordStrengthPercentage.value = 0
+    return
+  }
+  
+  if (val.length >= 8) score += 20
+  if (/[A-Z]/.test(val)) score += 20
+  if (/[a-z]/.test(val)) score += 20
+  if (/[0-9]/.test(val)) score += 20
+  if (/[^A-Za-z0-9]/.test(val)) score += 20
+  
+  passwordStrengthPercentage.value = score
+  
+  if (score < 40) {
+    passwordStrengthClass.value = 'weak'
+    passwordStrengthText.value = '弱'
+  } else if (score < 80) {
+    passwordStrengthClass.value = 'medium'
+    passwordStrengthText.value = '中'
+  } else {
+    passwordStrengthClass.value = 'strong'
+    passwordStrengthText.value = '强'
+  }
+}
+
+const onSubmit = async (values, { setErrors }) => {
+  if (!captchaValid.value) {
+    if (captchaRef.value) captchaRef.value.validateCaptcha()
+    return
+  }
+
+  try {
+    const registerData = {
+      ...values,
+      avatar: selectedAvatar.value
     }
     
-    const toggleConfirmPassword = () => {
-      showConfirmPassword.value = !showConfirmPassword.value
-    }
+    const result = await userStore.register(registerData)
     
-    // 验证码验证回调
-    const onCaptchaValidation = (isValid) => {
-      captchaValid.value = isValid
+    if (result.success) {
+      emit('register-success', result.data)
+    } else {
+      setErrors({ apiError: result.message })
+      emit('register-error', result.message)
+      // Refresh captcha on error
+      if (captchaRef.value) captchaRef.value.refreshCaptcha()
     }
-    
-    // 表单提交
-    const onSubmit = async (values) => {
-      if (!captchaValid.value) {
-        errorMessage.value = '请输入正确的验证码'
-        return
-      }
-      
-      errorMessage.value = ''
-      
-      try {
-        // 调用用户存储的注册方法
-        const { useUserStore } = await import('@/stores/userStore')
-        const userStore = useUserStore()
-        
-        const result = await userStore.register({
-          username: values.username,
-          phone: values.phone,
-          email: values.email,
-          password: values.password,
-          avatar: selectedAvatar.value
-        })
-        
-        if (result.success) {
-          emit('register-success', {
-            username: values.username,
-            phone: values.phone,
-            email: values.email,
-            avatar: selectedAvatar.value
-          })
-        } else {
-          errorMessage.value = result.message || '注册失败，请稍后再试'
-          // 刷新验证码
-          if (captchaRef.value) {
-            captchaRef.value.refreshCaptcha()
-          }
-        }
-      } catch (error) {
-        errorMessage.value = error.message || '注册失败，请稍后再试'
-        // 刷新验证码
-        if (captchaRef.value) {
-          captchaRef.value.refreshCaptcha()
-        }
-      }
-    }
-    
-    return {
-      username,
-      phone,
-      email,
-      password,
-      confirmPassword,
-      captcha,
-      selectedAvatar,
-      agreeTerms,
-      showPassword,
-      showConfirmPassword,
-      captchaValid,
-      errorMessage,
-      captchaRef,
-      avatarOptions,
-      passwordStrengthPercentage,
-      passwordStrengthClass,
-      passwordStrengthText,
-      schema,
-      togglePassword,
-      toggleConfirmPassword,
-      onCaptchaValidation,
-      onSubmit
-    }
+  } catch (error) {
+    console.error('Register error:', error)
+    setErrors({ apiError: '注册发生错误，请稍后重试' })
   }
 }
 </script>
 
 <style scoped>
-.register-form {
-  margin-bottom: 30px;
+.register-form-container {
+  width: 100%;
+}
+
+.form-header {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.form-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--color-text-primary);
+  margin-bottom: 8px;
+}
+
+.form-subtitle {
+  color: var(--color-text-secondary);
+  font-size: 0.95rem;
 }
 
 .form-group {
   margin-bottom: 20px;
 }
 
-.form-group label {
+.form-label {
   display: block;
   margin-bottom: 8px;
-  color: #e2e8f0;
+  color: var(--color-text-primary);
   font-weight: 500;
 }
 
-.form-group input {
+.input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.form-input {
   width: 100%;
   padding: 12px 16px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
-  color: #f1f5f9;
+  color: var(--color-text-primary);
   font-size: 1rem;
-  transition: border-color 0.2s;
+  transition: all 0.2s;
 }
 
-.form-group input:focus {
+.form-input:focus {
   outline: none;
-  border-color: #8b5cf6;
-  box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
-.form-group input.error {
-  border-color: #f87171;
+.form-input.error {
+  border-color: var(--color-error);
 }
 
-.password-input-wrapper {
-  position: relative;
-}
-
-.password-input-wrapper input {
-  padding-right: 45px;
-}
-
-.toggle-password {
+.password-toggle {
   position: absolute;
   right: 12px;
-  top: 50%;
-  transform: translateY(-50%);
   background: none;
   border: none;
   cursor: pointer;
   font-size: 1.2rem;
-  opacity: 0.7;
-  transition: opacity 0.2s;
+  color: var(--color-text-secondary);
+  padding: 4px;
 }
 
-.toggle-password:hover {
-  opacity: 1;
+.error-message {
+  margin-top: 6px;
+  color: var(--color-error);
+  font-size: 0.875rem;
 }
 
+.submit-button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+/* Password Strength */
 .password-strength {
   margin-top: 8px;
 }
 
 .strength-bar {
   height: 4px;
-  background: rgba(148, 163, 184, 0.2);
+  background: var(--color-bg-tertiary);
   border-radius: 2px;
   overflow: hidden;
   margin-bottom: 4px;
@@ -400,32 +347,19 @@ export default {
 
 .strength-fill {
   height: 100%;
-  transition: width 0.3s ease;
+  transition: width 0.3s ease, background-color 0.3s ease;
 }
 
-.strength-fill.weak {
-  background-color: #f87171;
-}
-
-.strength-fill.medium {
-  background-color: #fbbf24;
-}
-
-.strength-fill.strong {
-  background-color: #34d399;
-}
+.strength-fill.weak { background-color: var(--color-error); }
+.strength-fill.medium { background-color: var(--color-warning); }
+.strength-fill.strong { background-color: var(--color-success); }
 
 .strength-text {
   font-size: 0.75rem;
-  color: #94a3b8;
+  color: var(--color-text-secondary);
 }
 
-.error-message {
-  color: #f87171;
-  font-size: 0.875rem;
-  margin-top: 8px;
-}
-
+/* Avatar Selector */
 .avatar-selector {
   display: flex;
   flex-wrap: wrap;
@@ -439,8 +373,8 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  background: var(--color-bg-primary);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 1.5rem;
   cursor: pointer;
@@ -448,106 +382,12 @@ export default {
 }
 
 .avatar-option:hover {
-  background: rgba(139, 92, 246, 0.1);
-  border-color: rgba(139, 92, 246, 0.3);
+  background: var(--color-bg-secondary);
+  border-color: var(--color-primary-light);
 }
 
 .avatar-option.selected {
-  background: rgba(139, 92, 246, 0.2);
-  border-color: #8b5cf6;
-}
-
-.form-options {
-  margin-bottom: 24px;
-}
-
-.checkbox-container {
-  display: flex;
-  align-items: center;
-  color: #94a3b8;
-  font-size: 0.875rem;
-  cursor: pointer;
-}
-
-.checkbox-container input {
-  display: none;
-}
-
-.checkmark {
-  width: 18px;
-  height: 18px;
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 4px;
-  margin-right: 8px;
-  position: relative;
-  transition: background-color 0.2s, border-color 0.2s;
-}
-
-.checkbox-container input:checked + .checkmark {
-  background: #8b5cf6;
-  border-color: #8b5cf6;
-}
-
-.checkbox-container input:checked + .checkmark::after {
-  content: '';
-  position: absolute;
-  top: 3px;
-  left: 6px;
-  width: 5px;
-  height: 10px;
-  border: solid white;
-  border-width: 0 2px 2px 0;
-  transform: rotate(45deg);
-}
-
-.terms-link {
-  color: #8b5cf6;
-  text-decoration: none;
-  font-size: 0.875rem;
-  transition: color 0.2s;
-}
-
-.terms-link:hover {
-  color: #a78bfa;
-}
-
-.auth-button {
-  width: 100%;
-  padding: 14px;
-  background: linear-gradient(to right, #8b5cf6, #ec4899);
-  border: none;
-  border-radius: 8px;
-  color: white;
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.auth-button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 20px -5px rgba(139, 92, 246, 0.5);
-}
-
-.auth-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-  transform: none;
-  box-shadow: none;
-}
-
-.loading-spinner {
-  display: inline-block;
-  width: 20px;
-  height: 20px;
-  border: 2px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  border-top-color: white;
-  animation: spin 1s ease-in-out infinite;
-}
-
-@keyframes spin {
-  to { transform: rotate(360deg); }
+  background: var(--color-primary-light);
+  border-color: var(--color-primary);
 }
 </style>
