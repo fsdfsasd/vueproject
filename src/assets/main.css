@@ -4,6 +4,9 @@
 /* === 布局基础样式 === */
 body {
   position: relative;
+  background-color: var(--color-bg-secondary);
+  color: var(--color-text-primary);
+  transition: background-color 0.3s, color 0.3s;
 }
 
 #app {

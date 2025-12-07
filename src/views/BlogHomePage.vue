@@ -2,6 +2,11 @@
   <div class="ciyuanhuilang-homepage">
     <div class="main-content-wrapper">
       
+      <!-- Banner Section -->
+      <div class="home-header-section">
+        <Banner />
+      </div>
+
       <!-- 搜索弹窗 -->
       <div class="search-modal" v-if="showSearchModal" @click.self="showSearchModal = false">
         <div class="search-modal-content">
@@ -123,6 +128,7 @@ import NavItem from '../components/NavItem.vue'
 import CommunityItem from '../components/CommunityItem.vue'
 import AIChatDialog from '../components/AIChatDialog.vue'
 import CreatePostModal from '../components/CreatePostModal.vue'
+import Banner from '@/components/Banner.vue'
 
 export default {
     name: 'BlogHomePage',
@@ -131,7 +137,8 @@ export default {
       NavItem,
       CommunityItem,
       AIChatDialog,
-      CreatePostModal
+      CreatePostModal,
+      Banner
     },
     setup() {
       // 获取router实例
@@ -572,14 +579,14 @@ export default {
 .ciyuanhuilang-homepage {
   width: 100%;
   min-height: 100vh;
-  background-color: #ffffff;
-  transition: background-color 0.05s ease;
+  background-color: var(--color-bg-secondary);
+  transition: background-color 0.3s ease;
 }
 
 .main-content-wrapper {
   max-width: 1200px;
   margin: 0 auto;
-  background-color: #ffffff;
+  background-color: transparent;
 }
 
 /* 搜索弹窗 */
@@ -601,16 +608,17 @@ export default {
   width: 100%;
   max-width: 600px;
   margin-top: 80px;
-  background-color: white;
+  background-color: var(--color-bg-card);
   border-radius: 12px;
   box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
   overflow: hidden;
   animation: slideUp 0.05s ease-out;
+  color: var(--color-text-primary);
 }
 
 .search-modal-header {
   padding: 16px;
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--color-border);
   display: flex;
   align-items: center;
   gap: 12px;
@@ -619,22 +627,24 @@ export default {
 .search-modal-input {
   flex: 1;
   padding: 10px 16px;
-  border: 1px solid #e5e7eb;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 16px;
   outline: none;
   transition: all 0.2s ease;
+  background-color: var(--color-bg-primary);
+  color: var(--color-text-primary);
 }
 
 .search-modal-input:focus {
-  border-color: #4a9eff;
-  box-shadow: 0 0 0 3px rgba(74, 158, 255, 0.1);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-light);
 }
 
 .search-modal-close {
   background: none;
   border: none;
-  color: #6b7280;
+  color: var(--color-text-secondary);
   cursor: pointer;
   padding: 8px;
   border-radius: 50%;
@@ -642,8 +652,8 @@ export default {
 }
 
 .search-modal-close:hover {
-  color: #111827;
-  background-color: #f3f4f6;
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-hover);
 }
 
 .search-modal-body {
@@ -658,7 +668,7 @@ export default {
   padding: 30px;
   display: flex;
   gap: 20px;
-  background-color: #ffffff;
+  background-color: transparent;
 }
 
 /* 左侧导航 */
@@ -675,11 +685,11 @@ export default {
 }
 
 .sidebar-nav {
-  background-color: white;
+  background-color: var(--color-bg-card);
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   transition: all 0.3s ease;
 }
 
@@ -698,31 +708,31 @@ export default {
   font-size: 14px;
   font-weight: 500;
   color: #ffffff;
-  background-color: #4a9eff;
+  background-color: var(--color-primary);
   box-shadow: 0 2px 4px rgba(74, 158, 255, 0.2);
 }
 
 .nav-item:hover {
-  background-color: #3584e4;
+  background-color: var(--color-primary-hover);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(74, 158, 255, 0.3);
 }
 
 .nav-item.active {
-  background-color: #ffffff;
-  color: #4a9eff;
-  border: 1px solid #4a9eff;
-  box-shadow: 0 2px 4px rgba(74, 158, 255, 0.1);
+  background-color: var(--color-bg-card);
+  color: var(--color-primary);
+  border: 1px solid var(--color-primary);
+  box-shadow: 0 2px 4px var(--color-primary-light);
 }
 
 .nav-item.special {
-  background-color: #2563eb;
+  background-color: var(--color-primary-hover); /* Using hover color as a distinct blue */
   color: white;
   margin-top: 12px;
 }
 
 .nav-item.special:hover {
-  background-color: #1d4ed8;
+  filter: brightness(0.9);
   transform: translateY(-1px);
   box-shadow: 0 4px 8px rgba(37, 99, 235, 0.3);
 }
@@ -744,16 +754,16 @@ export default {
 
 /* 内容区域 */
 .content-area {
-  background-color: white;
+  background-color: var(--color-bg-card);
   border-radius: 8px;
   padding: 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   transition: all 0.3s ease;
 }
 
 .post-card {
-  border-bottom: 1px solid #e5e7eb;
+  border-bottom: 1px solid var(--color-border);
   padding-bottom: 20px;
   margin-bottom: 20px;
   transition: all 0.3s ease;
@@ -776,14 +786,14 @@ export default {
   justify-content: center;
   padding: 30px 0;
   gap: 12px;
-  color: #6b7280;
+  color: var(--color-text-secondary);
 }
 
 .loading-spinner {
   width: 32px;
   height: 32px;
-  border: 3px solid #e5e7eb;
-  border-top: 3px solid #4a9eff;
+  border: 3px solid var(--color-border);
+  border-top: 3px solid var(--color-primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -797,9 +807,9 @@ export default {
   width: 100%;
   padding: 12px 20px;
   margin-top: 20px;
-  background-color: #f9fafb;
-  color: #4a9eff;
-  border: 1px solid #e5e7eb;
+  background-color: var(--color-bg-tertiary);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font-size: 14px;
   font-weight: 500;
@@ -808,8 +818,8 @@ export default {
 }
 
 .load-more-btn:hover {
-  background-color: #eff6ff;
-  border-color: #4a9eff;
+  background-color: var(--color-bg-hover);
+  border-color: var(--color-primary);
   transform: translateY(-1px);
 }
 
@@ -823,7 +833,7 @@ export default {
 .no-more-content {
   text-align: center;
   padding: 30px 0;
-  color: #9ca3af;
+  color: var(--color-text-muted);
   font-size: 14px;
 }
 
@@ -841,21 +851,21 @@ export default {
 }
 
 .hot-communities {
-  background-color: white;
+  background-color: var(--color-bg-card);
   border-radius: 8px;
   padding: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  border: 1px solid #e5e7eb;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--color-border);
   transition: all 0.3s ease;
 }
 
 .section-title {
   font-size: 16px;
   font-weight: 600;
-  color: #111827;
+  color: var(--color-text-primary);
   margin-bottom: 16px;
   padding-bottom: 8px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .community-list {
@@ -886,7 +896,7 @@ export default {
 }
 
 .community-info:hover .community-name {
-  color: #4a9eff;
+  color: var(--color-primary);
 }
 
 .community-icon {
@@ -898,7 +908,7 @@ export default {
   justify-content: center;
   font-size: 16px;
   color: white;
-  background-color: #4a9eff;
+  background-color: var(--color-primary);
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
   transition: all 0.2s ease;
 }
@@ -910,32 +920,32 @@ export default {
 
 .community-name {
   font-size: 14px;
-  color: #374151;
+  color: var(--color-text-primary);
   font-weight: 500;
   transition: color 0.2s ease;
 }
 
 .view-btn {
   padding: 4px 12px;
-  border: 1px solid #d1d5db;
+  border: 1px solid var(--color-border);
   border-radius: 6px;
-  background-color: white;
-  color: #6b7280;
+  background-color: var(--color-bg-card);
+  color: var(--color-text-secondary);
   font-size: 12px;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .view-btn:hover {
-  border-color: #4a9eff;
-  color: #4a9eff;
-  background-color: #eff6ff;
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+  background-color: var(--color-bg-hover);
 }
 
 .view-all {
   display: block;
   text-align: center;
-  color: #4a9eff;
+  color: var(--color-primary);
   font-size: 14px;
   text-decoration: none;
   padding: 8px;
@@ -945,7 +955,7 @@ export default {
 }
 
 .view-all:hover {
-  background-color: #eff6ff;
+  background-color: var(--color-bg-hover);
   transform: translateY(-1px);
 }
 

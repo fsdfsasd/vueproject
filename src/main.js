@@ -9,6 +9,8 @@ import App from './App.vue'
 import router from './router'
 import { useUserStore } from './stores/userStore'
 import { initDatabase } from './utils/localDatabase.js'
+import GlobalButton from './components/global/GlobalButton.vue'
+import GlobalCard from './components/global/GlobalCard.vue'
 
 // 初始化本地数据库
 initDatabase()
@@ -20,6 +22,9 @@ const pinia = createPinia()
 for (const [key, component] of Object.entries(ElementPlusIconsVue)) {
   app.component(key, component)
 }
+
+app.component('GlobalButton', GlobalButton)
+app.component('GlobalCard', GlobalCard)
 
 app.use(pinia)
 app.use(router)

@@ -1,5 +1,5 @@
 <template>
-  <nav class="navbar">
+  <nav class="navbar" :class="{ 'scrolled': isScrolled }">
     <div class="navbar-container">
       <!-- Logo和品牌名称 -->
       <div class="navbar-brand">
@@ -51,6 +51,12 @@
             <span class="search-icon">🔍</span>
           </button>
         </div>
+
+        <!-- 主题切换 -->
+        <button class="theme-toggle" @click="themeStore.toggleTheme" :title="themeStore.isDark ? '切换到亮色模式' : '切换到暗色模式'">
+          <span v-if="themeStore.isDark">🌞</span>
+          <span v-else>🌙</span>
+        </button>
         
         <!-- 用户菜单 -->
         <div v-if="userStore.isLoggedIn" class="user-menu">
@@ -157,6 +163,7 @@
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
+import { useThemeStore } from '@/stores/themeStore'
 import NotificationComponent from './NotificationComponent.vue'
 
 export default {
@@ -167,10 +174,17 @@ export default {
   setup() {
     const router = useRouter()
     const userStore = useUserStore()
+    const themeStore = useThemeStore()
     
     const searchQuery = ref('')
     const showUserDropdown = ref(false)
     const showMobileMenu = ref(false)
+    const isScrolled = ref(false)
+    
+    // 处理滚动
+    const handleScroll = () => {
+      isScrolled.value = window.scrollY > 50
+    }
     
     // 处理搜索
     const handleSearch = () => {
@@ -225,17 +239,21 @@ export default {
     
     onMounted(() => {
       document.addEventListener('click', handleClickOutside)
+      window.addEventListener('scroll', handleScroll)
     })
     
     onUnmounted(() => {
       document.removeEventListener('click', handleClickOutside)
+      window.removeEventListener('scroll', handleScroll)
     })
     
     return {
       userStore,
+      themeStore,
       searchQuery,
       showUserDropdown,
       showMobileMenu,
+      isScrolled,
       handleSearch,
       toggleUserDropdown,
       closeUserDropdown,
@@ -256,7 +274,31 @@ export default {
   backdrop-filter: blur(10px);
   border-bottom: 1px solid rgba(229, 231, 235, 0.8);
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  transition: all 0.3s ease;
 }
+
+.navbar.scrolled {
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.theme-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 1.2rem;
+  padding: 8px;
+  border-radius: 50%;
+  transition: background-color 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-toggle:hover {
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
 
 .navbar-container {
   max-width: 1280px;
@@ -568,5 +610,46 @@ export default {
   .brand-name {
     display: none;
   }
+}
+
+/* Dark Mode Support */
+:global(.dark-mode) .navbar {
+  background: rgba(30, 41, 59, 0.95);
+  border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+:global(.dark-mode) .navbar.scrolled {
+  background: rgba(30, 41, 59, 0.85);
+}
+
+:global(.dark-mode) .brand-link {
+  color: #f8fafc;
+}
+
+:global(.dark-mode) .nav-link {
+  color: #cbd5e1;
+}
+
+:global(.dark-mode) .nav-link:hover {
+  background: rgba(255, 255, 255, 0.1);
+  color: #f8fafc;
+}
+
+:global(.dark-mode) .theme-toggle {
+  color: #fbbf24;
+}
+
+:global(.dark-mode) .mobile-menu-button {
+  color: #cbd5e1;
+}
+
+:global(.dark-mode) .mobile-menu {
+  background: rgba(30, 41, 59, 0.95);
+  border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+:global(.dark-mode) .mobile-nav-link {
+  color: #cbd5e1;
+  border-bottom-color: rgba(255, 255, 255, 0.1);
 }
 </style>

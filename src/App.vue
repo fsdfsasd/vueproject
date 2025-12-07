@@ -14,6 +14,9 @@
       <RouterView :key="$route.fullPath" />
     </transition>
     
+    <!-- 底部 (懒加载) -->
+    <AppFooter />
+
     <!-- 全局通知提示 -->
     <div v-if="notification.show" class="global-notification" :class="notification.type">
       <div class="notification-content">
@@ -30,8 +33,13 @@
 
 <script setup>
 import { RouterView } from 'vue-router'
-import { ref, provide, onMounted, onUnmounted } from 'vue'
+import { ref, provide, onMounted, onUnmounted, defineAsyncComponent } from 'vue'
 import AppNavbar from '@/components/AppNavbar.vue'
+
+// 懒加载 Footer
+const AppFooter = defineAsyncComponent(() =>
+  import('@/components/AppFooter.vue')
+)
 
 // 全局状态管理
 const isLoading = ref(false)
