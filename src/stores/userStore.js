@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { authAPI } from '@/utils/apiService'
 import { PERMISSION_LEVELS } from '@/utils/permission.js'
+import { userCache } from '@/utils/cache.js'
 
 export const useUserStore = defineStore('user', () => {
   // 状态
@@ -231,8 +232,14 @@ export const useUserStore = defineStore('user', () => {
     if (user.value) {
       user.value = { ...user.value, ...newUserData }
       localStorage.setItem('user', JSON.stringify(user.value))
+      // 缓存用户信息
+      userCache.setUserInfo(user.value)
     }
   }
+  
+  // Update profile alias for compatibility
+  const updateProfile = updateUser
+
   
   // 添加游戏到收藏
   const addToFavorites = (gameId) => {
@@ -338,6 +345,7 @@ export const useUserStore = defineStore('user', () => {
     checkAuthStatus,
     refreshToken,
     updateUser,
+    updateProfile,
     addToFavorites,
     removeFromFavorites,
     isGameFavorited,

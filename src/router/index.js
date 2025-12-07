@@ -492,7 +492,55 @@ const router = createRouter({
         title: '个人中心',
         preload: true,
         priority: 'idle'
-      }
+      },
+      children: [
+        {
+          path: '',
+          redirect: '/profile-center/overview'
+        },
+        {
+          path: 'overview',
+          name: 'profile-overview',
+          component: () => import('@/components/UserProfile.vue'),
+          meta: { title: '个人资料' }
+        },
+        {
+          path: 'edit',
+          name: 'profile-edit',
+          component: () => import('@/components/ProfileEditor.vue'),
+          meta: { title: '编辑资料' }
+        },
+        {
+           path: 'orders',
+           name: 'profile-orders',
+           component: () => import('@/components/OrderList.vue'),
+           meta: { title: '订单记录' }
+         },
+         {
+           path: 'favorites',
+           name: 'profile-favorites',
+           component: () => import('@/components/profile/UserFavorites.vue'),
+           meta: { title: '收藏游戏' }
+         },
+         {
+           path: 'posts',
+           name: 'profile-posts',
+           component: () => import('@/components/profile/UserPosts.vue'),
+           meta: { title: '我的帖子' }
+         },
+         {
+           path: 'reviews',
+           name: 'profile-reviews',
+           component: () => import('@/components/profile/UserReviews.vue'),
+           meta: { title: '我的评论' }
+         },
+         {
+           path: 'settings',
+           name: 'profile-settings',
+           component: () => import('@/components/profile/UserSettings.vue'),
+           meta: { title: '账户设置' }
+         }
+       ]
     },
     {
       path: '/auth',

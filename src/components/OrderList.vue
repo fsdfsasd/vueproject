@@ -462,6 +462,108 @@ export default {
       searchOrders()
     }, 500)
     
+    // 模拟订单数据生成
+    const generateMockOrders = () => {
+      return [
+        {
+          id: '1',
+          orderNumber: 'ORD202305010001',
+          status: 'delivered',
+          createdAt: '2023-05-01T10:30:00Z',
+          paidAt: '2023-05-01T10:35:00Z',
+          paymentMethod: 'alipay',
+          items: [
+            {
+              id: '1',
+              name: '赛博朋克2077',
+              type: 'game',
+              quantity: 1,
+              price: 298.00,
+              image: convertToLocalImage('https://picsum.photos/seed/cyberpunk/80/80.jpg')
+            }
+          ],
+          subtotal: 298.00,
+          shippingFee: 0,
+          discount: 20.00,
+          totalAmount: 278.00,
+          address: {
+            name: '张三',
+            phone: '13800138000',
+            province: '广东省',
+            city: '深圳市',
+            district: '南山区',
+            detail: '科技园南区XX大厦A座1001室'
+          }
+        },
+        {
+          id: '2',
+          orderNumber: 'ORD202305020002',
+          status: 'shipped',
+          createdAt: '2023-05-02T14:20:00Z',
+          paidAt: '2023-05-02T14:25:00Z',
+          paymentMethod: 'wechat',
+          items: [
+            {
+              id: '2',
+              name: '艾尔登法环',
+              type: 'game',
+              quantity: 1,
+              price: 298.00,
+              image: convertToLocalImage('https://picsum.photos/seed/eldenring/80/80.jpg')
+            },
+            {
+              id: '3',
+              name: '艾尔登法环官方原声带',
+              type: 'dlc',
+              quantity: 1,
+              price: 68.00,
+              image: convertToLocalImage('https://picsum.photos/seed/eldenring-soundtrack/80/80.jpg')
+            }
+          ],
+          subtotal: 366.00,
+          shippingFee: 10.00,
+          discount: 0,
+          totalAmount: 376.00,
+          address: {
+            name: '张三',
+            phone: '13800138000',
+            province: '广东省',
+            city: '深圳市',
+            district: '南山区',
+            detail: '科技园南区XX大厦A座1001室'
+          }
+        },
+        {
+          id: '3',
+          orderNumber: 'ORD202305030003',
+          status: 'pending',
+          createdAt: '2023-05-03T09:15:00Z',
+          items: [
+            {
+              id: '4',
+              name: '塞尔达传说：王国之泪',
+              type: 'game',
+              quantity: 1,
+              price: 429.00,
+              image: convertToLocalImage('https://picsum.photos/seed/zelda/80/80.jpg')
+            }
+          ],
+          subtotal: 429.00,
+          shippingFee: 0,
+          discount: 0,
+          totalAmount: 429.00,
+          address: {
+            name: '张三',
+            phone: '13800138000',
+            province: '广东省',
+            city: '深圳市',
+            district: '南山区',
+            detail: '科技园南区XX大厦A座1001室'
+          }
+        }
+      ]
+    }
+
     // 加载订单数据
     const loadOrders = async () => {
       try {
@@ -475,114 +577,17 @@ export default {
           return
         }
         
-        // 模拟API请求获取订单数据
-        // 实际应用中应该调用API
-        await new Promise(resolve => setTimeout(resolve, 1000))
+        // 使用Promise.all处理并发请求：获取订单列表和刷新用户状态
+        // 模拟API请求获取订单数据和用户状态检查
+        const [ordersResult, authResult] = await Promise.all([
+          new Promise(resolve => setTimeout(() => resolve(generateMockOrders()), 1000)),
+          userStore.checkAuthStatus()
+        ])
         
-        // 模拟订单数据
-        const mockOrders = [
-          {
-            id: '1',
-            orderNumber: 'ORD202305010001',
-            status: 'delivered',
-            createdAt: '2023-05-01T10:30:00Z',
-            paidAt: '2023-05-01T10:35:00Z',
-            paymentMethod: 'alipay',
-            items: [
-              {
-                id: '1',
-                name: '赛博朋克2077',
-                type: 'game',
-                quantity: 1,
-                price: 298.00,
-                image: convertToLocalImage('https://picsum.photos/seed/cyberpunk/80/80.jpg')
-              }
-            ],
-            subtotal: 298.00,
-            shippingFee: 0,
-            discount: 20.00,
-            totalAmount: 278.00,
-            address: {
-              name: '张三',
-              phone: '13800138000',
-              province: '广东省',
-              city: '深圳市',
-              district: '南山区',
-              detail: '科技园南区XX大厦A座1001室'
-            }
-          },
-          {
-            id: '2',
-            orderNumber: 'ORD202305020002',
-            status: 'shipped',
-            createdAt: '2023-05-02T14:20:00Z',
-            paidAt: '2023-05-02T14:25:00Z',
-            paymentMethod: 'wechat',
-            items: [
-              {
-                id: '2',
-                name: '艾尔登法环',
-                type: 'game',
-                quantity: 1,
-                price: 298.00,
-                image: convertToLocalImage('https://picsum.photos/seed/eldenring/80/80.jpg')
-              },
-              {
-                id: '3',
-                name: '艾尔登法环官方原声带',
-                type: 'dlc',
-                quantity: 1,
-                price: 68.00,
-                image: convertToLocalImage('https://picsum.photos/seed/eldenring-soundtrack/80/80.jpg')
-              }
-            ],
-            subtotal: 366.00,
-            shippingFee: 10.00,
-            discount: 0,
-            totalAmount: 376.00,
-            address: {
-              name: '张三',
-              phone: '13800138000',
-              province: '广东省',
-              city: '深圳市',
-              district: '南山区',
-              detail: '科技园南区XX大厦A座1001室'
-            }
-          },
-          {
-            id: '3',
-            orderNumber: 'ORD202305030003',
-            status: 'pending',
-            createdAt: '2023-05-03T09:15:00Z',
-            items: [
-              {
-                id: '4',
-                name: '塞尔达传说：王国之泪',
-                type: 'game',
-                quantity: 1,
-                price: 429.00,
-                image: convertToLocalImage('https://picsum.photos/seed/zelda/80/80.jpg')
-              }
-            ],
-            subtotal: 429.00,
-            shippingFee: 0,
-            discount: 0,
-            totalAmount: 429.00,
-            address: {
-              name: '张三',
-              phone: '13800138000',
-              province: '广东省',
-              city: '深圳市',
-              district: '南山区',
-              detail: '科技园南区XX大厦A座1001室'
-            }
-          }
-        ]
-        
-        orders.value = mockOrders
+        orders.value = ordersResult
         
         // 缓存订单数据
-        orderCache.setOrderList(mockOrders, filters)
+        orderCache.setOrderList(ordersResult, filters)
       } catch (error) {
         console.error('加载订单失败:', error)
       } finally {
