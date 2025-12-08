@@ -2,6 +2,7 @@
  * 权限控制工具类
  * 用于管理用户权限和敏感操作验证
  */
+import { computed } from 'vue'
 
 // 敏感操作类型
 export const SENSITIVE_ACTIONS = {

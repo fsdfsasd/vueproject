@@ -285,6 +285,7 @@ export default {
     
     // 表单错误
     const errors = reactive({})
+    const permissionErrors = ref({})
     
     // 状态变量
     const isSaving = ref(false)
@@ -350,10 +351,18 @@ export default {
       }
       return sensitiveFields[field] || false
     }
+
+    const getPermissionMessage = (action) => {
+      const messages = {
+        [SENSITIVE_ACTIONS.CHANGE_EMAIL]: '您没有修改邮箱的权限',
+        [SENSITIVE_ACTIONS.CHANGE_PHONE]: '您没有修改手机号的权限'
+      }
+      return messages[action] || '您没有权限执行此操作'
+    }
     
     // 检查字段权限
     const checkFieldPermission = (field) => {
-      const action = getSensitiveAction(field)
+      const action = isSensitiveField(field)
       if (action && !hasPermission(action)) {
         permissionErrors.value[field] = getPermissionMessage(action)
         return false
