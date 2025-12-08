@@ -4,7 +4,8 @@ import { useUserStore } from '@/stores/userStore'
 // 定义角色权限
 export const ROLES = {
   SUPER_ADMIN: 'super_admin', // 超级管理员
-  ADMIN: 'admin',             // 管理员
+  ADMIN: 'admin',             // 普通管理员
+  OPERATOR: 'operator',       // 普通访客
   USER: 'user'                // 普通用户
 }
 
@@ -15,6 +16,16 @@ export const PERMISSIONS = {
   USER_CREATE: 'user:create',
   USER_EDIT: 'user:edit',
   USER_DELETE: 'user:delete',
+  
+  // 订单管理
+  ORDER_VIEW: 'order:view',
+  ORDER_EDIT: 'order:edit',
+
+  // 游戏管理
+  GAME_VIEW: 'game:view',
+  GAME_CREATE: 'game:create',
+  GAME_EDIT: 'game:edit',
+  GAME_DELETE: 'game:delete',
   
   // 内容管理
   CONTENT_VIEW: 'content:view',
@@ -39,6 +50,12 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_EDIT,
     PERMISSIONS.USER_DELETE,
+    PERMISSIONS.ORDER_VIEW,
+    PERMISSIONS.ORDER_EDIT,
+    PERMISSIONS.GAME_VIEW,
+    PERMISSIONS.GAME_CREATE,
+    PERMISSIONS.GAME_EDIT,
+    PERMISSIONS.GAME_DELETE,
     PERMISSIONS.CONTENT_VIEW,
     PERMISSIONS.CONTENT_CREATE,
     PERMISSIONS.CONTENT_EDIT,
@@ -49,16 +66,31 @@ export const ROLE_PERMISSIONS = {
     PERMISSIONS.DATA_EXPORT
   ],
   [ROLES.ADMIN]: [
-    // 管理员拥有大部分权限，但不能修改系统设置
+    // 普通管理员拥有大部分权限，但不能修改系统设置
     PERMISSIONS.USER_VIEW,
     PERMISSIONS.USER_CREATE,
     PERMISSIONS.USER_EDIT,
+    PERMISSIONS.ORDER_VIEW,
+    PERMISSIONS.ORDER_EDIT,
+    PERMISSIONS.GAME_VIEW,
+    PERMISSIONS.GAME_CREATE,
+    PERMISSIONS.GAME_EDIT,
+    PERMISSIONS.GAME_DELETE,
     PERMISSIONS.CONTENT_VIEW,
     PERMISSIONS.CONTENT_CREATE,
     PERMISSIONS.CONTENT_EDIT,
     PERMISSIONS.CONTENT_DELETE,
     PERMISSIONS.DATA_VIEW,
     PERMISSIONS.DATA_EXPORT
+  ],
+  [ROLES.OPERATOR]: [
+    // 运营人员主要负责内容管理和数据查看
+    PERMISSIONS.GAME_VIEW,
+    PERMISSIONS.CONTENT_VIEW,
+    PERMISSIONS.CONTENT_CREATE,
+    PERMISSIONS.CONTENT_EDIT,
+    PERMISSIONS.CONTENT_DELETE,
+    PERMISSIONS.DATA_VIEW
   ],
   [ROLES.USER]: [
     // 普通用户只有查看权限
@@ -74,7 +106,7 @@ export function hasPermission(permission) {
     return false
   }
   
-  const userRole = userStore.userData?.role || ROLES.USER
+  const userRole = userStore.user?.role || ROLES.USER
   const userPermissions = ROLE_PERMISSIONS[userRole] || []
   
   return userPermissions.includes(permission)
@@ -105,7 +137,7 @@ export function hasRole(role) {
     return false
   }
   
-  const userRole = userStore.userData?.role || ROLES.USER
+  const userRole = userStore.user?.role || ROLES.USER
   return userRole === role
 }
 
@@ -121,8 +153,9 @@ export function hasAnyRole(roles) {
 // 获取用户角色等级（数字越大，权限越高）
 export function getRoleLevel(role) {
   const roleLevels = {
-    [ROLES.SUPER_ADMIN]: 3,
-    [ROLES.ADMIN]: 2,
+    [ROLES.SUPER_ADMIN]: 4,
+    [ROLES.ADMIN]: 3,
+    [ROLES.OPERATOR]: 2,
     [ROLES.USER]: 1
   }
   
@@ -136,6 +169,6 @@ export function isRoleAtLeast(minRole) {
     return false
   }
   
-  const userRole = userStore.userData?.role || ROLES.USER
+  const userRole = userStore.user?.role || ROLES.USER
   return getRoleLevel(userRole) >= getRoleLevel(minRole)
 }

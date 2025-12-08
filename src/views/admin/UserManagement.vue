@@ -313,6 +313,7 @@ const getRoleText = (role) => {
   const roleMap = {
     'super_admin': '超级管理员',
     'admin': '管理员',
+    'operator': '普通访客',
     'user': '普通用户'
   }
   return roleMap[role] || role
@@ -323,6 +324,7 @@ const getRoleTagType = (role) => {
   const typeMap = {
     'super_admin': 'danger',
     'admin': 'warning',
+    'operator': 'success',
     'user': 'info'
   }
   return typeMap[role] || 'info'

@@ -44,6 +44,19 @@
           <button v-if="isAdmin" class="btn admin" @click="goToAdmin">后台管理</button>
           <button class="btn danger" @click="logout">退出登录</button>
         </div>
+
+        <!-- 管理员快捷入口 -->
+        <div class="admin-shortcuts" v-if="isAdmin">
+          <div class="shortcut-title">管理快捷入口</div>
+          <div class="shortcut-buttons">
+            <button class="btn admin-shortcut" @click="router.push('/admin/dashboard')">仪表盘</button>
+            <button class="btn admin-shortcut" @click="router.push('/admin/users')">用户管理</button>
+            <button class="btn admin-shortcut" @click="router.push('/admin/orders')">订单管理</button>
+            <button class="btn admin-shortcut" @click="router.push('/admin/games')">游戏管理</button>
+            <button class="btn admin-shortcut" @click="router.push('/admin/content')">内容管理</button>
+            <button class="btn admin-shortcut" @click="router.push('/admin/analytics')">数据分析</button>
+          </div>
+        </div>
       </div>
       
       <!-- 个人中心导航 -->
@@ -342,6 +355,38 @@ export default {
 
 .btn.danger:hover {
   background: rgba(255, 107, 107, 0.3);
+}
+
+.admin-shortcuts {
+  width: 100%;
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.shortcut-title {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+
+.shortcut-buttons {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn.admin-shortcut {
+  background: rgba(64, 158, 255, 0.2);
+  color: #409eff;
+  border: 1px solid rgba(64, 158, 255, 0.3);
+  font-size: 13px;
+  padding: 6px 12px;
+}
+
+.btn.admin-shortcut:hover {
+  background: rgba(64, 158, 255, 0.3);
+  border-color: #409eff;
 }
 
 .profile-nav {

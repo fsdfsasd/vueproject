@@ -175,7 +175,7 @@
 </template>
 
 <script setup>
-import { ref, reactive, onMounted, nextTick, onBeforeUnmount } from 'vue'
+import { ref, reactive, onMounted, nextTick, onBeforeUnmount, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import * as echarts from 'echarts'
 import {
@@ -287,9 +287,45 @@ const handleTimeRangeChange = () => {
 
 // 更新统计数据
 const updateStatsData = () => {
-  // 根据时间范围更新统计卡片数据
-  // 这里应该是API调用，现在使用模拟数据
-  console.log('更新统计数据，时间范围:', timeRange.value)
+  // 模拟不同时间范围的数据变化
+  const range = timeRange.value
+  let multiplier = 1
+  
+  if (range === 'week') multiplier = 5
+  if (range === 'month') multiplier = 20
+  if (range === 'year') multiplier = 100
+  
+  // 更新统计卡片
+  statsCards.value[0].value = (12345 * multiplier).toLocaleString()
+  statsCards.value[1].value = (8765 * multiplier).toLocaleString()
+  statsCards.value[2].value = (432 + Math.floor(Math.random() * 10 * multiplier)).toLocaleString()
+  statsCards.value[3].value = (2109 * multiplier).toLocaleString()
+  
+  // 更新图表数据
+  if (userGrowthChart) {
+    const baseData = [120, 132, 101, 134, 90, 230, 210]
+    const newData = baseData.map(val => val * multiplier)
+    const newActiveData = newData.map(val => val * 1.5)
+    
+    userGrowthChart.setOption({
+      series: [
+        { data: newData },
+        { data: newActiveData }
+      ]
+    })
+  }
+  
+  if (orderChart) {
+    const baseCount = [20, 49, 70, 31, 26, 60, 55]
+    const baseAmount = [3200, 3320, 3010, 3340, 3900, 4300, 4100]
+    
+    orderChart.setOption({
+      series: [
+        { data: baseCount.map(v => v * multiplier) },
+        { data: baseAmount.map(v => v * multiplier) }
+      ]
+    })
+  }
 }
 
 // 初始化用户增长图表
@@ -633,17 +669,10 @@ const updateChartType = () => {
   updateCharts()
 }
 
-// 监听图表类型变化
-const watchChartType = () => {
-  updateChartType()
-}
-
-// 暴露方法给模板
-const { watch } = require('vue')
-watch(() => userGrowthChartType.value, updateChartType)
-watch(() => orderChartType.value, updateChartType)
-watch(() => gameTypeChartType.value, updateChartType)
-watch(() => activityChartType.value, updateChartType)
+watch(userGrowthChartType, updateChartType)
+watch(orderChartType, updateChartType)
+watch(gameTypeChartType, updateChartType)
+watch(activityChartType, updateChartType)
 </script>
 
 <style scoped>

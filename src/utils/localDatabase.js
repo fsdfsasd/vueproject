@@ -16,17 +16,63 @@ const DB_KEYS = {
  */
 export function initDatabase() {
   // 检查是否已初始化
-  if (localStorage.getItem('db_initialized')) {
+  if (localStorage.getItem('db_initialized_v2')) {
     return
   }
   
   // 初始化用户数据
   const initialUsers = [
     {
+      id: 'user-admin-1',
+      username: 'SuperAdmin',
+      email: 'super@admin.com',
+      password: 'password123',
+      role: 'super_admin',
+      avatar: '👑',
+      level: 99,
+      experience: 99999,
+      badges: ['超级管理员'],
+      favorites: [],
+      registrationDate: new Date().toISOString(),
+      posts: [],
+      reviews: []
+    },
+    {
+      id: 'user-admin-2',
+      username: 'Admin',
+      email: 'admin@admin.com',
+      password: 'password123',
+      role: 'admin',
+      avatar: '🛡️',
+      level: 50,
+      experience: 50000,
+      badges: ['管理员'],
+      favorites: [],
+      registrationDate: new Date().toISOString(),
+      posts: [],
+      reviews: []
+    },
+    {
+      id: 'user-operator-1',
+      username: 'Operator',
+      email: 'operator@admin.com',
+      password: 'password123',
+      role: 'operator',
+      avatar: '📋',
+      level: 30,
+      experience: 30000,
+      badges: ['普通访客'],
+      favorites: [],
+      registrationDate: new Date().toISOString(),
+      posts: [],
+      reviews: []
+    },
+    {
       id: 'user-1',
       username: '魂系老玩家',
       email: 'souls@example.com',
-      password: 'password123', // 实际应用中应该使用加密密码
+      password: 'password123',
+      role: 'user',
       avatar: '🦴',
       level: 15,
       experience: 2450,
@@ -41,6 +87,7 @@ export function initDatabase() {
       username: '游戏小白',
       email: 'newbie@example.com',
       password: 'password123',
+      role: 'user',
       avatar: '🐰',
       level: 3,
       experience: 150,
@@ -55,6 +102,7 @@ export function initDatabase() {
       username: '硬核玩家',
       email: 'hardcore@example.com',
       password: 'password123',
+      role: 'user',
       avatar: '⚔️',
       level: 20,
       experience: 3800,
@@ -78,7 +126,7 @@ export function initDatabase() {
   localStorage.setItem(DB_KEYS.GAMES, JSON.stringify([]))
   
   // 标记数据库已初始化
-  localStorage.setItem('db_initialized', 'true')
+  localStorage.setItem('db_initialized_v2', 'true')
   
   console.log('本地数据库初始化完成')
 }

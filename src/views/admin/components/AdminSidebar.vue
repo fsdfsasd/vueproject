@@ -102,13 +102,34 @@ const activeMenu = computed(() => route.path)
 const menuItems = computed(() => {
   const userRole = userStore.user?.role || 'user'
   
-  // 基础菜单项
-  const baseMenus = [
-    {
-      path: '/admin/dashboard',
-      title: '仪表盘',
-      icon: Monitor
-    },
+  // 1. 仪表盘 (所有后台人员可见)
+  const dashboardMenu = {
+    path: '/admin/dashboard',
+    title: '仪表盘',
+    icon: Monitor
+  }
+
+  // 2. 内容管理 (运营及以上可见)
+  const contentMenu = {
+    path: '/admin/content',
+    title: '内容管理',
+    icon: Document,
+    children: [
+      {
+        path: '/admin/content/posts',
+        title: '帖子管理',
+        icon: Document
+      },
+      {
+        path: '/admin/content/comments',
+        title: '评论管理',
+        icon: ChatDotRound
+      }
+    ]
+  }
+
+  // 3. 业务管理 (普通管理员及以上可见)
+  const businessMenus = [
     {
       path: '/admin/users',
       title: '用户管理',
@@ -159,66 +180,45 @@ const menuItems = computed(() => {
           icon: Document
         }
       ]
-    },
-    {
-      path: '/admin/content',
-      title: '内容管理',
-      icon: Document,
-      children: [
-        {
-          path: '/admin/content/posts',
-          title: '帖子管理',
-          icon: Document
-        },
-        {
-          path: '/admin/content/comments',
-          title: '评论管理',
-          icon: ChatDotRound
-        }
-      ]
     }
   ]
+
+  // 4. 数据分析 (普通管理员及以上可见)
+  const analyticsMenu = {
+    path: '/admin/analytics',
+    title: '数据分析',
+    icon: DataAnalysis
+  }
   
-  // 超级管理员专属菜单
-  const superAdminMenus = [
-    {
-      path: '/admin/analytics',
-      title: '数据分析',
-      icon: DataAnalysis
-    },
-    {
-      path: '/admin/system',
-      title: '系统设置',
-      icon: Setting,
-      children: [
-        {
-          path: '/admin/system/notification',
-          title: '通知管理',
-          icon: Bell
-        },
-        {
-          path: '/admin/system/config',
-          title: '系统配置',
-          icon: Setting
-        }
-      ]
-    }
-  ]
+  // 5. 系统设置 (仅超级管理员可见)
+  const systemMenu = {
+    path: '/admin/system',
+    title: '系统设置',
+    icon: Setting,
+    children: [
+      {
+        path: '/admin/system/notification',
+        title: '通知管理',
+        icon: Bell
+      },
+      {
+        path: '/admin/system/config',
+        title: '系统配置',
+        icon: Setting
+      }
+    ]
+  }
   
   // 根据用户角色返回菜单
   if (userRole === 'super_admin') {
-    return [...baseMenus, ...superAdminMenus]
+    return [dashboardMenu, ...businessMenus, contentMenu, analyticsMenu, systemMenu]
   } else if (userRole === 'admin') {
-    return baseMenus
+    return [dashboardMenu, ...businessMenus, contentMenu, analyticsMenu]
+  } else if (userRole === 'operator') {
+    return [dashboardMenu, contentMenu]
   } else {
-    // 普通用户只能看到部分菜单
-    return [
-      {
-        path: '/admin/dashboard',
-        title: '仪表盘',
-        icon: Monitor
-      }
-    ]
+    // 普通用户或未登录用户
+    return []
   }
 })
 

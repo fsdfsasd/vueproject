@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
-import { hasPermission, hasRole } from '@/utils/adminPermission'
+import { hasPermission, hasRole, hasAnyRole, hasAnyPermission, ROLES } from '@/utils/adminPermission'
 import { createRouteGuard } from '@/utils/routeGuard'
 import { createEnhancedLazyLoad, routePreloader, performanceMonitor } from '@/utils/routeOptimization'
 
@@ -89,7 +89,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '仪表盘',
-          permissions: ['dashboard.view']
+          permissions: ['data:view']
         }
       },
       // 用户管理
@@ -101,7 +101,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '用户管理',
-          permissions: ['users.view']
+          permissions: ['user:view']
         }
       },
       // 游戏管理
@@ -113,7 +113,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '游戏管理',
-          permissions: ['games.view']
+          permissions: ['game:view']
         }
       },
       // 帖子管理
@@ -125,7 +125,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '帖子管理',
-          permissions: ['posts.view']
+          permissions: ['content:view']
         }
       },
       // 评论管理
@@ -137,7 +137,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '评论管理',
-          permissions: ['comments.view']
+          permissions: ['content:view']
         }
       },
       // 系统设置
@@ -149,7 +149,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '系统设置',
-          permissions: ['settings.view'],
+          permissions: ['system:view'],
           roles: ['super_admin']
         }
       },
@@ -162,7 +162,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '权限管理',
-          permissions: ['permissions.view'],
+          permissions: ['system:view'],
           roles: ['super_admin']
         }
       },
@@ -175,7 +175,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '数据分析',
-          permissions: ['analytics.view']
+          permissions: ['data:view']
         }
       },
       // 系统日志
@@ -187,7 +187,7 @@ const adminRoutes = [
           requiresAuth: true,
           requiresAdmin: true,
           title: '系统日志',
-          permissions: ['logs.view'],
+          permissions: ['system:view'],
           roles: ['super_admin']
         }
       },
@@ -218,23 +218,24 @@ const setupAdminGuards = (router) => {
         return next({ path: '/auth', query: { redirect: to.fullPath } })
       }
       
-      // 检查是否需要管理员权限
+      // 检查是否需要管理员权限 (允许 admin, super_admin, operator)
       if (to.matched.some(record => record.meta.requiresAdmin)) {
-        if (!hasRole(userStore.user, ['admin', 'super_admin'])) {
+        if (!hasAnyRole([ROLES.ADMIN, ROLES.SUPER_ADMIN, ROLES.OPERATOR])) {
           return next({ path: '/' })
         }
       }
       
       // 检查特定权限
       if (to.meta.permissions && to.meta.permissions.length > 0) {
-        if (!hasPermission(userStore.user, to.meta.permissions)) {
+        // 检查用户是否有任一所需权限
+        if (!hasAnyPermission(to.meta.permissions)) {
           return next({ path: '/admin/dashboard' })
         }
       }
       
       // 检查特定角色
       if (to.meta.roles && to.meta.roles.length > 0) {
-        if (!hasRole(userStore.user, to.meta.roles)) {
+        if (!hasAnyRole(to.meta.roles)) {
           return next({ path: '/admin/dashboard' })
         }
       }
