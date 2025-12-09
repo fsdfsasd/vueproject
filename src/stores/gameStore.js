@@ -496,6 +496,163 @@ export const useGameStore = defineStore('games', () => {
               storage: '40 GB'
             }
           }
+        },
+        {
+          id: 'game-13',
+          title: '逃离塔科夫',
+          description: 'Battlestate Games开发的硬核军事题材撤离射击游戏，历经八年测试后推出正式版。玩家将在充满危险的塔科夫城展开生存竞技，通过搜集物资、完成任务、击败敌人实现成功撤离。游戏融合FPS与RPG元素，拥有深度的装备系统、动态天气机制和全新地图"灯塔区"，带来极致的硬核射击体验。',
+          image: convertToLocalImage('https://store.steampowered.com/appfeeds/787858/header.jpg'),
+          category: '射击（FPS）',
+          tags: ['硬核', '军事题材', '生存', '多人联机', '撤离射击'],
+          rating: 4.0,
+          releaseDate: '2025-11-15',
+          developer: 'Battlestate Games',
+          publisher: 'Battlestate Games',
+          platforms: ['PC'],
+          price: 285,
+          discountPrice: 204,
+          isDiscounted: true,
+          screenshots: [
+            convertToLocalImage('https://store.steampowered.com/appfeeds/787858/screenshot1.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/787858/screenshot2.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/787858/screenshot3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=escape_from_tarkov_1.0_trailer',
+          features: ['硬核射击机制', '深度装备系统', '动态天气变化', '全新灯塔区地图', '跨服联机游玩'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i5-7600K / AMD Ryzen 5 1600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1060 / AMD Radeon RX 580',
+              storage: '80 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit / Windows 11 64-bit',
+              processor: 'Intel Core i7-9700K / AMD Ryzen 7 3700X',
+              memory: '32 GB',
+              graphics: 'NVIDIA GeForce RTX 3070 / AMD Radeon RX 6800',
+              storage: '100 GB'
+            }
+          }
+        },
+        {
+          id: 'game-14',
+          title: '使命召唤：黑色行动7',
+          description: 'Treyarch开发的《使命召唤》系列新作，延续黑色行动系列的硬核军事风格。游戏包含史诗级战役模式、快节奏多人对战与经典僵尸模式三大核心玩法，支持高帧率运行与丰富的自定义选项。玩家将体验横跨全球的军事行动，使用现代化武器装备与战术技能，展开激烈的对战体验。',
+          image: convertToLocalImage('https://store.activision.com/images/cod-bo7/cover_standard.jpg'),
+          category: '射击（FPS）',
+          tags: ['多人对战', '僵尸模式', '剧情战役', '军事题材', '高帧率'],
+          rating: 4.6,
+          releaseDate: '2025-11-14',
+          developer: 'Treyarch',
+          publisher: 'Activision',
+          platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 419,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://store.activision.com/images/cod-bo7/screen1.jpg'),
+            convertToLocalImage('https://store.activision.com/images/cod-bo7/screen2.jpg'),
+            convertToLocalImage('https://store.activision.com/images/cod-bo7/screen3.jpg'),
+            convertToLocalImage('https://store.activision.com/images/cod-bo7/screen4.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=cod_blackops7_trailer',
+          features: ['三大核心游戏模式', '快节奏多人对战', '经典僵尸模式回归', '现代化武器装备', '高帧率优化支持'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit (最新更新)',
+              processor: 'Intel Core i5-9600K / AMD Ryzen 5 3600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1660 Super / AMD Radeon RX 5600 XT',
+              storage: '120 GB'
+            },
+            recommended: {
+              os: 'Windows 11 64-bit (最新更新)',
+              processor: 'Intel Core i7-11700K / AMD Ryzen 7 5800X',
+              memory: '32 GB',
+              graphics: 'NVIDIA GeForce RTX 3080 / AMD Radeon RX 6900 XT',
+              storage: '120 GB'
+            }
+          }
+        },
+        {
+          id: 'game-15',
+          title: '欧洲风云5',
+          description: 'Paradox Tinto开发的历史策略游戏大作，延续系列深度策略玩法。玩家将掌控历史上的国家，在1444年至1821年的时空背景下，通过外交、战争、经济发展与科技研究，实现国家的崛起与扩张。游戏在机制上实现重大突破，带来更丰富的国家管理选项与动态历史事件，是历史策略爱好者的必玩之作。',
+          image: convertToLocalImage('https://store.paradoxplaza.com/images/europa-universalis-v/cover.jpg'),
+          category: '策略',
+          tags: ['历史模拟', '大战略', '单机', '国家管理', '深度策略'],
+          rating: 4.5,
+          releaseDate: '2025-11-04',
+          developer: 'Paradox Tinto',
+          publisher: 'Paradox Interactive',
+          platforms: ['PC'],
+          price: 399,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://store.paradoxplaza.com/images/europa-universalis-v/screen1.jpg'),
+            convertToLocalImage('https://store.paradoxplaza.com/images/europa-universalis-v/screen2.jpg'),
+            convertToLocalImage('https://store.paradoxplaza.com/images/europa-universalis-v/screen3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=europa_universalis_v_trailer',
+          features: ['深度历史策略机制', '丰富的国家管理选项', '动态历史事件系统', '外交与战争双重玩法', '自定义国家发展路径'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i5-8400 / AMD Ryzen 5 2600',
+              memory: '8 GB',
+              graphics: 'NVIDIA GeForce GTX 1050 / AMD Radeon RX 560',
+              storage: '60 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit / Windows 11 64-bit',
+              processor: 'Intel Core i7-10700K / AMD Ryzen 7 3700X',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1660 Ti / AMD Radeon RX 5600 XT',
+              storage: '60 GB'
+            }
+          }
+        },
+        {
+          id: 'game-16',
+          title: '超级巴基球',
+          description: '帕斯亚科技开发的赛博朋克风格多人体育竞技游戏，融合物理碰撞与超能力元素。玩家将选择拥有独特技能的英雄，在未来感十足的赛场中展开激烈的巴基球对战，通过灵活运用超能力、团队配合与战术布局，攻破对手球门赢得胜利。游戏支持跨平台联机，是好友聚会休闲的绝佳选择。',
+          image: convertToLocalImage('https://store.steampowered.com/appfeeds/784171/header.jpg'),
+          category: '体育竞技',
+          tags: ['多人联机', '球类竞技', '赛博朋克', '休闲', '超能力'],
+          rating: 4.2,
+          releaseDate: '2025-10-29',
+          developer: '帕斯亚科技（Pathea Games）',
+          publisher: '帕斯亚科技（Pathea Games）',
+          platforms: ['PC', 'PlayStation 4', 'Xbox One', 'Nintendo Switch'],
+          price: 98,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://store.steampowered.com/appfeeds/784171/screenshot1.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/784171/screenshot2.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/784171/screenshot3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=super_buckyball_trailer',
+          features: ['赛博朋克风格赛场', '英雄独特超能力系统', '物理碰撞竞技玩法', '跨平台联机对战', '支持自定义规则'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 7 64-bit',
+              processor: 'Intel Core i3-4170',
+              memory: '8 GB',
+              graphics: 'NVIDIA GeForce GTX 750 Ti',
+              storage: '15 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i7',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1060',
+              storage: '15 GB'
+            }
+          }
         }
       ]
       
