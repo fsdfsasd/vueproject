@@ -11,12 +11,12 @@
     <!-- 顶部导航栏 -->
     <header class="main-header">
       <div class="header-content">
-        <router-link to="/" class="back-link">
+        <router-link to="/recommended-games" class="back-link">
           <svg class="back-icon" width="20" height="20" viewBox="0 0 20 20" fill="none">
             <path d="M15 10L5 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <path d="M10 15L5 10L10 5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
-          返回首页
+          返回
         </router-link>
         
         <div class="logo-section">

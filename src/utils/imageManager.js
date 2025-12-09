@@ -14,7 +14,16 @@ const gameCoverImages = {
   'forza': '/src/assets/static_assets/forza.jpg',
   'baldursgate': '/src/assets/static_assets/baldursgate.jpg',
   'zelda': '/src/assets/static_assets/zelda.jpg',
-  'diablo4': '/src/assets/static_assets/diablo4.jpg'
+  'diablo4': '/src/assets/static_assets/diablo4.jpg',
+  // 新添加的游戏封面
+  '光与影：33号远征队': '/src/assets/static_assets/光与影：33号远征队.jpg',
+  '上古卷轴5：天际': '/src/assets/static_assets/上古卷轴5：天际.jpg',
+  '刺客信条：影': '/src/assets/static_assets/刺客信条：影.jpg',
+  '巫师3：狂猎': '/src/assets/static_assets/巫师3：狂猎.jpg',
+  '逃离塔科夫': '/src/assets/static_assets/逃离塔科夫.jpg',
+  '使命召唤：黑色行动7': '/src/assets/static_assets/使命召唤：黑色行动7.jpg',
+  '欧洲风云5': '/src/assets/static_assets/欧洲风云5.jpeg',
+  '超级巴基球': '/src/assets/static_assets/超级巴基球.jpg'
 }
 
 // 游戏截图映射
@@ -112,6 +121,34 @@ export function convertToLocalImage(externalUrl) {
     if (backgroundImages[seed]) {
       return backgroundImages[seed]
     }
+  }
+  
+  // 处理新添加游戏的图片URL
+  // 匹配store.steampowered.com的图片URL
+  const steamMatch = externalUrl.match(/store\.steampowered\.com\/appfeeds\/\d+\/(header|screenshot\d+)\.jpg/)
+  if (steamMatch) {
+    // 根据游戏ID返回对应的本地图片
+    if (externalUrl.includes('292030')) return gameCoverImages['巫师3：狂猎'] // 巫师3：狂猎
+    if (externalUrl.includes('787858')) return gameCoverImages['逃离塔科夫'] // 逃离塔科夫
+    if (externalUrl.includes('784171')) return gameCoverImages['超级巴基球'] // 超级巴基球
+  }
+  
+  // 匹配store.ubisoft.com的图片URL
+  const ubisoftMatch = externalUrl.match(/store\.ubisoft\.com\/images\/ac-shadows\/(cover_standard|screen\d+)\.jpg/)
+  if (ubisoftMatch) {
+    return gameCoverImages['刺客信条：影'] // 刺客信条：影
+  }
+  
+  // 匹配store.activision.com的图片URL
+  const activisionMatch = externalUrl.match(/store\.activision\.com\/images\/cod-bo7\/(cover_standard|screen\d+)\.jpg/)
+  if (activisionMatch) {
+    return gameCoverImages['使命召唤：黑色行动7'] // 使命召唤：黑色行动7
+  }
+  
+  // 匹配store.paradoxplaza.com的图片URL
+  const paradoxMatch = externalUrl.match(/store\.paradoxplaza\.com\/images\/europa-universalis-v\/(cover|screen\d+)\.jpg/)
+  if (paradoxMatch) {
+    return gameCoverImages['欧洲风云5'] // 欧洲风云5
   }
   
   // 如果没有匹配的本地资源，返回默认图片
