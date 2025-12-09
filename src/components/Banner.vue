@@ -91,11 +91,11 @@ onUnmounted(() => {
 .banner-carousel {
   position: relative;
   width: 100%;
-  height: 400px;
+  height: 300px;
   overflow: hidden;
   border-radius: 12px;
   margin-bottom: 24px;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
 }
 
 .carousel-container {
@@ -174,7 +174,7 @@ onUnmounted(() => {
 .indicators span.active {
   background: white;
   transform: scale(1.2);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 4px rgba(255, 255, 255, 0.4);
 }
 
 /* Navigation Buttons */
@@ -208,7 +208,7 @@ onUnmounted(() => {
 /* Responsive */
 @media (max-width: 768px) {
   .banner-carousel {
-    height: 300px;
+    height: 220px;
   }
   .slide-content h2 {
     font-size: 1.8rem;
