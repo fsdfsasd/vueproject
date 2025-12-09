@@ -1,7 +1,8 @@
 <template>
   <div class="game-card">
     <div class="game-image">
-      <span class="game-icon">{{ game.image }}</span>
+      <img v-if="game.imageType === 'url'" :src="game.image" :alt="game.name" class="game-image-url">
+      <span v-else class="game-icon">{{ game.image }}</span>
       <div v-if="hasDiscount" class="discount-badge">
         {{ game.discount }}
       </div>
@@ -84,6 +85,12 @@ export default {
 .game-icon {
   font-size: 3rem;
   opacity: 0.9;
+}
+
+.game-image-url {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .discount-badge {

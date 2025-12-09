@@ -55,6 +55,19 @@
 <script>
 import { ref } from 'vue'
 import GameCard from '../components/GameCard.vue'
+// 导入所有游戏图片
+import gwlrImage from '@/assets/static_assets/怪物猎人：荒野.jpg'
+import skyrimImage from '@/assets/static_assets/上古卷轴5：天际.jpg'
+import kingdomComeImage from '@/assets/static_assets/天国：拯救2.jpg'
+import lightShadowImage from '@/assets/static_assets/光与影：33号远征队.jpg'
+import assassinImage from '@/assets/static_assets/刺客信条：影.jpg'
+import witcherImage from '@/assets/static_assets/巫师3：狂猎.jpg'
+import escapeTarkovImage from '@/assets/static_assets/逃离塔科夫.jpg'
+import codImage from '@/assets/static_assets/使命召唤：黑色行动7.jpg'
+import europaImage from '@/assets/static_assets/欧洲风云5.jpeg'
+import superBakiBallImage from '@/assets/static_assets/超级巴基球.jpg'
+import destroyCreateKingImage from '@/assets/static_assets/破坏创造王.jpg'
+import escapeRoomImage from '@/assets/static_assets/密室逃脱模拟器2.jpg'
 
 export default {
   name: 'RecommendedGamesPage',
@@ -67,37 +80,43 @@ export default {
       {
         name: '怪物猎人：荒野',
         rating: 8.2,
-        image: '🏔️',
+        image: gwlrImage,
+        imageType: 'url',
         date: '1月17日'
       },
       {
         name: '上古卷轴5：天际',
         rating: 9.5,
-        image: '🐉',
+        image: skyrimImage,
+        imageType: 'url',
         date: '11月11日'
       },
       {
         name: '天国：拯救2',
         rating: 8.8,
-        image: '⚔️',
+        image: kingdomComeImage,
+        imageType: 'url',
         date: '2月22日'
       },
       {
-        name: '光影与：33号远征队',
+        name: '光与影：33号远征队',
         rating: 8.0,
-        image: '🎮',
+        image: lightShadowImage,
+        imageType: 'url',
         date: '3月15日'
       },
       {
         name: '刺客信条：影',
         rating: 8.5,
-        image: '🗡️',
+        image: assassinImage,
+        imageType: 'url',
         date: '4月20日'
       },
       {
         name: '巫师3：狂猎',
         rating: 9.7,
-        image: '🧙',
+        image: witcherImage,
+        imageType: 'url',
         date: '5月18日'
       }
     ])
@@ -107,37 +126,43 @@ export default {
       {
         name: '逃离塔科夫',
         rating: 8.3,
-        image: '🏙️',
+        image: escapeTarkovImage,
+        imageType: 'url',
         date: '6月10日'
       },
       {
         name: '使命召唤：黑色行动7',
         rating: 8.7,
-        image: '🔥',
+        image: codImage,
+        imageType: 'url',
         date: '7月15日'
       },
       {
         name: '欧洲风云5',
         rating: 8.9,
-        image: '🗺️',
+        image: europaImage,
+        imageType: 'url',
         date: '8月22日'
       },
       {
         name: '超级巴基球',
         rating: 7.8,
-        image: '⚽',
+        image: superBakiBallImage,
+        imageType: 'url',
         date: '9月30日'
       },
       {
-        name: '破坏领主2',
+        name: '破坏创造王',
         rating: 7.5,
-        image: '⚒️',
+        image: destroyCreateKingImage,
+        imageType: 'url',
         date: '10月12日'
       },
       {
         name: '密室逃脱模拟器2',
         rating: 8.1,
-        image: '🔑',
+        image: escapeRoomImage,
+        imageType: 'url',
         date: '11月5日'
       }
     ])
