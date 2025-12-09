@@ -331,6 +331,12 @@ export default {
         return
       }
       
+      // 特殊处理：游戏ID为game-7时跳转到Monster Hunter Wilds官网
+      if (gameData.value.id === 'game-7') {
+        window.open('https://www.monsterhunter.com/wilds/zh-hans/', '_blank')
+        return
+      }
+      
       // 在这里添加购买游戏的逻辑
       console.log('购买游戏:', gameData.value.name)
       // 可以调用API处理购买

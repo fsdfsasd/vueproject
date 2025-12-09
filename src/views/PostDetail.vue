@@ -33,7 +33,7 @@
         <span v-for="tag in post.tags" :key="tag" class="post-tag">{{ tag }}</span>
       </div>
       
-      <div class="post-content" v-html="post.content"></div>
+      <div class="post-content" v-html="processedContent"></div>
       
       <div class="post-actions">
         <button class="action-btn vote-btn" @click="handleVote('up')">
@@ -148,9 +148,10 @@
 </template>
 
 <script>
-import { ref, onMounted, inject } from 'vue'
+import { ref, onMounted, inject, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import RichTextEditor from '@/components/RichTextEditor.vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 
 export default {
   name: 'PostDetail',
@@ -314,6 +315,27 @@ export default {
         loading.value = false
       }, 500)
     }
+    
+    // 计算属性：处理帖子内容中的图片URL
+    const processedContent = computed(() => {
+      if (!post.value || !post.value.content) return ''
+      
+      // 创建一个临时的DOM元素来解析HTML
+      const tempDiv = document.createElement('div')
+      tempDiv.innerHTML = post.value.content
+      
+      // 查找所有img标签
+      const images = tempDiv.querySelectorAll('img')
+      images.forEach(img => {
+        const originalSrc = img.getAttribute('src')
+        if (originalSrc) {
+          // 使用convertToLocalImage函数处理图片URL
+          img.setAttribute('src', convertToLocalImage(originalSrc))
+        }
+      })
+      
+      return tempDiv.innerHTML
+    })
     
     // 格式化时间
     const formatTime = (timestamp) => {
@@ -507,6 +529,7 @@ export default {
       replyContent,
       activeNestedReplyForm,
       nestedReplyContent,
+      processedContent,
       formatTime,
       handleVote,
       handleReplyVote,

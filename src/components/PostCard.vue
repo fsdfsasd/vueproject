@@ -30,7 +30,7 @@
         </div>
         <img 
           v-else
-          :src="post.content.image.imageUrl" 
+          :src="convertToLocalImage(post.content.image.imageUrl)" 
           alt="帖子图片"
           class="content-image"
         />
@@ -98,6 +98,7 @@
 <script>
 import { ref, computed } from 'vue'
 import { inject } from 'vue'
+import { convertToLocalImage } from '@/utils/imageManager'
 
 export default {
   name: 'PostCard',
@@ -249,7 +250,8 @@ export default {
       handleCollect,
       handleMoreClick,
       handleViewAllComments,
-      goToPostDetail
+      goToPostDetail,
+      convertToLocalImage
     }
   }
 }
