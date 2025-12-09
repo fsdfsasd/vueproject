@@ -16,8 +16,8 @@
         <div class="game-grid">
           <router-link 
             v-for="game in hotGames" 
-            :key="game.name"
-            :to="`/game/${game.name}`"
+            :key="game.id"
+            :to="`/game/${game.id}`"
             class="game-card-link"
           >
             <GameCard :game="game" />
@@ -31,8 +31,8 @@
         <div class="game-grid">
           <router-link 
             v-for="game in newGames" 
-            :key="game.name"
-            :to="`/game/${game.name}`"
+            :key="game.id"
+            :to="`/game/${game.id}`"
             class="game-card-link"
           >
             <GameCard :game="game" />
@@ -78,6 +78,7 @@ export default {
     // 热门单机游戏数据
     const hotGames = ref([
       {
+        id: 'game-7',
         name: '怪物猎人：荒野',
         rating: 8.2,
         image: gwlrImage,
@@ -85,6 +86,7 @@ export default {
         date: '1月17日'
       },
       {
+        id: 'game-8',
         name: '上古卷轴5：天际',
         rating: 9.5,
         image: skyrimImage,
@@ -92,6 +94,7 @@ export default {
         date: '11月11日'
       },
       {
+        id: 'game-9',
         name: '天国：拯救2',
         rating: 8.8,
         image: kingdomComeImage,
@@ -99,6 +102,7 @@ export default {
         date: '2月22日'
       },
       {
+        id: 'game-10',
         name: '光与影：33号远征队',
         rating: 8.0,
         image: lightShadowImage,
@@ -106,6 +110,7 @@ export default {
         date: '3月15日'
       },
       {
+        id: 'game-11',
         name: '刺客信条：影',
         rating: 8.5,
         image: assassinImage,
@@ -113,6 +118,7 @@ export default {
         date: '4月20日'
       },
       {
+        id: 'game-12',
         name: '巫师3：狂猎',
         rating: 9.7,
         image: witcherImage,
@@ -124,6 +130,7 @@ export default {
     // 近期新作游戏数据
     const newGames = ref([
       {
+        id: 'game-13',
         name: '逃离塔科夫',
         rating: 8.3,
         image: escapeTarkovImage,
@@ -131,6 +138,7 @@ export default {
         date: '6月10日'
       },
       {
+        id: 'game-14',
         name: '使命召唤：黑色行动7',
         rating: 8.7,
         image: codImage,
@@ -138,6 +146,7 @@ export default {
         date: '7月15日'
       },
       {
+        id: 'game-15',
         name: '欧洲风云5',
         rating: 8.9,
         image: europaImage,
@@ -145,6 +154,7 @@ export default {
         date: '8月22日'
       },
       {
+        id: 'game-16',
         name: '超级巴基球',
         rating: 7.8,
         image: superBakiBallImage,
@@ -152,6 +162,7 @@ export default {
         date: '9月30日'
       },
       {
+        id: 'game-17',
         name: '破坏创造王',
         rating: 7.5,
         image: destroyCreateKingImage,
@@ -159,6 +170,7 @@ export default {
         date: '10月12日'
       },
       {
+        id: 'game-18',
         name: '密室逃脱模拟器2',
         rating: 8.1,
         image: escapeRoomImage,

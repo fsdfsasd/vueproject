@@ -259,6 +259,243 @@ export const useGameStore = defineStore('games', () => {
               graphics: 'AMD Radeon RX 6800 XT'
             }
           }
+        },
+        {
+          id: 'game-7',
+          title: '怪物猎人：荒野',
+          description: 'Capcom打造的开放世界狩猎大作，玩家将踏入广袤无垠的荒野，追踪巨型怪物踪迹，与队友协作完成高难度狩猎任务。游戏搭载动态生态系统，怪物行为受环境影响，丰富的武器装备系统的让玩家可打造专属狩猎风格，带来前所未有的沉浸式狩猎体验。',
+          image: convertToLocalImage('https://image.capcom.com/mh/wilds/official/cover_high.jpg'),
+          category: '动作',
+          tags: ['狩猎', '多人合作', '开放世界', '动作冒险', '生态模拟'],
+          rating: 4.6,
+          releaseDate: '2025-02-28',
+          developer: 'Capcom',
+          publisher: 'Capcom',
+          platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 368,
+          discountPrice: 258,
+          isDiscounted: true,
+          screenshots: [
+            convertToLocalImage('https://image.capcom.com/mh/wilds/official/screenshot1.jpg'),
+            convertToLocalImage('https://image.capcom.com/mh/wilds/official/screenshot2.jpg'),
+            convertToLocalImage('https://image.capcom.com/mh/wilds/official/screenshot3.jpg'),
+            convertToLocalImage('https://image.capcom.com/mh/wilds/official/screenshot4.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=mhwilds_official_trailer',
+          features: ['超大开放世界地图', '动态生态互动系统', '4人联机合作狩猎', '14种武器独特玩法', '装备自定义打造'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i5-9600K / AMD Ryzen 5 3600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1660 Super / AMD Radeon RX 5600 XT',
+              storage: '80 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit / Windows 11 64-bit',
+              processor: 'Intel Core i7-12700K / AMD Ryzen 7 5800X3D',
+              memory: '32 GB',
+              graphics: 'NVIDIA GeForce RTX 3070 / AMD Radeon RX 6800 XT',
+              storage: '100 GB'
+            }
+          }
+        },
+        {
+          id: 'game-8',
+          title: '上古卷轴5：天际',
+          description: 'Bethesda经典开放世界RPG杰作，玩家将在天际省展开史诗冒险，可选成为龙裔对抗世界吞噬者奥杜因，或加入各类派系完成独特任务。游戏拥有庞大的世界观和自由度极高的探索体系，丰富的技能树、装备锻造与魔法系统，搭配海量支线剧情，成就不朽的奇幻传奇。',
+          image: convertToLocalImage('https://bethesda.net/image-library/screenshots/skyrim/cover_ultimate.jpg'),
+          category: '角色扮演（RPG）',
+          tags: ['开放世界', '剧情驱动', '奇幻', '自由度高', 'mod支持'],
+          rating: 4.8,
+          releaseDate: '2011-11-11',
+          developer: 'Bethesda Game Studios',
+          publisher: 'Bethesda Softworks',
+          platforms: ['PC', 'PlayStation 3', 'Xbox 360', 'Nintendo Switch', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 206,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://bethesda.net/image-library/screenshots/skyrim/screen1.jpg'),
+            convertToLocalImage('https://bethesda.net/image-library/screenshots/skyrim/screen2.jpg'),
+            convertToLocalImage('https://bethesda.net/image-library/screenshots/skyrim/screen3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=njX2bu-_Zkw',
+          features: ['无缝开放世界探索', '多结局剧情分支', '自由职业发展体系', '丰富的锻造与附魔系统', '支持海量玩家mod'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 7 64-bit / Windows 8 64-bit',
+              processor: 'Intel Core i5-2500K / AMD Phenom II X4 940',
+              memory: '6 GB',
+              graphics: 'NVIDIA GeForce GTX 660 / AMD Radeon HD 7870',
+              storage: '40 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i7-3770 / AMD FX-8350',
+              memory: '8 GB',
+              graphics: 'NVIDIA GeForce GTX 770 / AMD Radeon R9 290',
+              storage: '40 GB'
+            }
+          }
+        },
+        {
+          id: 'game-9',
+          title: '天国：拯救2',
+          description: 'Warhorse Studios打造的中世纪写实RPG续作，背景设定在15世纪波西米亚内战时期。玩家继续扮演铁匠学徒亨利，在复仇之路上卷入政治纷争，体验真实的中世纪生活与战斗。游戏以极致的历史还原度、第一人称写实战斗和庞大的开放世界，带来沉浸式中世纪冒险。',
+          image: convertToLocalImage('https://www.deepsilver.com/image-library/kingdomcome2/cover_standard.jpg'),
+          category: '角色扮演（RPG）',
+          tags: ['中世纪', '开放世界', '写实', '第一人称', '剧情驱动'],
+          rating: 4.7,
+          releaseDate: '2025-02-05',
+          developer: 'Warhorse Studios',
+          publisher: 'Deep Silver',
+          platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 228,
+          discountPrice: 137,
+          isDiscounted: true,
+          screenshots: [
+            convertToLocalImage('https://www.deepsilver.com/image-library/kingdomcome2/screen1.jpg'),
+            convertToLocalImage('https://www.deepsilver.com/image-library/kingdomcome2/screen2.jpg'),
+            convertToLocalImage('https://www.deepsilver.com/image-library/kingdomcome2/screen3.jpg'),
+            convertToLocalImage('https://www.deepsilver.com/image-library/kingdomcome2/screen4.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=kcGkG9Z2Avs',
+          features: ['高度还原中世纪场景', '写实第一人称战斗系统', '超55小时主线剧情', '无D加密支持', '支持简体中文'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit (or newer)',
+              processor: 'Intel Core i5-8400 / AMD Ryzen 5 2600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1060 (6GB) / AMD Radeon RX 580',
+              storage: '100 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit (or newer)',
+              processor: 'Intel Core i7-13700K / AMD Ryzen 7 7800X3D',
+              memory: '32 GB',
+              graphics: 'NVIDIA GeForce RTX 4070 / AMD Radeon RX 7800 XT',
+              storage: '100 GB'
+            }
+          }
+        },
+        {
+          id: 'game-10',
+          title: '光与影：33号远征队',
+          description: 'Sandfall Interactive开发的奇幻回合制RPG，以19世纪末法兰西"美好时代"为基调构建虚构世界。玩家将带领第33号远征队，踏上消灭神秘"绘母"的征途，通过策略性回合制战斗、角色养成与剧情抉择，揭开世界背后的秘密。游戏上线首周即登顶Steam热销榜，口碑爆棚。',
+          image: convertToLocalImage('https://store.steampowered.com/appfeeds/745572/header.jpg'),
+          category: '角色扮演（RPG）',
+          tags: ['回合制', '奇幻', '冒险', '剧情驱动', '策略'],
+          rating: 4.8,
+          releaseDate: '2025-04-24',
+          developer: 'Sandfall Interactive',
+          publisher: 'Kepler Interactive Limited',
+          platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 374,
+          discountPrice: 350,
+          isDiscounted: true,
+          screenshots: [
+            convertToLocalImage('https://store.steampowered.com/appfeeds/745572/screenshot1.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/745572/screenshot2.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/745572/screenshot3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=clairobscur_exp33',
+          features: ['策略性回合制战斗', '沉浸式奇幻世界观', '多角色养成系统', '剧情分支抉择', '支持多语言'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i5-10400 / AMD Ryzen 5 3600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1660 / AMD Radeon RX 5600 XT',
+              storage: '80 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit / Windows 11 64-bit',
+              processor: 'Intel Core i7-12700K / AMD Ryzen 7 5800X',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce RTX 3060 Ti / AMD Radeon RX 6800 XT',
+              storage: '80 GB'
+            }
+          }
+        },
+        {
+          id: 'game-11',
+          title: '刺客信条：影',
+          description: '育碧旗下刺客信条系列新作，背景设定于日本战国时代。玩家将化身忍者刺客奈绪江与传奇武士弥助，体验二人互补的战斗风格，在壮观的城池、繁华的港口与战火肆虐的荒野中展开冒险。游戏融合潜行暗杀、开放世界探索与密探网络构建，打造独特的日本战国刺客体验。',
+          image: convertToLocalImage('https://store.ubisoft.com/images/ac-shadows/cover_standard.jpg'),
+          category: '动作冒险',
+          tags: ['开放世界', '潜行', '历史题材', '刺客信条', '双人视角'],
+          rating: 4.5,
+          releaseDate: '2025-03-20',
+          developer: 'Ubisoft',
+          publisher: 'Ubisoft',
+          platforms: ['PC', 'PlayStation 5', 'Xbox Series X/S', 'Mac'],
+          price: 348,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://store.ubisoft.com/images/ac-shadows/screen1.jpg'),
+            convertToLocalImage('https://store.ubisoft.com/images/ac-shadows/screen2.jpg'),
+            convertToLocalImage('https://store.ubisoft.com/images/ac-shadows/screen3.jpg'),
+            convertToLocalImage('https://store.ubisoft.com/images/ac-shadows/screen4.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=ubisoft_ac_shadows_trailer',
+          features: ['日本战国开放世界', '双主角切换玩法', '潜行与正面战斗结合', '密探网络系统', '自定义忍者藏身处'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i7-8700K / AMD Ryzen 5 3600',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce GTX 1070 / AMD Radeon RX 5700',
+              storage: '80 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit / Windows 11 64-bit',
+              processor: 'Intel Core i5-11600K / AMD Ryzen 5 5600X',
+              memory: '16 GB',
+              graphics: 'NVIDIA GeForce RTX 3060 Ti / AMD Radeon RX 6700 XT',
+              storage: '80 GB'
+            }
+          }
+        },
+        {
+          id: 'game-12',
+          title: '巫师3：狂猎',
+          description: 'CD Projekt Red打造的史诗级开放世界RPG，讲述猎魔人杰洛特寻找养女希里的旅程。游戏拥有庞大的奇幻世界、深刻的剧情故事与丰富的支线任务，玩家的每一个选择都将影响剧情走向。次世代版本支持DLSS 3与中文配音，带来画质与体验的全面提升，销量已突破6000万份。',
+          image: convertToLocalImage('https://store.steampowered.com/appfeeds/292030/header.jpg'),
+          category: '角色扮演（RPG）',
+          tags: ['开放世界', '剧情驱动', '奇幻', '猎魔人', '多结局'],
+          rating: 4.9,
+          releaseDate: '2015-05-19',
+          developer: 'CD Projekt Red',
+          publisher: 'WB Games (北美) / Spike Chunsoft (日本)',
+          platforms: ['PC', 'PlayStation 4', 'Xbox One', 'Nintendo Switch', 'PlayStation 5', 'Xbox Series X/S'],
+          price: 129,
+          discountPrice: null,
+          isDiscounted: false,
+          screenshots: [
+            convertToLocalImage('https://store.steampowered.com/appfeeds/292030/screenshot1.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/292030/screenshot2.jpg'),
+            convertToLocalImage('https://store.steampowered.com/appfeeds/292030/screenshot3.jpg')
+          ],
+          trailer: 'https://www.youtube.com/watch?v=c0i88t0Kacs',
+          features: ['获奖无数的剧情', '无缝开放世界', '策略性战斗系统', '内置昆特牌小游戏', '次世代画质升级'],
+          systemRequirements: {
+            minimum: {
+              os: 'Windows 7 64-bit / Windows 8 64-bit',
+              processor: 'Intel Core i5-2500K / AMD Phenom II X4 940',
+              memory: '6 GB',
+              graphics: 'NVIDIA GeForce GTX 660 / AMD Radeon HD 7870',
+              storage: '40 GB'
+            },
+            recommended: {
+              os: 'Windows 10 64-bit',
+              processor: 'Intel Core i7-3770 / AMD FX-8350',
+              memory: '8 GB',
+              graphics: 'NVIDIA GeForce GTX 770 / AMD Radeon R9 290',
+              storage: '40 GB'
+            }
+          }
         }
       ]
       
