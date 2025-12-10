@@ -17,18 +17,26 @@
 
     <div class="content-wrapper">
       <div class="main-feed">
-        <div class="feed-tabs">
-          <button class="tab active">热门</button>
-          <button class="tab">最新</button>
-          <button class="tab">精华</button>
+          <div class="feed-tabs">
+            <button class="tab active">热门</button>
+            <button class="tab">最新</button>
+            <button class="tab">精华</button>
+          </div>
+          
+          <div class="posts-list" v-if="posts.length > 0">
+            <PostCard 
+              v-for="post in posts" 
+              :key="post.id" 
+              :post="post" 
+            />
+          </div>
+          
+          <div class="empty-feed" v-else>
+            <div class="placeholder-icon">📭</div>
+            <p>暂时还没有新帖子</p>
+            <button class="create-post-btn">发布第一条帖子</button>
+          </div>
         </div>
-        
-        <div class="empty-feed">
-          <div class="placeholder-icon">📭</div>
-          <p>暂时还没有新帖子</p>
-          <button class="create-post-btn">发布第一条帖子</button>
-        </div>
-      </div>
       
       <div class="sidebar">
         <div class="sidebar-card">
@@ -41,17 +49,20 @@
 </template>
 
 <script>
-import { computed } from 'vue'
+import { computed, ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
+import PostCard from '@/components/PostCard.vue'
 
 export default {
   name: 'CommunityPage',
+  components: {
+    PostCard
+  },
   setup() {
     const route = useRoute()
     const communityName = computed(() => route.params.name || '未知社区')
     
     // Simple mapping for icons and colors based on name
-    // This could be moved to a store or config file
     const communityConfig = computed(() => {
       const name = communityName.value
       if (name === 'Steam') return { icon: '🔥', color: '#1b2838' }
@@ -60,11 +71,64 @@ export default {
       if (name === '英雄联盟') return { icon: '⚔️', color: '#597da3' }
       return { icon: '💬', color: '#3b82f6' }
     })
+    
+    const posts = ref([])
+    
+    // Mock data generation
+    const generateMockPosts = () => {
+      return [
+        {
+          id: 1,
+          user: {
+            username: '社区达人',
+            avatar: '社',
+            badge: '活跃用户',
+            avatarBg: '#3b82f6'
+          },
+          content: {
+            text: `欢迎来到 ${communityName.value} 社区！这里是大家交流心得的地方。`,
+            image: null
+          },
+          tags: [communityName.value, '新人报到'],
+          timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000),
+          stats: {
+            likes: 12,
+            comments: 5,
+            shares: 2
+          }
+        },
+        {
+          id: 2,
+          user: {
+            username: '游戏高手',
+            avatar: '游',
+            badge: '大神',
+            avatarBg: '#ef4444'
+          },
+          content: {
+            text: '分享一个刚才发现的小技巧，真的很有用！',
+            image: null
+          },
+          tags: ['技巧', '分享'],
+          timestamp: new Date(Date.now() - 5 * 60 * 60 * 1000),
+          stats: {
+            likes: 45,
+            comments: 12,
+            shares: 8
+          }
+        }
+      ]
+    }
+    
+    onMounted(() => {
+      posts.value = generateMockPosts()
+    })
 
     return {
       communityName,
       icon: computed(() => communityConfig.value.icon),
-      themeColor: computed(() => communityConfig.value.color)
+      themeColor: computed(() => communityConfig.value.color),
+      posts
     }
   }
 }
