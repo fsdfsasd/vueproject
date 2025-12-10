@@ -157,8 +157,7 @@ export default {
       // 导航数据
       const navItems = ref([
         { icon: '🏠', text: '社区内容', isActive: true },
-        { icon: '🎨', text: '创作者中心', isActive: false },
-        { icon: '💻', text: '开发者中心', isActive: false }
+        { icon: '🎨', text: '创作者中心', isActive: false }
       ])
       
 
@@ -445,6 +444,10 @@ export default {
           item.isActive = item.text === text
         })
         console.log('导航点击:', text)
+        
+        if (text === '创作者中心') {
+          router.push('/creator-center')
+        }
       }
       
       const handleCreatePost = () => {
@@ -504,10 +507,12 @@ export default {
       
       const handleCommunityClick = (community) => {
         console.log('社区点击:', community.name)
+        router.push(`/community/${community.name}`)
       }
       
       const handleViewCommunity = (community) => {
         console.log('查看社区:', community.name)
+        router.push(`/community/${community.name}`)
       }
       
       const handleLogin = () => {

@@ -34,6 +34,8 @@ const AuthView = lazyLoad(() => import('../views/AuthView.vue'), 'AuthView', { p
 const PostDetail = lazyLoad(() => import('../views/PostDetail.vue'), 'PostDetail', { preload: false, preloadPriority: 4 })
 const PostDetailView = lazyLoad(() => import('../views/PostDetailView.vue'), 'PostDetailView', { preload: false, preloadPriority: 4 })
 const SearchPage = lazyLoad(() => import('../views/SearchPage.vue'), 'SearchPage', { preload: false, preloadPriority: 3 })
+const CreatorCenter = lazyLoad(() => import('../views/CreatorCenter.vue'), 'CreatorCenter', { preload: true, preloadPriority: 2 })
+const CommunityPage = lazyLoad(() => import('../views/CommunityPage.vue'), 'CommunityPage', { preload: true, preloadPriority: 2 })
 
 // === 游戏页面组件（内联定义） ===
 // SpaceWar - 太空战争游戏
@@ -602,6 +604,30 @@ const router = createRouter({
       }
     },
     
+    // === 社区与创作路由 ===
+    {
+      path: '/creator-center',
+      name: 'creator-center',
+      component: CreatorCenter,
+      meta: { 
+        requiresAuth: true, 
+        title: '创作者中心',
+        preload: true,
+        priority: 'high'
+      }
+    },
+    {
+      path: '/community/:name',
+      name: 'community',
+      component: CommunityPage,
+      meta: { 
+        requiresAuth: false, 
+        title: '社区详情',
+        preload: true,
+        priority: 'medium'
+      }
+    },
+
     // === 内容页面路由 ===
     {
       path: '/post/:id',
