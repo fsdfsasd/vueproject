@@ -415,6 +415,9 @@ export default {
 
 .user-menu {
   position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .user-avatar {
