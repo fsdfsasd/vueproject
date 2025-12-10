@@ -40,6 +40,7 @@
         
         <div class="user-actions">
           <button class="btn primary" @click="switchTab('edit')">编辑资料</button>
+          <button class="btn secondary" @click="goToMembership">会员中心</button>
           <button class="btn secondary" @click="switchTab('settings')">账号设置</button>
           <button v-if="isAdmin" class="btn admin" @click="goToAdmin">后台管理</button>
           <button class="btn danger" @click="logout">退出登录</button>
@@ -166,6 +167,11 @@ export default {
       }
     }
     
+    // 跳转到会员中心
+    const goToMembership = () => {
+      router.push('/membership')
+    }
+    
     // 跳转到后台管理页面
     const goToAdmin = () => {
       router.push('/admin')
@@ -195,7 +201,8 @@ export default {
       switchTab,
       formatDate,
       logout,
-      goToAdmin
+      goToAdmin,
+      goToMembership
     }
   }
 }

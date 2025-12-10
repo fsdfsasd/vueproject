@@ -684,6 +684,15 @@ const router = createRouter({
         priority: 'idle'
       }
     },
+    {
+      path: '/membership',
+      name: 'membership',
+      component: () => import('@/views/MembershipPage.vue'),
+      meta: {
+        requiresAuth: true,
+        title: 'Membership Center'
+      }
+    },
     
     // === 后台管理路由 ===
     ...adminRoutes,
