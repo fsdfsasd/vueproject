@@ -219,12 +219,12 @@ watch(() => props.messages[props.messages.length - 1]?.content, () => {
 
 .role-name {
   font-weight: bold;
-  color: #e2e8f0;
+  color: #ffffff;
 }
 
 .time {
   font-size: 12px;
-  color: #718096;
+  color: #ffffff;
 }
 
 .actions {
@@ -241,7 +241,7 @@ watch(() => props.messages[props.messages.length - 1]?.content, () => {
   background: transparent;
   border: none;
   cursor: pointer;
-  color: #a0aec0;
+  color: #ffffff;
   font-size: 16px;
   padding: 2px 5px;
 }
@@ -265,18 +265,18 @@ watch(() => props.messages[props.messages.length - 1]?.content, () => {
 .thinking-header {
   font-size: 12px;
   font-weight: bold;
-  color: #63b3ed;
+  color: #ffffff;
   margin-bottom: 5px;
 }
 
 .thinking-content {
   font-size: 14px;
-  color: #a0aec0;
+  color: #ffffff;
   font-style: italic;
 }
 
 .markdown-body {
-  color: #e2e8f0;
+  color: #ffffff;
   line-height: 1.6;
   font-size: 15px;
 }
@@ -308,7 +308,7 @@ watch(() => props.messages[props.messages.length - 1]?.content, () => {
   border-left: 4px solid #4a5568;
   margin: 0;
   padding-left: 15px;
-  color: #a0aec0;
+  color: #ffffff;
 }
 
 :deep(.markdown-body img) {
@@ -326,7 +326,7 @@ watch(() => props.messages[props.messages.length - 1]?.content, () => {
   background: rgba(255, 255, 255, 0.05);
   border-radius: 4px;
   font-size: 12px;
-  color: #a0aec0;
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   gap: 5px;

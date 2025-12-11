@@ -195,7 +195,7 @@ onUnmounted(() => {
   cursor: pointer;
   padding: 4px;
   border-radius: 4px;
-  color: #a0aec0;
+  color: #ffffff;
   transition: color 0.2s;
 }
 
@@ -216,7 +216,7 @@ onUnmounted(() => {
   padding: 2px 8px;
   border-radius: 4px;
   font-size: 12px;
-  color: #90cdf4;
+  color: #ffffff;
 }
 
 .image-thumbnail {
@@ -245,7 +245,7 @@ onUnmounted(() => {
 .remove-file {
   background: transparent;
   border: none;
-  color: #90cdf4;
+  color: #ffffff;
   margin-left: 5px;
   cursor: pointer;
   font-weight: bold;
@@ -263,7 +263,7 @@ onUnmounted(() => {
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 8px;
   padding: 10px;
-  color: #e2e8f0;
+  color: #ffffff;
   font-family: inherit;
   resize: none;
   outline: none;

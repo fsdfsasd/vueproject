@@ -17,10 +17,10 @@ export const useChatStore = defineStore('chat', {
           title: '攻略助手',
           systemPrompt: '你是一个资深游戏攻略专家。请帮助用户解决游戏中的难点，提供详细的通关指南和技巧。'
       },
-      codeHelper: {
-          id: 'codeHelper',
-          title: '代码副官',
-          systemPrompt: '你是一个精通游戏开发的代码助手。请协助用户编写、调试游戏脚本和插件代码。'
+      modHelper: {
+          id: 'modHelper',
+          title: 'Mod助手',
+          systemPrompt: '你是一个专业的游戏Mod开发助手。请协助用户创建、安装、调试游戏Mod，提供Mod开发相关的技术支持和创意建议。'
       },
       default: {
           id: 'default',

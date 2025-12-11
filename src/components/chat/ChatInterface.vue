@@ -308,7 +308,7 @@ onMounted(() => {
   height: 100%;
   width: 100%;
   background-color: #1a1a20;
-  color: #e2e8f0;
+  color: #ffffff;
   overflow: hidden;
   position: relative;
 }
@@ -344,14 +344,14 @@ onMounted(() => {
 .toggle-sidebar-btn, .close-btn {
   background: transparent;
   border: none;
-  color: #a0aec0;
+  color: #ffffff;
   cursor: pointer;
   font-size: 18px;
 }
 
 .role-selector select {
   background: #1a1a20;
-  color: #fff;
+  color: #ffffff;
   border: 1px solid #4a5568;
   padding: 5px 10px;
   border-radius: 4px;
@@ -384,7 +384,7 @@ onMounted(() => {
 }
 
 .dropdown-content button {
-  color: #e2e8f0;
+  color: #ffffff;
   padding: 12px 16px;
   text-decoration: none;
   display: block;

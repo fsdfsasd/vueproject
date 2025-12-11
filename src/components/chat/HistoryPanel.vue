@@ -66,7 +66,7 @@ const deleteSession = (id) => {
 .panel-header h3 {
   margin: 0;
   font-size: 16px;
-  color: #fff;
+  color: #ffffff;
 }
 
 .new-chat-btn {
@@ -117,7 +117,7 @@ const deleteSession = (id) => {
 
 .session-title {
   font-size: 14px;
-  color: #e2e8f0;
+  color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,7 +127,7 @@ const deleteSession = (id) => {
 .delete-btn {
   background: transparent;
   border: none;
-  color: #718096;
+  color: #ffffff;
   cursor: pointer;
   font-size: 16px;
   padding: 0 4px;
